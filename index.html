@@ -2378,6 +2378,37 @@
             });
         }
 
+        // ── 공지 첫 줄 = 수업기준일 안내 (자동) ──────────────────────────────
+        // 'N월 수업 기준일 : 11/30(월) ~ 12/24(목)' 줄을 늘 맨 위에 둔다. 날짜는 월별 설정의 수업기준일에서 만들고,
+        // 공지에 이미 그런 줄이 있으면(어느 줄이든) 날짜만 새로 바꿔 맨 위로 올린다. 날짜 뒤에 덧붙인 말은 그대로 둔다.
+        //   예) '12월 수업 기준일 : 11/30(월) ~ 12/24(목) (12/28일은 1월 수업 시작일입니다)' → 괄호 부분 유지
+        var _SESSION_LINE_RE = /^\s*(?:\d{1,2}월\s*)?수업\s*기준일\s*[:：]/;
+        var _SESSION_RANGE_HEAD_RE = /^\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?\s*[~\-–]\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?/;
+        function _sessionNoticeLine(start, end, monthTitle) {
+            const s = start || window.APP_CONFIG.startDate, e = end || window.APP_CONFIG.endDate;
+            if (!s || !e) return '';
+            const W = ['일', '월', '화', '수', '목', '금', '토'];
+            const f = (ds) => { const [y, m, d] = ds.split('-').map(Number); return `${m}/${d}(${W[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`; };
+            return `${monthTitle || window.APP_CONFIG.monthTitle} 수업 기준일 : ${f(s)} ~ ${f(e)}`;
+        }
+        function _noticeWithSession(text, start, end) {
+            const line = _sessionNoticeLine(start, end);
+            const raw = String(text == null ? '' : text);
+            if (!line) return raw;
+            const lines = raw.split('\n');
+            let suffix = '';
+            const i = lines.findIndex(l => _SESSION_LINE_RE.test(l));
+            if (i !== -1) {
+                const body = lines[i].replace(_SESSION_LINE_RE, '');
+                const m = body.match(_SESSION_RANGE_HEAD_RE);
+                if (m) suffix = body.slice(m[0].length).trim();
+                lines.splice(i, 1);
+            }
+            while (lines.length && !lines[0].trim()) lines.shift(); // 맨 위 빈 줄 정리
+            const first = suffix ? `${line} ${suffix}` : line;
+            return lines.length ? `${first}\n${lines.join('\n')}` : first;
+        }
+
         // 학생별 기본 공지: 지정 공지에 포함되면 그 텍스트, 아니면 전체 공지
         function getGlobalNoticeForStudent(studentId) {
             const grp = NOTICE_GROUPS.find(g => Array.isArray(g.target) && g.target.includes(studentId));
@@ -2530,7 +2561,7 @@
             const card = document.getElementById('notice-preview-card');
             const content = document.getElementById('notice-preview-content');
             if (!card || !content) return;
-            const noticeVal = document.getElementById('student-notice')?.value || '';
+            const noticeVal = _noticeWithSession(document.getElementById('student-notice')?.value || ''); // 첫 줄 수업기준일은 늘 자동
             const personalVal = document.getElementById('student-personal-notice')?.value || '';
             const s = (typeof studentList !== 'undefined' && currentStudentId) ? studentList.find(x => x.id === currentStudentId) : null;
             const html = _buildNoticeCardInner(noticeVal, personalVal, s ? s.name : '');
@@ -4195,7 +4226,7 @@
                 const logsA = (attendanceData[studentId] && attendanceData[studentId][currentOption]) ? attendanceData[studentId][currentOption] : {};
                 const noticeEl = document.getElementById('student-notice');
                 const personalEl = document.getElementById('student-personal-notice');
-                if (noticeEl) noticeEl.value = (logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(studentId);
+                if (noticeEl) noticeEl.value = _noticeWithSession((logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(studentId));
                 if (personalEl) personalEl.value = logsA.__personalNotice || '';
                 if (typeof refreshNoticePreview === 'function') refreshNoticePreview();
             } catch (e) {}
@@ -4251,7 +4282,7 @@
                 const logsA = (currentStudentId && attendanceData[currentStudentId] && attendanceData[currentStudentId][currentOption]) ? attendanceData[currentStudentId][currentOption] : {};
                 const noticeEl = document.getElementById('student-notice');
                 const personalEl = document.getElementById('student-personal-notice');
-                if (noticeEl) noticeEl.value = (logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(currentStudentId);
+                if (noticeEl) noticeEl.value = _noticeWithSession((logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(currentStudentId));
                 if (personalEl) personalEl.value = logsA.__personalNotice || '';
                 if (typeof refreshNoticePreview === 'function') refreshNoticePreview();
             } catch (e) {}
@@ -4522,7 +4553,7 @@
             // 학생별 공지가 설정되어 있지 않으면(undefined) 전체 공지를 기본으로 표시
             const studentNotice = attendanceData[currentStudentId][currentOption]?.__notice;
             const notice = (studentNotice !== undefined && studentNotice !== null) ? studentNotice : getGlobalNoticeForStudent(currentStudentId);
-            document.getElementById('student-notice').value = notice;
+            document.getElementById('student-notice').value = _noticeWithSession(notice); // 첫 줄 = 수업기준일(자동)
 
             // 개인별 안내사항 (전체 공지와 별개, 빈 값이면 이미지에 표시 X)
             const personalNotice = attendanceData[currentStudentId][currentOption]?.__personalNotice || '';
@@ -6495,6 +6526,8 @@
             // 사용자 지정 시작/종료일을 입력창에 표시 (없으면 현재 적용된 값으로 채움)
             document.getElementById('customStartDateInput').value = window.customStartDate || window.APP_CONFIG.startDate || '';
             document.getElementById('customEndDateInput').value = window.customEndDate || window.APP_CONFIG.endDate || '';
+            // 전체 공지 첫 줄 = 위 수업기준일 (자동). 저장본 비교 전에 넣어서 '바뀜'으로 잡히지 않게
+            document.getElementById('globalNoticeInput').value = _noticeWithSession(globalNotice || '', document.getElementById('customStartDateInput').value, document.getElementById('customEndDateInput').value);
 
             // 기본값 라벨 표시
             const monthKey = window.APP_CONFIG.__autoPickedKey || Object.keys(window.MONTHS_CONFIG).find(k => window.MONTHS_CONFIG[k].dbName === window.APP_CONFIG.dbName);
@@ -6532,8 +6565,25 @@
                 document.getElementById('customStartDateInput').value = defCfg.startDate;
                 document.getElementById('customEndDateInput').value = defCfg.endDate;
             }
+            _syncNoticeSessionLine();
             _msRefreshSaveButtons();
         }
+
+        // 월별 설정에서 수업기준일 날짜를 바꾸면 전체 공지 첫 줄도 바로 따라 바뀜.
+        // 자동 줄만 바뀐 건 '저장 안 한 변경'으로 치지 않도록 저장본(msSaved.notice)도 같이 맞춘다.
+        function _syncNoticeSessionLine() {
+            const ta = document.getElementById('globalNoticeInput');
+            if (!ta) return;
+            const s = document.getElementById('customStartDateInput').value;
+            const e = document.getElementById('customEndDateInput').value;
+            if (!s || !e) return;
+            ta.value = _noticeWithSession(ta.value, s, e);
+            if (msSaved && msSaved.notice) msSaved.notice = { ...msSaved.notice, text: _noticeWithSession(msSaved.notice.text, s, e) };
+        }
+        ['customStartDateInput', 'customEndDateInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', () => { _syncNoticeSessionLine(); if (msSaved) _msRefreshSaveButtons(); });
+        });
 
         function closeMonthSettingsModal() {
             const dirty = MS_SECTIONS.filter(sec => _msIsDirty(sec));
@@ -6926,7 +6976,7 @@
 
             // 현재 학생 모달이 열려 있으면 텍스트 영역 갱신
             if (currentStudentId && !document.getElementById('plannerModal').classList.contains('hidden')) {
-                document.getElementById('student-notice').value = getGlobalNoticeForStudent(currentStudentId);
+                document.getElementById('student-notice').value = _noticeWithSession(getGlobalNoticeForStudent(currentStudentId));
             }
 
             alert(`✅ ${studentList.length}명의 학생에게 공지사항이 일괄 적용되었습니다.`);
