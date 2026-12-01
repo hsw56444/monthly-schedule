@@ -2639,7 +2639,8 @@
         function resolveTargetSlotKey(dayData, key, start, end) {
             const d = dayData || {};
             const keys = subjectSlotKeys(key);
-            const same = keys.find(k => d[k] && d[k].start === start && d[k].end === end);
+            // 결석 카드도 원래 시간을 갖고 있지만, 붙여넣기로 결석 기록이 덮이지 않게 제외
+            const same = keys.find(k => d[k] && d[k].status !== 'absent' && d[k].start === start && d[k].end === end);
             if (same) return same;
             return keys.find(k => !d[k]) || null;
         }
@@ -2716,6 +2717,12 @@
             const s = _toMin(start), e = _toMin(end);
             if (s === null || e === null) return 0;
             return parseFloat(((e - s) / 60).toFixed(2));
+        }
+
+        // 결석 카드에 붙는 빠진 시간 ' (1H)' — 예전 결석(시간 없이 저장)은 빈 문자열
+        function _absentHoursTag(e) {
+            const h = (e && e.hours > 0) ? e.hours : _calcHours(e && e.start, e && e.end);
+            return h > 0 ? ` (${parseFloat(h.toFixed(1))}H)` : '';
         }
 
         // 'HH:MM' → 분
@@ -4956,10 +4963,12 @@
                     if (entry.status === 'present' && baseSubject(entry.type) !== 'custom') {
                         timeText = `${entry.start}–${entry.end}`;
                     } else if (entry.status === 'absent') {
-                        timeText = '결석';
+                        timeText = '결석' + _absentHoursTag(entry);
                     }
                     const soloCls = timeText ? '' : ' badge-solo';
-                    const timeHtml = timeText ? `<div class="badge-time">${timeText}</div>` : '';
+                    const absentTip = (entry.status === 'absent' && entry.start && entry.end)
+                        ? ` title="${entry.start}–${entry.end} 결석"` : '';
+                    const timeHtml = timeText ? `<div class="badge-time"${absentTip}>${timeText}</div>` : '';
                     const labelCls = baseSubject(entry.type) === 'custom' ? customLabelClass(entry.label) : 'badge-label';
                     const cardKey = dateStr + '|' + entry.type;
                     const isCardSel = selectedCards.has(cardKey);
@@ -5125,7 +5134,7 @@
                 const slotNo = i + 1;
                 let label;
                 if (!e) label = `<i class="fa-solid fa-plus text-[9px] mr-1"></i>시간 추가`;
-                else if (e.status === 'absent') label = `${slotNo}교시 · 결석`;
+                else if (e.status === 'absent') label = `${slotNo}교시 · 결석${_absentHoursTag(e)}`;
                 else if (base === 'custom') label = `${slotNo}교시`;
                 else label = `${slotNo}교시 · ${e.start}~${e.end}`;
                 const cls = `slot-chip${k === currentSubject ? ' active' : ''}${e ? '' : ' empty'}`;
@@ -5153,7 +5162,19 @@
             
             const dayEntry = attendanceData[currentStudentId][currentOption][selectedDate];
             if (status === 'absent') {
-                dayEntry[currentSubject] = { status: 'absent' };
+                // 원래 수업 시간(입력창 값 = 기존 카드 시간)을 남겨 '몇 시간 빠졌는지' 카드에 보여준다.
+                // 시수·청구 합계는 status === 'present' 만 세므로 결석 시간은 들어가지 않는다.
+                const absentEntry = { status: 'absent' };
+                if (baseSubject(currentSubject) === 'custom') {
+                    const customLabel = document.getElementById('customSubjectName').value.trim();
+                    if (customLabel) absentEntry.label = customLabel;
+                } else {
+                    const start = document.getElementById('inpStart').value;
+                    const end = document.getElementById('inpEnd').value;
+                    const hrs = _calcHours(start, end);
+                    if (hrs > 0) { absentEntry.start = start; absentEntry.end = end; absentEntry.hours = hrs; }
+                }
+                dayEntry[currentSubject] = absentEntry;
             } else {
                 if (baseSubject(currentSubject) === 'custom') {
                     const customLabel = document.getElementById('customSubjectName').value.trim() || '일정';
