@@ -1142,11 +1142,14 @@
     <div id="plannerModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-2 md:p-4 backdrop-blur-sm opacity-0 transition-opacity duration-200">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[95vh] flex flex-col overflow-hidden relative">
             <div class="bg-white px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0">
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-between">
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between">
                     <div class="flex items-center gap-2">
                         <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition"><i class="fa-solid fa-arrow-left text-slate-400"></i></button>
                         <div><h2 id="modalName" class="text-xl font-black text-slate-800 leading-none">학생 이름</h2><span id="modalGroup" class="text-xs font-bold text-indigo-500">반 정보</span></div>
                         <button onclick="openStudentInfoModal(currentStudentId)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition text-slate-400 hover:text-indigo-600" title="학생 정보 (등록번호·생년월일·연락처·주소·입원/퇴원일)"><i class="fa-solid fa-id-card"></i></button>
+                        <button type="button" onclick="openTuitionModal(currentStudentId)" data-html2canvas-ignore class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-xs font-bold text-white whitespace-nowrap transition" title="현재 학생의 청구서 열기">
+                            <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> 청구서
+                        </button>
                     </div>
                     
                     <div class="flex items-center gap-2 ml-4 flex-wrap">
