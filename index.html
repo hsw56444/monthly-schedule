@@ -980,7 +980,7 @@
                             <option value="2027-11">2027년 11월 정규반 매니저</option>
                             <option value="2027-12">2027년 12월 정규반 매니저</option>
                         </select>
-                        <p class="text-[11px] text-slate-400 font-semibold tracking-wide">미래엔 연세영어 · Class &amp; Tuition Manager</p>
+                        <p class="text-[11px] text-slate-400 font-semibold tracking-wide">미래엔영어수학연세학원 · Class &amp; Tuition Manager</p>
                     </div>
                 </div>
 
@@ -1173,7 +1173,7 @@
                     <div class="w-px h-6 bg-slate-200 mx-1 hidden sm:block"></div>
                     <button onclick="openTemplateModal()" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" title="정기 시간표 템플릿"><i class="fa-solid fa-table-list"></i> <span class="hidden sm:inline">정기시간표</span></button>
                     <button onclick="openKakaoMsgModal(currentStudentId, currentOption)" class="kakao-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" title="학부모 카톡 메시지 만들기"><i class="fa-solid fa-comment"></i> <span class="hidden sm:inline">카톡 메시지</span></button>
-                    <button onclick="saveAsImage()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" id="btn-image-save"><i class="fa-solid fa-camera"></i> <span>이미지</span></button>
+                    <button onclick="openScheduleImageModal()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" id="btn-image-save"><i class="fa-solid fa-camera"></i> <span>이미지</span></button>
                 </div>
             </div>
             <div class="flex-grow overflow-hidden flex flex-col lg:flex-row bg-slate-50 relative">
@@ -6246,18 +6246,297 @@
             reader.readAsText(file);
         }
 
-        async function saveAsImage() {
+        // ═══════════════════ 학부모용 시간표 이미지 (요약형 · 달력형) ═══════════════════
+        // [이미지] 버튼 → 모양을 고르고 미리보기로 확인한 뒤 PNG 저장.
+        // 요약형 = 같은 시간인 요일끼리 묶고, 시간이 바뀌는 날에 기간을 나눠 보여 준다.
+        // 앱 스타일(Tailwind)이 섞이면 html2canvas 가 한글을 아래로 밀어 그리므로 빈 iframe 안에서 따로 그린다.
+        const PS_ACADEMY = '미래엔영어수학연세학원';
+        const PS_WD = '일월화수목금토';
+        const PS_SUBJ = { // [이름, 과목 색 묶음, 특강 여부]
+            eng: ['영어', 'e'], spec_eng: ['영어 특강', 'e', 1], supp_eng: ['영어 보강', 'e'],
+            math: ['수학', 'm'], spec_math: ['수학 특강', 'm', 1], supp_math: ['수학 보강', 'm'],
+            oneonone: ['1:1 수업', 'o'], spec: ['특강', 'o', 1], supp: ['보강', 'o']
+        };
+        const PS_THEMES = { blue: '파랑 안내판', yellow: '노랑 포스터', season: '계절 그림' };
+        const _psMin = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+        const _psT = t => { const [h, m] = t.split(':').map(Number); return `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')}`; };
+        const _psAp = t => _psMin(t) < 720 ? '오전' : '오후';
+        const _psD = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, 12); };
+        const _psKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const _psMd = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
+        const _psDow = x => `${_psMd(x.d)}(${PS_WD[x.w]})`;
+        const _psHours = h => { const m = Math.round(h * 60), a = Math.floor(m / 60), b = m % 60; return [a ? `${a}시간` : '', b ? `${b}분` : ''].filter(Boolean).join(' ') || '0분'; };
+
+        // 지금 보고 있는 달·학생·A/B안의 일정을 이미지용으로 정리
+        function _psCollect(studentId, option) {
+            const s = studentList.find(x => x.id === studentId);
+            const logs = attendanceData[studentId]?.[option] || {};
+            const hasAny = e => e && typeof e === 'object' && Object.values(e).some(v => v && v.status);
+            const logged = Object.keys(logs).filter(k => /^\d{4}-/.test(k) && hasAny(logs[k])).sort();
+            const from = SESSION_DATES[0], to = SESSION_DATES[SESSION_DATES.length - 1];
+            const days = new Set(logged); // 기준일 밖에 적은 수업도 시수에 들어가므로 빠뜨리지 않는다
+            for (let d = _psD(from); _psKey(d) <= to; d.setDate(d.getDate() + 1)) days.add(_psKey(d));
+            const D = [];
+            [...days].sort().forEach(d => {
+                const w = _psD(d).getDay(), L = [], notes = [], plans = [];
+                let off = '';
+                if (HOLIDAYS.includes(d)) off = (HOLIDAY_LABELS[d] || '').trim() || '휴일';
+                else if (CLOSURE_DAYS.includes(d)) off = (CLOSURE_LABELS[d] || '').trim() || '학원 휴무';
+                if (MAKEUP_DAYS.includes(d)) plans.push((MAKEUP_LABELS[d] || '').trim() || '학원보강일 (사전신청)');
+                IMPORTANT_DAYS.filter(e => e.date === d && (e.visible || []).includes(studentId)).forEach(e => plans.push((e.label || '').trim() || '주요일정'));
+                ALL_SUBJECT_KEYS.forEach(key => {
+                    const v = logs[d]?.[key], b = baseSubject(key);
+                    if (!v || !v.status) return;
+                    if (b === 'custom') { if (v.status === 'present') notes.push((v.label || '').trim() || '기타 일정'); return; }
+                    if (v.status === 'absent') { notes.push(`${PS_SUBJ[b][0]} 결석`); return; }
+                    if (v.status === 'present' && v.start && v.end) L.push({ b, s: v.start, e: v.end, h: v.hours || 0 });
+                });
+                L.sort((a, b) => _psMin(a.s) - _psMin(b.s));
+                D.push({ d, w, off, notes, plans, L, sig: L.map(x => x.b + x.s + x.e).join('|') || '-' });
+            });
+            // 주말은 수업이 한 번이라도 있는 요일만 남긴다 — 그 요일의 빈 날도 남겨야 '매주'와 '하루만'이 구별된다
+            const used = new Set(D.filter(x => x.L.length).map(x => x.w));
+            const keep = D.filter(x => (x.w % 6) || used.has(x.w) || x.notes.length || x.plans.length);
+            const lines = t => String(t || '').split(/\r?\n/).map(x => x.trim().replace(/^[*\-•·▪◦●]\s*/, '')).filter(Boolean);
+            const notice = (logs.__notice !== undefined && logs.__notice !== null) ? logs.__notice : getGlobalNoticeForStudent(studentId);
+            // 첫 줄 '수업 기준일'은 제목 아래 기간으로 이미 나오므로 뺀다
+            const auto = _sessionNoticeLine();
+            const N = lines(_noticeWithSession(notice)).map(x => auto && x.startsWith(auto) ? x.slice(auto.length).trim() : x).filter(Boolean);
+            const month = (window.APP_CONFIG.monthTitle.match(/\d+(?=월)/) || [Number(from.slice(5, 7))])[0];
+            return { name: s.name, month: Number(month), from, to, D: keep, notice: N, personal: lines(logs.__personalNotice) };
+        }
+
+        // 기간 나누기 — 요일별 대표 시간으로 설명되지 않는 날이 가장 적어지는 경계를 찾는다
+        function _psPeriods(D) {
+            const seg = (i, j) => {
+                const cnt = {};
+                for (let k = i; k <= j; k++) { const x = D[k]; if (x.off || x.notes.length) continue; (cnt[x.w] = cnt[x.w] || {})[x.sig] = (cnt[x.w][x.sig] || 0) + 1; }
+                const pick = {}, rows = {}, ex = [];
+                for (const w in cnt) pick[w] = Object.entries(cnt[w]).sort((a, b) => b[1] - a[1])[0][0];
+                for (let k = i; k <= j; k++) { const x = D[k]; if (x.sig !== (pick[x.w] || '-') || x.notes.length || x.off || x.plans.length) ex.push(x); }
+                for (const w in pick) if (pick[w] !== '-') (rows[pick[w]] = rows[pick[w]] || []).push(+w);
+                return { i, j, rows, ex, cost: Object.keys(rows).length + ex.length * 1.6 + 1.5 };
+            };
+            const best = [{ c: 0 }];
+            for (let j = 0; j < D.length; j++) {
+                let b = null;
+                for (let i = 0; i <= j; i++) { const s = seg(i, j), c = best[i].c + s.cost; if (!b || c < b.c) b = { c, s, p: i }; }
+                best[j + 1] = b;
+            }
+            const P = [];
+            for (let n = D.length; n > 0; n = best[n].p) P.unshift(best[n].s);
+            return P;
+        }
+
+        const _psChip = l => `<span class="chip ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}">${PS_SUBJ[l.b][0]} <b>${_psHours(l.h)}</b></span>`;
+        const _psSpan = (s, e) => `<span class="ap">${_psAp(s)}</span><b>${_psT(s)}</b><i>–</i>${_psAp(e) !== _psAp(s) ? `<span class="ap">${_psAp(e)}</span>` : ''}<b>${_psT(e)}</b>`;
+        // 이어지는 수업은 한 덩어리로, 사이가 뜨면 따로 적는다
+        function _psBlocks(L) {
+            const B = [];
+            L.forEach(l => { const p = B[B.length - 1]; if (p && _psMin(l.s) <= _psMin(p.e)) { p.L.push(l); if (_psMin(l.e) > _psMin(p.e)) p.e = l.e; } else B.push({ s: l.s, e: l.e, L: [l] }); });
+            return B.map(b => `<div class="bl"><div class="tm">${_psSpan(b.s, b.e)}</div><div class="cp">${b.L.map(_psChip).join('')}</div></div>`).join('');
+        }
+        function _psExceptions(X, D) {
+            const G = [];
+            X.forEach(x => {
+                const t = [x.off, ...x.plans, ...x.notes].filter(Boolean).map(_escapeHtml).join(', ');
+                const free = !x.L.length && !x.notes.some(n => n.endsWith('결석')) && !(x.plans.length && !x.off && !x.notes.length);
+                const text = free ? (t ? `${t} · 수업 없음` : '수업 없음') : t;
+                // 수업이 없는 날끼리 내용이 같으면 한 줄로 — 바로 이어진 날만 '~'로 잇고, 떨어진 날은 따로 적는다
+                const same = !x.L.length && G.find(g => g.text === text && !g.L.length);
+                if (!same) { G.push({ R: [{ a: x, b: x }], text, L: x.L }); return; }
+                const last = same.R[same.R.length - 1];
+                if (D.indexOf(x) === D.indexOf(last.b) + 1 && x.w > last.b.w) last.b = x; else same.R.push({ a: x, b: x });
+            });
+            const day = r => r.a === r.b ? _psDow(r.a) : `${_psMd(r.a.d)}–${r.a.d.slice(5, 7) === r.b.d.slice(5, 7) ? Number(r.b.d.slice(8)) : _psMd(r.b.d)}(${PS_WD[r.a.w]}–${PS_WD[r.b.w]})`;
+            return G.map(g => `<div class="ex${g.R.length > 1 ? ' many' : ''}"><div class="exd">${g.R.map(r => `<span>${day(r)}</span>`).join(' ')}</div><div class="exb">${g.text ? `<div>${g.text}</div>` : ''}${g.L.length ? _psBlocks(g.L) : ''}</div></div>`).join('');
+        }
+
+        function _psCalendar(D, P, detail) {
+            const W = [1, 2, 3, 4, 5];
+            if (D.some(x => x.w === 6)) W.push(6);
+            if (D.some(x => x.w === 0)) W.unshift(0);
+            const weeks = {};
+            D.forEach(x => { const m = _psD(x.d); m.setDate(m.getDate() - m.getDay()); (weeks[_psKey(m)] = weeks[_psKey(m)] || {})[x.w] = x; });
+            const cell = x => {
+                if (!x) return '<div class="cd none"></div>';
+                const dn = `<span class="dn">${x === D[0] || Number(x.d.slice(8)) === 1 ? _psMd(x.d) : Number(x.d.slice(8))}</span>`;
+                const names = [x.off, ...x.plans, ...x.notes].filter(Boolean);
+                const tag = (detail ? names : names.slice(0, 1).map(t => t.endsWith(' 결석') ? '결석' : t)).map(t => `<span class="nt">${_escapeHtml(t)}</span>`);
+                const per = P.length > 1 ? P.findIndex(p => D.indexOf(x) <= p.j) % 2 : 1;
+                if (!detail) return x.L.length ? `<div class="cd p${per}">${dn}<b class="cb">${_psT(x.L[0].s)}</b></div>` : `<div class="cd no">${dn}${tag[0] || ''}</div>`;
+                return `<div class="cd${x.L.length ? '' : ' no'}">${dn}${tag.join('')}${x.L.map(l => `<div class="ls ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}"><span>${PS_SUBJ[l.b][0]}</span><b>${_psT(l.s)}–${_psT(l.e)}</b></div>`).join('')}</div>`;
+            };
+            return `<div class="cal${detail ? ' det' : W.length > 5 ? ' tall' : ''}" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w => `<div class="cw">${PS_WD[w]}</div>`).join('')}${Object.keys(weeks).sort().map(k => W.map(w => cell(weeks[k][w])).join('')).join('')}</div>`;
+        }
+
+        // 계절 그림 머리 — 달에 맞춰 겨울·봄·여름·가을
+        function _psScene(month, w) {
+            const h = 210, se = [12, 1, 2].includes(month) ? 0 : month <= 5 ? 1 : month <= 8 ? 2 : 3;
+            // 흩날리는 점 — 제목 글자 자리(왼쪽)는 비워 둔다
+            const pts = Array.from({ length: 90 }, (_, i) => [Math.round((i * 0.618034 % 1) * w), Math.round((i * 0.754878 % 1) * 150) + 6, 2 + (i * 7) % 4])
+                .filter(([x, y]) => (x > 345 || y < 24) && !(x > w - 180 && y > 95)).slice(0, 34);
+            const body = ['#e6eff7', '#edf5e6', '#e4f3f8', '#faf0e2'][se];
+            const tree = (x, y, k, c) => `<path d="M${x} ${y}l${-17 * k} ${26 * k}h${9 * k}l${-15 * k} ${24 * k}h${46 * k}l${-15 * k} ${-24 * k}h${9 * k}z" fill="${c}"/>`;
+            const sky = ['#17386b', '#24704f', '#0a6ea8', '#8a3f17'][se], hill = ['#c3d6e8', '#8cc07c', '#7cc7de', '#e3ab62'][se];
+            const X = w - 540; // 넓은 달력형에서는 그림을 오른쪽에 붙인다
+            const deco = [
+                pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`).join(''),
+                pts.slice(0, 22).map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" transform="rotate(${i * 47} ${x} ${y})" fill="#ffc4d4"/>`).join(''),
+                `<circle cx="${X + 478}" cy="62" r="36" fill="#ffd54a"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${X + 478} 14v-10" stroke="#ffd54a" stroke-width="7" stroke-linecap="round" transform="rotate(${a} ${X + 478} 62)"/>`).join('')}`,
+                pts.slice(0, 20).map(([x, y], i) => `<path d="M${x} ${y}q9 -10 18 0q-9 10 -18 0z" transform="rotate(${i * 53} ${x} ${y})" fill="${i % 2 ? '#ffc04d' : '#f28a3c'}"/>`).join('')
+            ][se];
+            const land = [
+                `${tree(X + 372, 112, 1, '#0f5a52')}${tree(X + 410, 126, .8, '#1a7267')}<circle cx="${X + 476}" cy="172" r="25" fill="#fff"/><circle cx="${X + 476}" cy="135" r="17" fill="#fff"/><path d="M${X + 459} 148q17 9 34 0v8q-17 9 -34 0z" fill="#e0482f"/><circle cx="${X + 470}" cy="132" r="2.4" fill="#17386b"/><circle cx="${X + 482}" cy="132" r="2.4" fill="#17386b"/><path d="M${X + 476} 137l12 3l-12 3z" fill="#f08a24"/>`,
+                `<path d="M${X + 470} 190v-62" stroke="#7a4a2b" stroke-width="10"/><circle cx="${X + 450}" cy="118" r="26" fill="#ff9db7"/><circle cx="${X + 490}" cy="116" r="28" fill="#ffb3c7"/><circle cx="${X + 470}" cy="94" r="28" fill="#ffc9d7"/>`,
+                `<path d="M${X + 354} 168h76l-14 20h-48z" fill="#e0482f"/><path d="M${X + 390} 164v-58l34 52z" fill="#fff"/><path d="M${X + 384} 164v-46l-24 40z" fill="#ffe3a1"/>`,
+                `<path d="M${X + 470} 190v-62" stroke="#5e3419" stroke-width="10"/><circle cx="${X + 450}" cy="120" r="26" fill="#d9622b"/><circle cx="${X + 490}" cy="116" r="28" fill="#f0a034"/><circle cx="${X + 470}" cy="96" r="28" fill="#e77f2e"/>`
+            ][se];
+            return { se, body, svg: `<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${sky}"/>${deco}<path d="M0 182Q${w * .3} 128 ${w * .58} 168T${w} 150V${h}H0z" fill="${hill}"/>${land}<path d="M0 196Q${w * .25} 172 ${w * .5} 190T${w} 182V${h}H0z" fill="${body}"/></svg>` };
+        }
+
+        function _psHtml(data, kind, theme) {
+            const { D, month } = data, P = _psPeriods(D), detail = kind === 'calendar';
+            const cols = 5 + D.some(x => x.w === 6) + D.some(x => x.w === 0);
+            const w = detail ? 680 + (cols - 5) * 124 : 540;
+            const sc = theme === 'season' ? _psScene(month, w) : null;
+            const tot = {};
+            D.forEach(x => x.L.forEach(l => { tot[l.b] = (tot[l.b] || 0) + l.h; }));
+            const order = Object.keys(PS_SUBJ).filter(k => tot[k]);
+            const noteLine = t => { const i = t.search(/[:：]/); return `<p>${i > 0 && i <= 18 ? `<b>${_escapeHtml(t.slice(0, i).trim())}</b> ${_escapeHtml(t.slice(i + 1).trim())}` : _escapeHtml(t)}</p>`; };
+            const notes = (title, L) => L.length ? `<section class="card note"><h2>${title}</h2>${L.map(noteLine).join('')}</section>` : '';
+            const range = x => `${_psMd(x)}(${PS_WD[_psD(x).getDay()]})`;
+            const periods = P.map((p, i) => `<section class="card per p${P.length > 1 ? i % 2 : 1}">
+                <div class="pt"><b>${_psDow(D[p.i])} – ${_psDow(D[p.j])}</b>${i ? '<em>시간이 바뀌어요</em>' : ''}</div>
+                ${Object.entries(p.rows).sort((a, b) => a[1][0] - b[1][0]).map(([sig, ws]) => `<div class="rw"><div class="dy n${ws.length}">${ws.map(x => `<span>${PS_WD[x]}</span>`).join('')}</div><div class="rb">${_psBlocks(D.find(x => x.sig === sig).L)}</div></div>`).join('') || '<div class="rw">정해진 수업이 없습니다.</div>'}
+                ${p.ex.length ? `<div class="exs"><h2>이 날은 달라요</h2>${_psExceptions(p.ex, D)}</div>` : ''}</section>`).join('');
+            const main = detail ? `<section class="card cc">${_psCalendar(D, P, true)}</section>`
+                : `${periods}<section class="card cs"><h2>등원 시각</h2>${_psCalendar(D, P, false)}</section>`;
+            return `<div class="pg ${theme} ${kind}${sc ? ` s${sc.se}` : ''}" style="width:${w}px${sc ? `;background:${sc.body}` : ''}">${sc ? sc.svg : ''}
+                <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간표</h1><div class="rg">${range(data.from)} – ${range(data.to)}</div></header>
+                ${main}
+                ${order.length ? `<section class="card sum"><h2>이번 달 수업 시간</h2><div class="sr${order.length > 3 ? ' q' : ''}">${order.map(k => `<div><span class="${PS_SUBJ[k][1]}">${PS_SUBJ[k][0]}</span> <b>${+tot[k].toFixed(2)}</b>시간</div>`).join('')}</div></section>` : ''}
+                ${notes('학원 안내', data.notice)}${notes(`${_escapeHtml(data.name)} 학부모님께`, data.personal)}
+                <footer>${PS_ACADEMY}</footer></div>`;
+        }
+
+        const PS_CSS = `
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;overflow:hidden}
+.pg{--ink:#101b3b;--sub:#4b5674;--key:#1746d1;--soft:#dde7ff;--gray:#eceff5;--line:#dfe4ef;--e:#1240b8;--eb:#dfe9ff;--m:#b93a06;--mb:#ffe6d6;--o:#0b6656;--ob:#d8f1ea;
+position:relative;padding:30px 20px 22px;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;color:var(--ink);letter-spacing:-.015em;word-break:keep-all;line-height:1.3}
+header{position:relative;padding:0 4px;margin-bottom:20px}.nm{font-size:30px;font-weight:800}h1{font-size:46px;font-weight:900;letter-spacing:-.04em;line-height:1.15}.rg{font-size:20px;font-weight:700;margin-top:4px}
+h2{font-size:20px;font-weight:800;margin-bottom:10px}.card{position:relative;background:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
+.per{padding:0;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:24px}.pt b{font-weight:800}.pt em{font-style:normal;font-size:18px;font-weight:800}
+.rw{display:flex;gap:14px;align-items:center;padding:16px 18px;font-size:20px;font-weight:600}.rw+.rw{border-top:2px solid var(--line)}
+.dy{flex:none;width:118px;display:flex;flex-wrap:wrap;gap:4px}.dy.n4{width:118px;padding-right:38px}.dy span{width:36px;height:40px;line-height:40px;text-align:center;font-size:23px;font-weight:800;border-radius:9px;background:var(--key);color:#fff}
+.bl+.bl{margin-top:12px}.tm{font-size:36px;line-height:1.1;white-space:nowrap}.tm b{font-weight:800;letter-spacing:-.035em}.tm i{font-style:normal;margin:0 6px}.ap{font-size:19px;font-weight:700;color:var(--sub);margin-right:4px;letter-spacing:-.03em}
+.cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chip{font-size:19px;font-weight:700;line-height:1.2;padding:5px 10px;border-radius:7px;white-space:nowrap}.chip b{font-weight:800}
+.e{color:var(--e)}.m{color:var(--m)}.o{color:var(--o)}.chip.e,.ls.e{background:var(--eb)}.chip.m,.ls.m{background:var(--mb)}.chip.o,.ls.o{background:var(--ob)}
+.chip.sp,.ls.sp{color:#fff}.chip.e.sp,.ls.e.sp{background:var(--e)}.chip.m.sp,.ls.m.sp{background:var(--m)}.chip.o.sp,.ls.o.sp{background:var(--o)}
+.exs{background:#fff3cf;padding:14px 18px}.exs h2{margin-bottom:4px;color:#7a4b00}.ex{display:flex;gap:14px;padding:6px 0;font-size:20px;font-weight:700}.exd{flex:none;min-width:118px;font-weight:800;white-space:nowrap}.exb{min-width:0}.ex.many{display:block}.ex.many .exd{white-space:normal;margin-bottom:2px}.ex.many .exd span{display:inline-block;margin-right:8px}.ex .tm{font-size:25px}.ex .ap{font-size:17px}.ex .chip{font-size:17px;padding:3px 8px}.ex .cp{margin-top:5px}.ex .bl+.bl,.exb>div+.bl{margin-top:7px}
+.cal{display:grid;gap:4px}.cw{text-align:center;font-size:18px;font-weight:800;color:var(--sub)}.cd{border-radius:9px;padding:6px;display:flex;justify-content:space-between;align-items:center;min-height:42px}.p0>.pt,.cd.p0{background:var(--gray)}.p1>.pt,.cd.p1{background:var(--soft)}.cd.no{border:1.5px dashed #b9c1d2}
+.dn{font-size:15px;font-weight:700;color:var(--sub)}.cb{font-size:20px;font-weight:800;letter-spacing:-.035em}.nt{font-size:14px;font-weight:700;color:var(--sub);letter-spacing:-.04em}
+.cs .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}.cs .dn{letter-spacing:-.05em}.tall .cd{display:block;min-height:54px}.tall .cd .cb,.tall .cd .nt{display:block;margin-left:0;line-height:1.2}.cc{padding:12px 10px}.cs{padding:16px 12px 12px}.cs h2{margin-left:6px}.det{gap:6px}.det .cw{font-size:21px;color:var(--ink);padding-bottom:4px}.det .cd{display:block;min-height:112px;padding:6px 5px 5px;border:1.5px solid var(--line);background:#fff}.det .cd.no{border-style:dashed;border-color:#b9c1d2}.det .cd.none{border:0;background:none}.det .dn{display:block;font-size:20px;font-weight:800;color:var(--ink);padding:0 3px;margin-bottom:4px}.det .nt{display:block;font-size:16px;padding:0 3px;margin-bottom:4px;line-height:1.25}
+.ls{border-radius:7px;padding:5px 4px 6px 5px}.ls+.ls{margin-top:4px}.ls span{display:block;font-size:16px;font-weight:700;line-height:1.2}.ls b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.05em;line-height:1.2;white-space:nowrap;color:var(--ink)}.ls.sp b{color:#fff}
+.sr{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:20px;font-weight:700}.sr span{font-weight:800}.summary .sr.q{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.sr b{font-size:27px;font-weight:900;margin-left:3px}
+.note p{font-size:18px;font-weight:600;line-height:1.5}.note p+p{margin-top:6px}.note p b{font-weight:800;margin-right:6px}
+footer{text-align:center;font-size:20px;font-weight:800;padding-top:4px}
+.blue{background:#1746d1}.blue header,.blue footer{color:#fff}.blue .nm{color:#ffe14a}.blue .p1 .pt em{background:#1746d1;color:#fff;padding:4px 11px;border-radius:7px}.blue .p0 .pt em{background:#1746d1;color:#fff;padding:4px 11px;border-radius:7px}
+.yellow{--ink:#15130c;--sub:#3f3a28;--key:#15130c;--line:#15130c;--gray:#fff3b8;--soft:#fff;--eb:#fff;--mb:#fff;--ob:#fff;--e:#0d3fc4;--m:#c22f00;background:#ffd52e}
+.yellow h1{font-size:52px}.yellow header{border-bottom:7px solid var(--ink);padding:0 0 14px;margin-bottom:18px}.yellow .card{background:none;border-radius:0;padding:0;margin-bottom:24px}.yellow .pt{background:var(--ink)!important;color:#ffd52e;padding:10px 14px}.yellow .pt em{color:#fff}
+.yellow .rw{padding:16px 0}.yellow .rw+.rw{border-top-width:3px}.yellow .dy span{border-radius:0}.yellow .chip,.yellow .ls{border-radius:0}.yellow .tm b{font-weight:900}.yellow .exs{background:#fff;padding:12px 14px}.yellow .exs h2{color:var(--m)}
+.yellow .cd{border-radius:0}.yellow .cd.no{border-color:#8a7414}.yellow .cs,.yellow .sum,.yellow .note{border-top:3px solid var(--ink);padding-top:14px}.yellow .det .cd{border:0;background:#fff7cf}.yellow .det .cd.no{background:none;border:1.5px dashed #8a7414}.yellow .det .cd.none{border:0;background:none}.yellow .cs h2{margin-left:0}.yellow .det{--eb:#dbe6ff;--mb:#ffe0cd;--ob:#cfeee5}.yellow footer{background:var(--ink);color:#ffd52e;padding:12px;margin:0 -20px -22px}
+.season{--ink:#10294c;--sub:#45566e;--key:#17386b;--soft:#d3e3f3;--gray:#edf0f4}.season.s1{--ink:#163c2b;--sub:#476054;--key:#24704f;--soft:#d5ecd2}.season.s2{--ink:#0d3550;--sub:#456272;--key:#0a6ea8;--soft:#cfeaf5}.season.s3{--ink:#43220f;--sub:#6d5140;--key:#8a3f17;--soft:#fbdfbd}
+.scene{position:absolute;left:0;top:0}.season header{color:#fff;height:178px;margin-bottom:12px}.season h1{font-size:43px}.season .pt em{color:var(--key)}.season .dy span{border-radius:50%;width:36px;height:36px;line-height:36px;font-size:21px}`;
+
+        // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
+        async function _psCanvas(html) {
+            const f = document.createElement('iframe');
+            f.style.cssText = 'position:fixed;left:-99999px;top:0;width:1000px;height:3000px;border:0';
+            document.body.appendChild(f);
+            try {
+                const doc = f.contentDocument;
+                const font = document.querySelector('link[href*="pretendard"]');
+                doc.open();
+                doc.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">${font ? font.outerHTML : ''}<style>${PS_CSS}</style></head><body>${html}</body></html>`);
+                doc.close();
+                if (font) await new Promise(r => { const l = doc.querySelector('link'); if (l.sheet) return r(); l.onload = l.onerror = r; setTimeout(r, 4000); });
+                const el = doc.querySelector('.pg');
+                void el.offsetHeight;
+                await new Promise(r => setTimeout(r, 60));
+                await Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 5000))]);
+                return await html2canvas(el, { scale: 2.5, backgroundColor: null, useCORS: true, logging: false, windowWidth: 1000 });
+            } finally { f.remove(); }
+        }
+
+        var _psState = { kind: 'summary', theme: 'blue', old: false, seq: 0, shots: [] };
+        function openScheduleImageModal() {
             closeInputOverlay();
             cancelMultiSelect();
             if (isBulkCardMode) cancelBulkCardMode();
+            const s = studentList.find(x => x.id === currentStudentId);
+            if (!s) return;
+            try { Object.assign(_psState, JSON.parse(localStorage.getItem('psImagePref') || '{}')); } catch (e) {}
+            if (!PS_THEMES[_psState.theme]) _psState.theme = 'blue';
+            document.getElementById('ps-title').textContent = `${_nameText(s)} · ${window.APP_CONFIG.monthTitle} 시간표 이미지`;
+            const m = document.getElementById('schedImageModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            _psRefresh();
+        }
+        function closeScheduleImageModal() {
+            _psState.seq++;
+            const m = document.getElementById('schedImageModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function setSchedImage(key, value) {
+            _psState[key] = value;
+            const { kind, theme, old } = _psState;
+            try { localStorage.setItem('psImagePref', JSON.stringify({ kind, theme, old })); } catch (e) {}
+            _psRefresh();
+        }
+        async function _psRefresh() {
+            const st = _psState, seq = ++st.seq, sid = currentStudentId, opt = currentOption;
+            document.querySelectorAll('#schedImageModal [data-ps]').forEach(b => {
+                const [k, v] = b.dataset.ps.split(':'), on = String(st[k]) === v;
+                b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+            });
+            document.getElementById('ps-old-row').classList.toggle('hidden', st.kind === 'summary');
+            document.getElementById('ps-old').checked = !!st.old;
+            const box = document.getElementById('ps-preview'), btn = document.getElementById('ps-save');
+            st.shots = [];
+            btn.disabled = true;
+            btn.textContent = st.kind === 'both' ? '2장 저장' : '저장';
+            box.innerHTML = '<p class="ps-msg">미리보기를 만드는 중…</p>';
+            try {
+                const student = studentList.find(x => x.id === sid), data = _psCollect(sid, opt), shots = [];
+                const base = `${_nameText(student)}_${window.APP_CONFIG.monthTitle}_${opt}_시간표`;
+                for (const kind of st.kind === 'both' ? ['summary', 'calendar'] : [st.kind]) {
+                    const label = kind === 'summary' ? '요약' : '달력';
+                    const canvas = kind === 'calendar' && st.old ? await _oldScheduleCanvas() : await _psCanvas(_psHtml(data, kind, st.theme));
+                    if (seq !== st.seq) return; // 그새 다른 모양을 골랐거나 창을 닫음
+                    shots.push({ label: `${label}형`, name: `${base}_${label}.png`, url: canvas.toDataURL('image/png') });
+                }
+                st.shots = shots;
+                box.innerHTML = shots.map(x => `<figure><figcaption>${x.label}</figcaption><img src="${x.url}" alt="${x.label} 시간표 미리보기"></figure>`).join('');
+                box.scrollTop = 0;
+                btn.disabled = false;
+            } catch (e) {
+                console.error('시간표 이미지 오류:', e);
+                if (seq === st.seq) box.innerHTML = '<p class="ps-msg">이미지를 만들지 못했어요. 창을 닫고 다시 눌러 주세요.</p>';
+            }
+        }
+        async function saveSchedImages() {
+            for (const [i, x] of _psState.shots.entries()) {
+                if (i) await new Promise(r => setTimeout(r, 400)); // 연속 다운로드 차단 방지
+                const a = document.createElement('a');
+                a.download = x.name; a.href = x.url; a.click();
+            }
+        }
 
+        // 예전 달력 모양 — 학생 창 달력을 그대로 찍은 캔버스
+        async function _oldScheduleCanvas() {
             const element = document.getElementById('capture-target-apr');
             const student = studentList.find(s => s.id === currentStudentId);
-            const btn = document.getElementById('btn-image-save');
-            const origBtnHTML = btn.innerHTML;
-
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>저장 중...</span>`;
-            btn.disabled = true;
 
             // ★ 모바일에서도 시간이 잘리지 않도록, 화면 폭과 무관한 760px 고정폭
             //   오프스크린 스테이지에 클론을 만들어 캡처한다. (라이브 DOM은 건드리지 않음)
@@ -6293,13 +6572,8 @@
             void clone.offsetHeight;
             await new Promise(r => setTimeout(r, 50));
 
-            const cleanup = () => {
-                stage.remove();
-                btn.innerHTML = origBtnHTML;
-                btn.disabled = false;
-            };
-
-            html2canvas(clone, {
+            try {
+            return await html2canvas(clone, {
                 scale: 3,
                 backgroundColor: '#ffffff',
                 useCORS: true,
@@ -6317,17 +6591,8 @@
                         _applyNoticeCardCaptureFix(clonedTarget.querySelector('#notice-preview-card'));
                     }
                 }
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `${_nameText(student)}_${window.APP_CONFIG.monthTitle}_${currentOption}_시간표.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-                cleanup();
-            }).catch(err => {
-                console.error('이미지 저장 오류:', err);
-                cleanup();
-                alert('이미지 저장 중 오류가 발생했습니다.');
             });
+            } finally { stage.remove(); }
         }
 
         // ==================== 정기 시간표 템플릿 ====================
@@ -8029,6 +8294,53 @@
             <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2 shrink-0">
                 <button onclick="closeStudentInfoModal()" class="px-4 py-2 text-slate-500 hover:bg-slate-200 rounded-lg text-sm font-bold transition">취소</button>
                 <button onclick="saveStudentInfo()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow-md transition">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시간표 이미지: 모양 고르기 + 미리보기 -->
+    <style>
+        .ps-opt { border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:700; text-align:left; transition:background .15s; }
+        .ps-opt:hover { background:#f8fafc; }
+        .ps-opt.on { background:#4f46e5; border-color:#4f46e5; color:#fff; }
+        .ps-opt small { display:block; font-size:11px; font-weight:500; opacity:.85; margin-top:1px; }
+        #ps-preview { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; align-items:flex-start; }
+        #ps-preview figure { width:min(100%, 350px); }
+        #ps-preview figcaption { font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; }
+        #ps-preview img { display:block; width:100%; height:auto; box-shadow:0 1px 6px rgba(15,23,42,.18); }
+        #ps-preview .ps-msg { padding:80px 12px; font-size:14px; color:#475569; }
+    </style>
+    <div id="schedImageModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-[96] p-2 md:p-4" role="dialog" aria-labelledby="ps-title">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[94vh] overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center shrink-0">
+                <h3 id="ps-title" class="font-bold text-lg text-slate-800">시간표 이미지</h3>
+                <button onclick="closeScheduleImageModal()" class="w-9 h-9 text-slate-500 hover:text-slate-700" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-grow min-h-0 flex flex-col md:flex-row">
+                <div class="md:w-60 shrink-0 p-4 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col gap-4 md:overflow-y-auto">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 mb-2">모양</p>
+                        <div class="grid grid-cols-3 md:grid-cols-1 gap-2">
+                            <button class="ps-opt" data-ps="kind:summary" onclick="setSchedImage('kind','summary')">요약형<small>요일별로 묶어서</small></button>
+                            <button class="ps-opt" data-ps="kind:calendar" onclick="setSchedImage('kind','calendar')">달력형<small>날짜마다 자세히</small></button>
+                            <button class="ps-opt" data-ps="kind:both" onclick="setSchedImage('kind','both')">둘 다<small>이미지 2장</small></button>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 mb-2">디자인</p>
+                        <div class="grid grid-cols-3 md:grid-cols-1 gap-2">
+                            <button class="ps-opt" data-ps="theme:blue" onclick="setSchedImage('theme','blue')">파랑 안내판</button>
+                            <button class="ps-opt" data-ps="theme:yellow" onclick="setSchedImage('theme','yellow')">노랑 포스터</button>
+                            <button class="ps-opt" data-ps="theme:season" onclick="setSchedImage('theme','season')">계절 그림</button>
+                        </div>
+                    </div>
+                    <label id="ps-old-row" class="hidden text-xs text-slate-600 flex items-start gap-2 cursor-pointer"><input type="checkbox" id="ps-old" class="mt-0.5" onchange="setSchedImage('old', this.checked)"><span>달력형은 예전 모양으로</span></label>
+                </div>
+                <div id="ps-preview" class="flex-grow min-h-0 overflow-y-auto custom-scrollbar bg-slate-100 p-4"></div>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+                <button onclick="closeScheduleImageModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-bold">닫기</button>
+                <button id="ps-save" onclick="saveSchedImages()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-lg text-sm font-bold">저장</button>
             </div>
         </div>
     </div>
