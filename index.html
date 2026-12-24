@@ -1370,8 +1370,12 @@
                         <input type="text" id="bulkRateMath" class="tuition-input flex-1" placeholder="시급 (원)">
                     </div>
                     <div class="flex items-center gap-2">
-                        <label class="w-16 text-xs font-bold text-slate-500">특강</label>
-                        <input type="text" id="bulkRateSpec" class="tuition-input flex-1" placeholder="시급 (원)">
+                        <label class="w-16 text-xs font-bold text-slate-500">특강(영어)</label>
+                        <input type="text" id="bulkRateSpecEng" class="tuition-input flex-1" placeholder="시급 (원)">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="w-16 text-xs font-bold text-slate-500">특강(수학)</label>
+                        <input type="text" id="bulkRateSpecMath" class="tuition-input flex-1" placeholder="시급 (원)">
                     </div>
                     <div class="flex items-center gap-2">
                         <label class="w-16 text-xs font-bold text-slate-500">1:1</label>
@@ -1437,7 +1441,8 @@
                     <div class="space-y-1 text-sm">
                         <div class="flex justify-between"><span class="text-slate-600">영어</span><span class="font-bold text-indigo-600" id="bill-hr-eng">0h</span></div>
                         <div class="flex justify-between"><span class="text-slate-600">수학</span><span class="font-bold text-orange-600" id="bill-hr-math">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">특강</span><span class="font-bold text-purple-600" id="bill-hr-spec">0h</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">특강(영어)</span><span class="font-bold text-purple-600" id="bill-hr-spec-eng">0h</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">특강(수학)</span><span class="font-bold text-purple-600" id="bill-hr-spec-math">0h</span></div>
                         <div class="flex justify-between"><span class="text-slate-600">1:1 수업</span><span class="font-bold text-teal-600" id="bill-hr-one">0h</span></div>
                         <div class="flex justify-between pt-1 border-t border-slate-200"><span class="text-slate-400">보강</span><span class="font-bold text-amber-600" id="bill-hr-supp">0h</span></div>
                     </div>
@@ -1477,17 +1482,32 @@
                     </div>
                     <div class="flex justify-between items-center tuition-row">
                         <div>
-                            <span class="text-sm font-bold text-slate-700 block">특강비</span>
+                            <span class="text-sm font-bold text-slate-700 block">특강비(영어)</span>
                             <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-spec" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-spec" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
+                                <input type="text" id="bill-rate-spec-eng" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
+                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-spec-eng" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
                             </div>
                             <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-spec" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-spec">0</span>h
+                                <span id="static-rate-spec-eng" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-spec-eng">0</span>h
                             </div>
                         </div>
                         <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-spec">0원</span>
+                            <span class="font-bold text-lg text-slate-800" id="bill-sum-spec-eng">0원</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center tuition-row">
+                        <div>
+                            <span class="text-sm font-bold text-slate-700 block">특강비(수학)</span>
+                            <div class="input-group flex items-center gap-1 mt-0.5">
+                                <input type="text" id="bill-rate-spec-math" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
+                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-spec-math" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
+                            </div>
+                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
+                                <span id="static-rate-spec-math" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-spec-math">0</span>h
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-lg text-slate-800" id="bill-sum-spec-math">0원</span>
                         </div>
                     </div>
                     <div class="flex justify-between items-center tuition-row">
@@ -2961,7 +2981,7 @@
 
         function sortStudentList() {
             studentList.sort((a, b) => {
-                if (a.group !== b.group) return a.group === 'Elementary' ? -1 : 1;
+                if (groupOf(a) !== groupOf(b)) return groupOf(a) === 'Elementary' ? -1 : 1;
                 return a.name.localeCompare(b.name);
             });
         }
@@ -3067,7 +3087,7 @@
                     SUBJECT_KEYS_NO_CUSTOM.forEach(subj => {
                         if (logA[subj] && logA[subj].status === 'present') {
                             events.push({
-                                student: s.name, group: s.group,
+                                student: s.name, group: groupOf(s),
                                 subject: subjectLabelOf(subj), style: subjectBgClass(subj),
                                 start: logA[subj].start, end: logA[subj].end
                             });
@@ -3278,7 +3298,7 @@
             });
             
             studentList.forEach(s => {
-                if (currentFilter !== 'all' && s.group !== currentFilter) return;
+                if (currentFilter !== 'all' && groupOf(s) !== currentFilter) return;
                 
                 if (!attendanceData[s.id]) attendanceData[s.id] = { 'A': {}, 'B': {} };
                 
@@ -3303,8 +3323,8 @@
                 engHours += engSupp;
                 mathHours += mathSupp;
                 
-                let groupColor = s.group === 'Elementary' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700';
-                let groupName = s.group === 'Elementary' ? '초등' : '중등';
+                let groupColor = groupOf(s) === 'Elementary' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700';
+                let groupName = groupOf(s) === 'Elementary' ? '초등' : '중등';
                 
                 const card = document.createElement('div');
                 card.className = "p-5 cursor-pointer flex flex-col gap-3 group relative student-card";
@@ -3327,7 +3347,7 @@
                         </button>
                     </div>
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl ${s.group === 'Elementary' ? 'bg-sky-100' : 'bg-emerald-100'} flex items-center justify-center text-base font-black ${s.group === 'Elementary' ? 'text-sky-600' : 'text-emerald-600'} flex-shrink-0">
+                        <div class="w-9 h-9 rounded-xl ${groupOf(s) === 'Elementary' ? 'bg-sky-100' : 'bg-emerald-100'} flex items-center justify-center text-base font-black ${groupOf(s) === 'Elementary' ? 'text-sky-600' : 'text-emerald-600'} flex-shrink-0">
                             ${s.name.charAt(0)}
                         </div>
                         <div>
@@ -3360,7 +3380,7 @@
         // ─── 발송/결제선생/납부 상태 토글 ───
         function _ensureTuitionRecord(id) {
             if (!tuitionData[id]) {
-                tuitionData[id] = { rate_eng: 0, rate_math: 0, rate_spec: 0, rate_oneonone: 0, rate_supp: 0, add_name: '', add_amount: 0, disc_name: '', disc_amount: 0, is_paid: false, is_sent_kakao: false, is_sent_payapp: false, pay_method: '', partial_amount: 0, is_confirmed: true, bill_option: 'A' };
+                tuitionData[id] = { rate_eng: 0, rate_math: 0, rate_spec_eng: 0, rate_spec_math: 0, rate_oneonone: 0, rate_supp: 0, add_name: '', add_amount: 0, disc_name: '', disc_amount: 0, is_paid: false, is_sent_kakao: false, is_sent_payapp: false, pay_method: '', partial_amount: 0, is_confirmed: true, bill_option: 'A' };
             }
             const t = tuitionData[id];
             // 정산 기준 시간표: 미지정이면 A
@@ -3428,7 +3448,8 @@
             const set = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v; };
             set('bill-hr-input-eng', cal.eng);
             set('bill-hr-input-math', cal.math);
-            set('bill-hr-input-spec', cal.spec);
+            set('bill-hr-input-spec-eng', cal.spec_eng);
+            set('bill-hr-input-spec-math', cal.spec_math);
             set('bill-hr-input-one', cal.oneonone);
             set('bill-hr-input-supp', cal.supp);
             calcBillTotal();
@@ -3514,16 +3535,16 @@
             const h = getBillableHours(id);
             const rEng = Number(t.rate_eng) || 0;
             const rMath = Number(t.rate_math) || 0;
-            const rSpec = Number(t.rate_spec) || 0;
+            const [rSpecEng, rSpecMath] = _specRates(t);
             const rOne = Number(t.rate_oneonone) || 0;
             const rSupp = Number(t.rate_supp) || 0;
             const add = Number(t.add_amount) || 0;
             const disc = Number(t.disc_amount) || 0;
-            const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec * rSpec + h.oneonone * rOne + h.supp * rSupp);
+            const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec_eng * rSpecEng + h.spec_math * rSpecMath + h.oneonone * rOne + h.supp * rSupp);
             t.confirmed = {
                 confirmedAt: new Date().toISOString().slice(0, 10),
-                rate_eng: rEng, rate_math: rMath, rate_spec: rSpec, rate_oneonone: rOne, rate_supp: rSupp,
-                h_eng: h.eng, h_math: h.math, h_spec: h.spec, h_oneonone: h.oneonone, h_supp: h.supp,
+                rate_eng: rEng, rate_math: rMath, rate_spec_eng: rSpecEng, rate_spec_math: rSpecMath, rate_oneonone: rOne, rate_supp: rSupp,
+                h_eng: h.eng, h_math: h.math, h_spec_eng: h.spec_eng, h_spec_math: h.spec_math, h_oneonone: h.oneonone, h_supp: h.supp,
                 add_name: t.add_name || '', add_amount: add,
                 disc_name: t.disc_name || '', disc_amount: disc,
                 baseTuition: baseTuition,
@@ -3596,18 +3617,18 @@
             const t = tuitionData[s.id] || {};
             const rEng = Number(t.rate_eng) || 0;
             const rMath = Number(t.rate_math) || 0;
-            const rSpec = Number(t.rate_spec) || 0;
+            const [rSpecEng, rSpecMath] = _specRates(t);
             const rOne = Number(t.rate_oneonone) || 0;
             const rSupp = Number(t.rate_supp) || 0;
             const add = Number(t.add_amount) || 0;
             const disc = Number(t.disc_amount) || 0;
-            const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec * rSpec + h.oneonone * rOne + h.supp * rSupp);
+            const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec_eng * rSpecEng + h.spec_math * rSpecMath + h.oneonone * rOne + h.supp * rSupp);
             const grandTotalRaw = baseTuition + add - disc;
             const grandTotal = truncTo10(grandTotalRaw);   // 10원 미만 절사
             const truncCut = grandTotalRaw - grandTotal;
-            const totalHours = h.eng + h.math + h.spec + h.oneonone + h.supp;
-            const hasRates = t && (rEng > 0 || rMath > 0 || rSpec > 0 || rOne > 0 || rSupp > 0 || add > 0);
-            return { h, t, rEng, rMath, rSpec, rOne, rSupp, add, disc, baseTuition, grandTotal, grandTotalRaw, truncCut, totalHours, hasRates };
+            const totalHours = h.eng + h.math + h.spec_eng + h.spec_math + h.oneonone + h.supp;
+            const hasRates = t && (rEng > 0 || rMath > 0 || rSpecEng > 0 || rSpecMath > 0 || rOne > 0 || rSupp > 0 || add > 0);
+            return { h, t, rEng, rMath, rSpecEng, rSpecMath, rOne, rSupp, add, disc, baseTuition, grandTotal, grandTotalRaw, truncCut, totalHours, hasRates };
         }
 
         // ─── 상태 pill HTML 생성 ───
@@ -3634,7 +3655,7 @@
                 arr.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
             } else if (tuitionSortMode === 'group') {
                 arr.sort((a, b) => {
-                    if (a.group !== b.group) return a.group === 'Elementary' ? -1 : 1;
+                    if (groupOf(a) !== groupOf(b)) return groupOf(a) === 'Elementary' ? -1 : 1;
                     return (a.name || '').localeCompare(b.name || '', 'ko');
                 });
             }
@@ -3782,7 +3803,8 @@
         // '기타' 칼럼: 특강/1:1/보강 중 시수가 있는 항목만 표시
         function _etcHoursHtml(h) {
             const parts = [];
-            if (h.spec > 0)     parts.push(`<span class="text-purple-600">특강 ${h.spec}h</span>`);
+            if (h.spec_eng > 0)  parts.push(`<span class="text-purple-600">특강(영) ${h.spec_eng}h</span>`);
+            if (h.spec_math > 0) parts.push(`<span class="text-fuchsia-600">특강(수) ${h.spec_math}h</span>`);
             if (h.oneonone > 0) parts.push(`<span class="text-teal-600">1:1 ${h.oneonone}h</span>`);
             if (h.supp > 0)     parts.push(`<span class="text-amber-600">보강 ${h.supp}h</span>`);
             return parts.length ? parts.join('<br>') : '<span class="text-slate-300">-</span>';
@@ -3846,7 +3868,7 @@
             trSum.innerHTML = `
                 <td class="px-3 py-4 text-center tuition-row-num">${idx}</td>
                 <td class="px-4 py-4 font-bold text-slate-800">${_nameHtml(s)}${familyIcon}</td>
-                <td class="px-3 py-4 text-xs text-slate-500">${s.group === 'Elementary' ? '초등' : '중등'}</td>
+                <td class="px-3 py-4 text-xs text-slate-500">${groupOf(s) === 'Elementary' ? '초등' : '중등'}</td>
                 <td class="px-3 py-4 text-center">${_billOptionCellHtml(s.id)}</td>
                 <td class="px-3 py-4 text-center font-medium text-indigo-600">${h.eng ? h.eng + 'h' : '<span class="text-slate-300">-</span>'}</td>
                 <td class="px-3 py-4 text-center font-medium text-orange-600">${h.math ? h.math + 'h' : '<span class="text-slate-300">-</span>'}</td>
@@ -3864,7 +3886,7 @@
         
         function downloadTuitionExcel() {
             let csvContent = "\uFEFF"; 
-            csvContent += "학생 이름,구분,시간표,영어(h),수학(h),특강(h),1:1(h),보강(h),총 시수(h),기본 수업료,추가 항목,추가 금액,할인 항목,할인 금액,총 청구액,납부상태,부분납부액,결제일\n";
+            csvContent += "학생 이름,구분,시간표,영어(h),수학(h),특강영어(h),특강수학(h),1:1(h),보강(h),총 시수(h),기본 수업료,추가 항목,추가 금액,할인 항목,할인 금액,총 청구액,납부상태,부분납부액,결제일\n";
 
             studentList.forEach(s => {
                 const h = getBillableHours(s.id);
@@ -3872,17 +3894,17 @@
                 const t = tuitionData[s.id] || {};
                 const rEng = Number(t.rate_eng) || 0;
                 const rMath = Number(t.rate_math) || 0;
-                const rSpec = Number(t.rate_spec) || 0;
+                const [rSpecEng, rSpecMath] = _specRates(t);
                 const rOne = Number(t.rate_oneonone) || 0;
                 const rSupp = Number(t.rate_supp) || 0;
                 const add = Number(t.add_amount) || 0;
                 const disc = Number(t.disc_amount) || 0;
                 
-                const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec * rSpec + h.oneonone * rOne + h.supp * rSupp);
+                const baseTuition = Math.round(h.eng * rEng + h.math * rMath + h.spec_eng * rSpecEng + h.spec_math * rSpecMath + h.oneonone * rOne + h.supp * rSupp);
                 const grandTotal = truncTo10(baseTuition + add - disc); // 10원 미만 절사
-                const totalHours = h.eng + h.math + h.spec + h.oneonone + h.supp;
+                const totalHours = h.eng + h.math + h.spec_eng + h.spec_math + h.oneonone + h.supp;
                 
-                const groupName = s.group === 'Elementary' ? '초등' : '중등';
+                const groupName = groupOf(s) === 'Elementary' ? '초등' : '중등';
                 const isPaidText = _payStatusText(t).replace(/,/g, ' ');
                 const partialAmt = t.pay_method === 'partial' ? (Number(t.partial_amount) || 0) : '';
 
@@ -3890,7 +3912,7 @@
                 const discName = (t.disc_name || '').replace(/,/g, ' ');
 
                 const row = [
-                    s.name, groupName, getBillOption(s.id), h.eng, h.math, h.spec, h.oneonone, h.supp,
+                    s.name, groupName, getBillOption(s.id), h.eng, h.math, h.spec_eng, h.spec_math, h.oneonone, h.supp,
                     parseFloat(totalHours.toFixed(1)), baseTuition,
                     addName, add, discName, disc, grandTotal, isPaidText, partialAmt, t.pay_date || ''
                 ].join(',');
@@ -3912,7 +3934,8 @@
         function openBulkRateModal() {
             document.getElementById('bulkRateEng').value = '';
             document.getElementById('bulkRateMath').value = '';
-            document.getElementById('bulkRateSpec').value = '';
+            document.getElementById('bulkRateSpecEng').value = '';
+            document.getElementById('bulkRateSpecMath').value = '';
             document.getElementById('bulkRateOne').value = '';
             document.getElementById('bulkRateSupp').value = '';
             
@@ -3930,25 +3953,27 @@
             
             const rawEng = document.getElementById('bulkRateEng').value.trim();
             const rawMath = document.getElementById('bulkRateMath').value.trim();
-            const rawSpec = document.getElementById('bulkRateSpec').value.trim();
+            const rawSpecEng = document.getElementById('bulkRateSpecEng').value.trim();
+            const rawSpecMath = document.getElementById('bulkRateSpecMath').value.trim();
             const rawOne = document.getElementById('bulkRateOne').value.trim();
             const rawSupp = document.getElementById('bulkRateSupp').value.trim();
 
-            if (!rawEng && !rawMath && !rawSpec && !rawOne && !rawSupp) {
+            if (!rawEng && !rawMath && !rawSpecEng && !rawSpecMath && !rawOne && !rawSupp) {
                 return alert('변경할 단가를 하나 이상 입력해주세요.');
             }
 
             if(!confirm(`${group === 'Elementary' ? '초등부' : '중등부'} 전체 학생의 수업료 단가를 일괄 변경하시겠습니까?\n(입력하신 항목만 기존 단가에 덮어씌워집니다)`)) return;
 
             studentList.forEach(s => {
-                if(s.group === group) {
+                if(groupOf(s) === group) {
                     if(!tuitionData[s.id]) {
-                        tuitionData[s.id] = { rate_eng: 0, rate_math: 0, rate_spec: 0, rate_oneonone: 0, rate_supp: 0, add_name: '', add_amount: 0, disc_name: '', disc_amount: 0, is_paid: false };
+                        tuitionData[s.id] = { rate_eng: 0, rate_math: 0, rate_spec_eng: 0, rate_spec_math: 0, rate_oneonone: 0, rate_supp: 0, add_name: '', add_amount: 0, disc_name: '', disc_amount: 0, is_paid: false };
                     }
                     
                     if (rawEng) tuitionData[s.id].rate_eng = parseNumber(rawEng);
                     if (rawMath) tuitionData[s.id].rate_math = parseNumber(rawMath);
-                    if (rawSpec) tuitionData[s.id].rate_spec = parseNumber(rawSpec);
+                    if (rawSpecEng) tuitionData[s.id].rate_spec_eng = parseNumber(rawSpecEng);
+                    if (rawSpecMath) tuitionData[s.id].rate_spec_math = parseNumber(rawSpecMath);
                     if (rawOne) tuitionData[s.id].rate_oneonone = parseNumber(rawOne);
                     if (rawSupp) tuitionData[s.id].rate_supp = parseNumber(rawSupp);
                 }
@@ -3973,20 +3998,23 @@
             // 상단 요약 박스: 실제 정산 시수(override 우선, 없으면 달력값) 표시
             document.getElementById('bill-hr-eng').textContent = bh.eng + 'h';
             document.getElementById('bill-hr-math').textContent = bh.math + 'h';
-            document.getElementById('bill-hr-spec').textContent = bh.spec + 'h';
+            document.getElementById('bill-hr-spec-eng').textContent = bh.spec_eng + 'h';
+            document.getElementById('bill-hr-spec-math').textContent = bh.spec_math + 'h';
             document.getElementById('bill-hr-one').textContent = bh.oneonone + 'h';
             document.getElementById('bill-hr-supp').textContent = bh.supp + 'h';
 
             // 각 항목의 정산 시수 입력칸 = 정산 시수(override 우선, 없으면 달력값)
             document.getElementById('bill-hr-input-eng').value = bh.eng;
             document.getElementById('bill-hr-input-math').value = bh.math;
-            document.getElementById('bill-hr-input-spec').value = bh.spec;
+            document.getElementById('bill-hr-input-spec-eng').value = bh.spec_eng;
+            document.getElementById('bill-hr-input-spec-math').value = bh.spec_math;
             document.getElementById('bill-hr-input-one').value = bh.oneonone;
             document.getElementById('bill-hr-input-supp').value = bh.supp;
 
             document.getElementById('static-calc-hr-eng').textContent = bh.eng;
             document.getElementById('static-calc-hr-math').textContent = bh.math;
-            document.getElementById('static-calc-hr-spec').textContent = bh.spec;
+            document.getElementById('static-calc-hr-spec-eng').textContent = bh.spec_eng;
+            document.getElementById('static-calc-hr-spec-math').textContent = bh.spec_math;
             document.getElementById('static-calc-hr-one').textContent = bh.oneonone;
             document.getElementById('static-calc-hr-supp').textContent = bh.supp;
             
@@ -4001,7 +4029,7 @@
             if (noRates) {
                 const prevT = _getPreviousMonthTuition(id);
                 if (_hasBillContent(prevT)) {
-                    t = _carryOverBill(prevT, t);
+                    t = _carryOverBill(prevT, t, id);
                     tuitionData[id] = t;
                     saveLocal();
                     _showPrevRateNotice(t);
@@ -4021,7 +4049,8 @@
 
             document.getElementById('bill-rate-eng').value = formatNumber(t.rate_eng || 0);
             document.getElementById('bill-rate-math').value = formatNumber(t.rate_math || 0);
-            document.getElementById('bill-rate-spec').value = formatNumber(t.rate_spec || 0);
+            document.getElementById('bill-rate-spec-eng').value = formatNumber(_specRates(t)[0]);
+            document.getElementById('bill-rate-spec-math').value = formatNumber(_specRates(t)[1]);
             document.getElementById('bill-rate-one').value = formatNumber(t.rate_oneonone || 0);
             document.getElementById('bill-rate-supp').value = formatNumber(t.rate_supp || 0);
 
@@ -4056,7 +4085,8 @@
                 const getVal = (id) => document.getElementById(id).value;
                 document.getElementById('static-rate-eng').textContent = getVal('bill-rate-eng');
                 document.getElementById('static-rate-math').textContent = getVal('bill-rate-math');
-                document.getElementById('static-rate-spec').textContent = getVal('bill-rate-spec');
+                document.getElementById('static-rate-spec-eng').textContent = getVal('bill-rate-spec-eng');
+                document.getElementById('static-rate-spec-math').textContent = getVal('bill-rate-spec-math');
                 document.getElementById('static-rate-one').textContent = getVal('bill-rate-one');
                 document.getElementById('static-rate-supp').textContent = getVal('bill-rate-supp');
                 
@@ -4097,7 +4127,8 @@
 
             const rEng = getRate('bill-rate-eng');
             const rMath = getRate('bill-rate-math');
-            const rSpec = getRate('bill-rate-spec');
+            const rSpecEng = getRate('bill-rate-spec-eng');
+            const rSpecMath = getRate('bill-rate-spec-math');
             const rOne = getRate('bill-rate-one');
             const rSupp = getRate('bill-rate-supp');
             const add = getRate('bill-add-amt');
@@ -4106,32 +4137,36 @@
             // 정산 시수 (사용자가 직접 수정 가능)
             const hEng = getHr('bill-hr-input-eng');
             const hMath = getHr('bill-hr-input-math');
-            const hSpec = getHr('bill-hr-input-spec');
+            const hSpecEng = getHr('bill-hr-input-spec-eng');
+            const hSpecMath = getHr('bill-hr-input-spec-math');
             const hOne = getHr('bill-hr-input-one');
             const hSupp = getHr('bill-hr-input-supp');
 
             document.getElementById('bill-sum-eng').textContent = formatNumber(Math.round(hEng * rEng)) + "원";
             document.getElementById('bill-sum-math').textContent = formatNumber(Math.round(hMath * rMath)) + "원";
-            document.getElementById('bill-sum-spec').textContent = formatNumber(Math.round(hSpec * rSpec)) + "원";
+            document.getElementById('bill-sum-spec-eng').textContent = formatNumber(Math.round(hSpecEng * rSpecEng)) + "원";
+            document.getElementById('bill-sum-spec-math').textContent = formatNumber(Math.round(hSpecMath * rSpecMath)) + "원";
             document.getElementById('bill-sum-one').textContent = formatNumber(Math.round(hOne * rOne)) + "원";
             document.getElementById('bill-sum-supp').textContent = formatNumber(Math.round(hSupp * rSupp)) + "원";
 
             // 보기 모드 시수 표시 동기화
             document.getElementById('static-calc-hr-eng').textContent = hEng;
             document.getElementById('static-calc-hr-math').textContent = hMath;
-            document.getElementById('static-calc-hr-spec').textContent = hSpec;
+            document.getElementById('static-calc-hr-spec-eng').textContent = hSpecEng;
+            document.getElementById('static-calc-hr-spec-math').textContent = hSpecMath;
             document.getElementById('static-calc-hr-one').textContent = hOne;
             document.getElementById('static-calc-hr-supp').textContent = hSupp;
 
             // 상단 요약 박스도 동기화
             document.getElementById('bill-hr-eng').textContent = hEng + 'h';
             document.getElementById('bill-hr-math').textContent = hMath + 'h';
-            document.getElementById('bill-hr-spec').textContent = hSpec + 'h';
+            document.getElementById('bill-hr-spec-eng').textContent = hSpecEng + 'h';
+            document.getElementById('bill-hr-spec-math').textContent = hSpecMath + 'h';
             document.getElementById('bill-hr-one').textContent = hOne + 'h';
             document.getElementById('bill-hr-supp').textContent = hSupp + 'h';
 
             // 총 납부 금액은 10원 미만 절사 (절사된 자투리는 작은 마커로만 표시 · 이미지엔 미포함)
-            const rawTotal = Math.round(hEng * rEng + hMath * rMath + hSpec * rSpec + hOne * rOne + hSupp * rSupp + add - disc);
+            const rawTotal = Math.round(hEng * rEng + hMath * rMath + hSpecEng * rSpecEng + hSpecMath * rSpecMath + hOne * rOne + hSupp * rSupp + add - disc);
             const total = truncTo10(rawTotal);
             document.getElementById('bill-grand-total').innerHTML = formatNumber(total) + "원" + truncMarkHtml(rawTotal - total);
 
@@ -4139,14 +4174,17 @@
             const hours = {};
             if (hEng  !== cal.eng)      hours.eng = hEng;
             if (hMath !== cal.math)     hours.math = hMath;
-            if (hSpec !== cal.spec)     hours.spec = hSpec;
+            if (hSpecEng !== cal.spec_eng)     hours.spec_eng = hSpecEng;
+            if (hSpecMath !== cal.spec_math)     hours.spec_math = hSpecMath;
             if (hOne  !== cal.oneonone) hours.oneonone = hOne;
             if (hSupp !== cal.supp)     hours.supp = hSupp;
 
             const t = tuitionData[currentStudentId] || {};
             t.rate_eng = rEng;
             t.rate_math = rMath;
-            t.rate_spec = rSpec;
+            t.rate_spec_eng = rSpecEng;
+            t.rate_spec_math = rSpecMath;
+            delete t.rate_spec;   // 예전 '특강' 한 칸짜리 단가
             t.rate_oneonone = rOne;
             t.rate_supp = rSupp;
             t.add_name = document.getElementById('bill-add-name').value;
@@ -4166,7 +4204,8 @@
             const cal = getBillableHours(currentStudentId).cal;
             document.getElementById('bill-hr-input-eng').value = cal.eng;
             document.getElementById('bill-hr-input-math').value = cal.math;
-            document.getElementById('bill-hr-input-spec').value = cal.spec;
+            document.getElementById('bill-hr-input-spec-eng').value = cal.spec_eng;
+            document.getElementById('bill-hr-input-spec-math').value = cal.spec_math;
             document.getElementById('bill-hr-input-one').value = cal.oneonone;
             document.getElementById('bill-hr-input-supp').value = cal.supp;
             if (tuitionData[currentStudentId]) delete tuitionData[currentStudentId].hours;
@@ -4192,7 +4231,7 @@
             const element = document.getElementById('tuitionBillContent');
             const s = studentList.find(x => x.id === currentStudentId);
             // 시수 0인 항목 키 식별 (원본 DOM의 input value 기준)
-            const hourKeys = ['eng', 'math', 'spec', 'one', 'supp'];
+            const hourKeys = ['eng', 'math', 'spec-eng', 'spec-math', 'one', 'supp'];
             const zeroKeys = hourKeys.filter(k => {
                 const v = parseFloat(document.getElementById(`bill-hr-input-${k}`)?.value || '0');
                 return !v;
@@ -4371,12 +4410,20 @@
             const base = baseSubject(key);
             if (base === 'eng' || base === 'math' || base === 'oneonone') return base;
             if (base === 'supp' || base === 'supp_eng' || base === 'supp_math') return 'supp';
-            if (base === 'spec' || base === 'spec_eng' || base === 'spec_math') return 'spec';
+            if (base === 'spec_eng') return 'spec_eng';
+            if (base === 'spec_math' || base === 'spec') return 'spec_math';   // 과목 없는 옛 '특강'은 수학 쪽으로
             return null; // 커스텀(직접입력)은 수업료 시수에 포함하지 않음
         }
 
+        // 특강 단가 [영어, 수학] — 나누기 전(한 칸짜리 rate_spec) 청구서는 그 단가를 양쪽에 쓴다
+        function _specRates(t) {
+            const old = Number(t && t.rate_spec) || 0;
+            const of = (v) => (v === undefined || v === null) ? old : (Number(v) || 0);
+            return [of(t && t.rate_spec_eng), of(t && t.rate_spec_math)];
+        }
+
         function getHoursFromLogs(logs) {
-            let h = { eng: 0, math: 0, supp: 0, spec: 0, oneonone: 0 };
+            let h = { eng: 0, math: 0, supp: 0, spec_eng: 0, spec_math: 0, oneonone: 0 };
             for(let d in logs) {
                 if (d.startsWith('__')) continue; // __notice 등 메타키 제외
                 if (typeof logs[d] !== 'object' || logs[d] === null) continue;
@@ -4391,7 +4438,8 @@
                 eng: parseFloat(h.eng.toFixed(1)),
                 math: parseFloat(h.math.toFixed(1)),
                 supp: parseFloat(h.supp.toFixed(1)),
-                spec: parseFloat(h.spec.toFixed(1)),
+                spec_eng: parseFloat(h.spec_eng.toFixed(1)),
+                spec_math: parseFloat(h.spec_math.toFixed(1)),
                 oneonone: parseFloat(h.oneonone.toFixed(1))
             };
         }
@@ -4410,7 +4458,7 @@
             const ov = (tuitionData[id] && tuitionData[id].hours) || {};
             const pick = (k) => (ov[k] !== undefined && ov[k] !== null && ov[k] !== '') ? Number(ov[k]) : cal[k];
             return {
-                eng: pick('eng'), math: pick('math'), spec: pick('spec'),
+                eng: pick('eng'), math: pick('math'), spec_eng: pick('spec_eng'), spec_math: pick('spec_math'),
                 oneonone: pick('oneonone'), supp: pick('supp'),
                 cal: cal
             };
@@ -4515,7 +4563,7 @@
             currentStudentId = id;
             const s = studentList.find(x => x.id === id);
             document.getElementById('modalName').textContent = _nameText(s);
-            document.getElementById('modalGroup').textContent = s.group === 'Elementary' ? '초등부' : '중등부';
+            document.getElementById('modalGroup').textContent = groupOf(s) === 'Elementary' ? '초등부' : '중등부';
             document.querySelector('.print-student-name').textContent = s.name;
             
             if (!attendanceData[id]) attendanceData[id] = { 'A': {}, 'B': {} };
@@ -5708,7 +5756,7 @@
                     <input type="checkbox" id="chk-${s.id}" class="student-checkbox peer absolute opacity-0 w-full h-full cursor-pointer" value="${s.id}">
                     <div class="p-3 rounded-lg border border-slate-200 bg-white hover:border-indigo-300 transition peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 flex items-center justify-between cursor-pointer">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 group-badge">${s.group === 'Elementary' ? '초' : '중'}</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 group-badge">${groupOf(s) === 'Elementary' ? '초' : '중'}</span>
                             <span class="font-bold text-sm">${_nameHtml(s)}</span>
                         </div>
                         <i class="fa-solid fa-check text-indigo-600 opacity-0 peer-checked:opacity-100 transition"></i>
@@ -5790,7 +5838,7 @@
                     <input type="checkbox" id="ecpy-${s.id}" class="entry-copy-checkbox peer absolute opacity-0 w-full h-full cursor-pointer" value="${s.id}">
                     <div class="p-3 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-700 flex items-center justify-between cursor-pointer">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${s.group === 'Elementary' ? '초' : '중'}</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${groupOf(s) === 'Elementary' ? '초' : '중'}</span>
                             <span class="font-bold text-sm">${_nameHtml(s)}</span>
                         </div>
                         <i class="fa-solid fa-check text-teal-600 opacity-0 peer-checked:opacity-100 transition"></i>
@@ -5878,7 +5926,7 @@
                     <input type="checkbox" id="bcpy-${s.id}" class="bulk-copy-checkbox peer absolute opacity-0 w-full h-full cursor-pointer" value="${s.id}">
                     <div class="p-3 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-700 flex items-center justify-between cursor-pointer">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${s.group === 'Elementary' ? '초' : '중'}</span>
+                            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${groupOf(s) === 'Elementary' ? '초' : '중'}</span>
                             <span class="font-bold text-sm">${_nameHtml(s)}</span>
                         </div>
                         <i class="fa-solid fa-check text-teal-600 opacity-0 peer-checked:opacity-100 transition"></i>
@@ -6970,7 +7018,7 @@
             } else {
                 container.innerHTML = list.map(s => {
                     const on = _ivmSelected.has(s.id);
-                    const grp = s.group ? `<span class="text-[10px] text-slate-400 ml-1">${_escapeHtml(s.group)}</span>` : '';
+                    const grp = s.group ? `<span class="text-[10px] text-slate-400 ml-1">${groupOf(s) === 'Elementary' ? '초등' : '중등'}</span>` : '';
                     return `<button type="button" onclick="ivmToggle(${JSON.stringify(s.id)})" class="flex items-center gap-2 px-2.5 py-2 rounded-lg border text-left transition ${on ? 'bg-violet-50 border-violet-300' : 'bg-white border-slate-200 hover:bg-slate-50'}">
                         <i class="fa-${on ? 'solid' : 'regular'} fa-square-check ${on ? 'text-violet-600' : 'text-slate-300'}"></i>
                         <span class="text-sm font-bold text-slate-700 truncate">${_escapeHtml(s.name || '이름없음')}</span>${grp}
@@ -7382,7 +7430,7 @@
         // 이월할 내용이 있는 청구서인가 (단가 또는 추가/할인 항목)
         function _hasBillContent(t) {
             if (!t) return false;
-            return !!(t.rate_eng || t.rate_math || t.rate_spec || t.rate_oneonone || t.rate_supp
+            return !!(t.rate_eng || t.rate_math || t.rate_spec || t.rate_spec_eng || t.rate_spec_math || t.rate_oneonone || t.rate_supp
                 || t.add_amount || t.disc_amount
                 || (t.add_name || '').trim() || (t.disc_name || '').trim());
         }
@@ -7390,11 +7438,21 @@
         // 직전 달 청구서에서 이월할 항목만 추린다.
         // 교재비·형제할인·2과목할인처럼 매월 반복되는 항목은 그대로 가져오고,
         // 납부 상태(납부방법/부분납부/발송여부)는 절대 이월하지 않는다.
-        function _carryOverBill(prevT, currentT) {
-            return {
+        // 초6 → 중1이 되는 달에는 영어·수학 단가를 중등 기준으로 바꿔서 넘긴다
+        var MIDDLE_RATES = { rate_eng: 13125, rate_math: 11667 };
+        function _isPromotedThisMonth(studentId) {
+            const s = allStudents.find(x => x.id === studentId);
+            const cur = currentMonthKey(), keys = Object.keys(window.MONTHS_CONFIG).sort();
+            const prev = keys[keys.indexOf(cur) - 1];
+            return !!(s && prev && groupOf(s, prev) === 'Elementary' && groupOf(s, cur) === 'Middle');
+        }
+        function _carryOverBill(prevT, currentT, studentId) {
+            const [specEng, specMath] = _specRates(prevT);
+            const t = {
                 rate_eng: prevT.rate_eng || 0,
                 rate_math: prevT.rate_math || 0,
-                rate_spec: prevT.rate_spec || 0,
+                rate_spec_eng: specEng,
+                rate_spec_math: specMath,
                 rate_oneonone: prevT.rate_oneonone || 0,
                 rate_supp: prevT.rate_supp || 0,
                 add_name: prevT.add_name || '',
@@ -7405,6 +7463,8 @@
                 // 정산 기준 시간표 선택은 이월과 무관하게 유지
                 bill_option: (currentT && currentT.bill_option) || 'A'
             };
+            if (_isPromotedThisMonth(studentId)) Object.assign(t, MIDDLE_RATES);
+            return t;
         }
 
         function _getPreviousMonthTuition(studentId) {
@@ -7432,11 +7492,12 @@
             const modal = document.getElementById('tuitionModal');
             if (!modal || modal.classList.contains('hidden')) return;
 
-            const t = _carryOverBill(prevT, tuitionData[studentId]);
+            const t = _carryOverBill(prevT, tuitionData[studentId], studentId);
             tuitionData[studentId] = t;
             document.getElementById('bill-rate-eng').value = formatNumber(t.rate_eng);
             document.getElementById('bill-rate-math').value = formatNumber(t.rate_math);
-            document.getElementById('bill-rate-spec').value = formatNumber(t.rate_spec);
+            document.getElementById('bill-rate-spec-eng').value = formatNumber(t.rate_spec_eng);
+            document.getElementById('bill-rate-spec-math').value = formatNumber(t.rate_spec_math);
             document.getElementById('bill-rate-one').value = formatNumber(t.rate_oneonone);
             document.getElementById('bill-rate-supp').value = formatNumber(t.rate_supp);
             document.getElementById('bill-add-name').value = t.add_name;
@@ -7464,6 +7525,7 @@
             const detail = document.getElementById('prev-rate-detail');
             if (detail) {
                 const parts = [];
+                if (_isPromotedThisMonth(currentStudentId)) parts.push(`중1 진급 → 영어 ${formatNumber(MIDDLE_RATES.rate_eng)}원 · 수학 ${formatNumber(MIDDLE_RATES.rate_math)}원`);
                 const addAmt = Number(t && t.add_amount) || 0;
                 const discAmt = Number(t && t.disc_amount) || 0;
                 if (addAmt) parts.push(`${(t.add_name || '추가').trim()} +${formatNumber(addAmt)}원`);
@@ -7521,7 +7583,9 @@
             const rows = [
                 ['영어', c.rate_eng || 0, c.h_eng || 0],
                 ['수학', c.rate_math || 0, c.h_math || 0],
-                ['특강', c.rate_spec || 0, c.h_spec || 0],
+                ['특강', c.rate_spec || 0, c.h_spec || 0],   // 영어/수학으로 나누기 전 청구서
+                ['특강(영어)', c.rate_spec_eng || 0, c.h_spec_eng || 0],
+                ['특강(수학)', c.rate_spec_math || 0, c.h_spec_math || 0],
                 ['1:1', c.rate_oneonone || 0, c.h_oneonone || 0],
                 ['보강', c.rate_supp || 0, c.h_supp || 0],
             ];
@@ -7680,7 +7744,7 @@
             const anchor = studentList.find(s => s.id === anchorId);
             if (!anchor) return;
 
-            document.getElementById('familyAnchorName').textContent = anchor.name + (anchor.group === 'Elementary' ? ' (초등)' : ' (중등)');
+            document.getElementById('familyAnchorName').textContent = anchor.name + (groupOf(anchor) === 'Elementary' ? ' (초등)' : ' (중등)');
 
             // 현재 연결된 형제 정보 표시
             const infoEl = document.getElementById('familyCurrentInfo');
@@ -7727,7 +7791,7 @@
                     wrapper.innerHTML = `
                         <input type="checkbox" class="family-cb hidden" data-id="${s.id}" ${checked ? 'checked' : ''}>
                         <div class="px-3 py-2 border rounded-lg text-sm font-bold transition ${checked ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}">
-                            ${_nameHtml(s)} <span class="text-[10px] font-normal opacity-70">(${s.group === 'Elementary' ? '초등' : '중등'})</span>
+                            ${_nameHtml(s)} <span class="text-[10px] font-normal opacity-70">(${groupOf(s) === 'Elementary' ? '초등' : '중등'})</span>
                             ${otherFamily ? `<div class="text-[10px] text-amber-600 mt-0.5"><i class="fa-solid fa-triangle-exclamation"></i> ${otherFamilyMembers}와(과) 연결됨</div>` : ''}
                         </div>
                     `;
@@ -7863,7 +7927,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <div>
                             <span style="font-size:15px; font-weight:900; color:#1e293b;">${s.name}</span>
-                            <span style="font-size:10px; font-weight:700; color:${s.group === 'Elementary' ? '#0369a1' : '#047857'}; background:${s.group === 'Elementary' ? '#e0f2fe' : '#d1fae5'}; padding:2px 6px; border-radius:9999px; margin-left:6px;">${s.group === 'Elementary' ? '초등' : '중등'}</span>
+                            <span style="font-size:10px; font-weight:700; color:${groupOf(s) === 'Elementary' ? '#0369a1' : '#047857'}; background:${groupOf(s) === 'Elementary' ? '#e0f2fe' : '#d1fae5'}; padding:2px 6px; border-radius:9999px; margin-left:6px;">${groupOf(s) === 'Elementary' ? '초등' : '중등'}</span>
                         </div>
                         <span style="font-size:18px; font-weight:900; color:#1e293b;">${formatNumber(calc.grandTotal)}원</span>
                     </div>
@@ -7873,7 +7937,7 @@
                         ${calc.disc > 0 ? ` <span style="color:#dc2626;">-${formatNumber(calc.disc)}(${calc.t.disc_name||'할인'})</span>` : ''}
                     </div>
                     <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">
-                        영어 ${calc.h.eng}h · 수학 ${calc.h.math}h · 특강 ${calc.h.spec}h · 1:1 ${calc.h.oneonone}h${calc.h.supp ? ` · 보강 ${calc.h.supp}h` : ''}
+                        영어 ${calc.h.eng}h · 수학 ${calc.h.math}h · 특강(영어) ${calc.h.spec_eng}h · 특강(수학) ${calc.h.spec_math}h · 1:1 ${calc.h.oneonone}h${calc.h.supp ? ` · 보강 ${calc.h.supp}h` : ''}
                     </div>
                 </div>`;
             });
@@ -8245,7 +8309,7 @@
         // 대장 화면에서 칸을 눌러 그달만 직접 고칠 수 있다(s.subjectsByMonth).
         var _ENG_KEYS = ['eng', 'supp_eng', 'spec_eng'];
         var _MATH_KEYS = ['math', 'supp_math', 'spec_math'];
-        function _auditAutoSubjects(s, md) {
+        function _auditAutoSubjects(s, md, mk) {
             const t = md.tuition[s.id];
             const opt = (t && t.bill_option === 'B') ? 'B' : 'A';
             const logs = (md.attendance[s.id] && md.attendance[s.id][opt]) || {};
@@ -8259,12 +8323,12 @@
                     if (_MATH_KEYS.includes(baseSubject(k))) math = true;
                 }
             }
-            const lv = s.group === 'Elementary' ? '초등' : '중등';
+            const lv = groupOf(s, mk) === 'Elementary' ? '초등' : '중등';
             return [eng && `${lv} 영어`, math && `${lv} 수학`].filter(Boolean).join(', ');
         }
         function _auditSubjects(s, mk, md) {
             const ov = s.subjectsByMonth && s.subjectsByMonth[mk];
-            return ov ? { text: ov, manual: true } : { text: _auditAutoSubjects(s, md) || s.subjects || '', manual: false };
+            return ov ? { text: ov, manual: true } : { text: _auditAutoSubjects(s, md, mk) || s.subjects || '', manual: false };
         }
 
         var LEDGER_NOTE_OF = { card: '카드', payapp: '카드', transfer: '이체' };
@@ -8387,7 +8451,7 @@
                 <tr class="hover:bg-indigo-50/50 cursor-pointer ${s.leaveDate ? 'text-slate-400' : ''}" onclick="openStudentInfoModal(${s.id})">
                     <td class="px-3 py-2.5 font-mono text-xs">${cell(s.regNo)}</td>
                     <td class="px-3 py-2.5 font-bold ${s.leaveDate ? '' : 'text-slate-800'}">${_nameHtml(s)}</td>
-                    <td class="px-3 py-2.5 text-xs">${s.group === 'Elementary' ? '초등' : '중등'}</td>
+                    <td class="px-3 py-2.5 text-xs">${groupOf(s, nowMk) === 'Elementary' ? '초등' : '중등'}</td>
                     <td class="px-3 py-2.5 text-xs whitespace-nowrap">${s.leaveDate ? '' : cell(_gradeOf(s, todayStr().slice(0, 7)))}</td>
                     <td class="px-3 py-2.5 text-xs">${cell(s.birth)}</td>
                     <td class="px-3 py-2.5 text-xs whitespace-nowrap">${cell(_fmtPhone(s.phone))}</td>
@@ -8424,7 +8488,7 @@
             const set = (k, v) => { document.getElementById(`si-${k}`).value = v || ''; };
             set('regNo', s.regNo); set('name', s.name); set('birth', s.birth); set('phone', _fmtPhone(s.phone)); set('studentPhone', _fmtPhone(s.studentPhone));
             set('address', s.address); set('join', s.joinDate); set('leave', s.leaveDate); set('subjects', s.subjects);
-            document.querySelectorAll('input[name="si-group"]').forEach(r => { r.checked = (r.value === (s.group === 'Elementary' ? 'Elementary' : 'Middle')); });
+            document.querySelectorAll('input[name="si-group"]').forEach(r => { r.checked = (r.value === (groupOf(s, todayStr().slice(0, 7)) === 'Elementary' ? 'Elementary' : 'Middle')); });
             // 학년은 올해 기준으로 보여 주고, 저장하면 올해 학년으로 다시 적어 둔다
             const thisMk = todayStr().slice(0, 7);
             const g = (s.grade && s.gradeYear) ? _gradeNum(s, thisMk) : null;
@@ -8499,7 +8563,9 @@
             if (isNew) allStudents.push(s);
 
             s.name = name;
-            s.group = document.querySelector('input[name="si-group"]:checked')?.value || s.group;
+            // 화면의 초등/중등은 학년으로 자동 진급된 값일 수 있다 → 직접 바꿨을 때만 저장 (지난 달 기록이 초등으로 남도록)
+            const pickedGroup = document.querySelector('input[name="si-group"]:checked')?.value;
+            if (pickedGroup && pickedGroup !== groupOf(s, todayStr().slice(0, 7))) s.group = pickedGroup;
             const put = (k, v) => { if (v) s[k] = v; else delete s[k]; };
             put('birth', get('birth')); put('phone', phone); put('studentPhone', studentPhone);
             const gVal = document.getElementById('si-grade').value;
@@ -8684,7 +8750,7 @@
             const s = allStudents.find(x => x.id === id);
             if (!s) return;
             const cur = (s.subjectsByMonth && s.subjectsByMonth[mk]) || '';
-            const auto = _auditMonths && _auditMonths[mk] ? _auditAutoSubjects(s, _auditMonths[mk]) : '';
+            const auto = _auditMonths && _auditMonths[mk] ? _auditAutoSubjects(s, _auditMonths[mk], mk) : '';
             const v = prompt(`${s.name} · ${_ymLabel(mk)} 과목\n(비우면 시간표에서 자동: ${auto || '없음'})`, cur || auto);
             if (v === null) return;
             s.subjectsByMonth = s.subjectsByMonth || {};
@@ -8760,7 +8826,8 @@
             const y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
             if (s.grade && s.gradeYear) return Number(s.grade) + (y - Number(s.gradeYear));
             if (!/^\d{4}/.test(s.birth || '')) return null;
-            return (m >= 3 ? y : y - 1) - Number(s.birth.slice(0, 4)) - 6;   // 생년월일 기준 학년은 3월에 바뀐다
+            // 2027년부터는 직접 넣은 학년과 똑같이 1월에 올라간다 (2026년까지의 기록은 예전처럼 3월 기준)
+            return ((m >= 3 || y >= 2027) ? y : y - 1) - Number(s.birth.slice(0, 4)) - 6;
         }
         function _gradeLabel(g) {
             if (g == null) return '';
@@ -8768,6 +8835,11 @@
             if (g >= 7 && g <= 9) return `중${g - 6}`;
             if (g >= 10 && g <= 12) return `고${g - 9}`;
             return g < 1 ? '미취학' : '성인';
+        }
+        // 그달의 초등/중등 — 초등으로 등록된 학생도 학년이 중1 이상이 되는 달부터는 중등 (명단은 고치지 않음)
+        function groupOf(s, mk) {
+            if (s && s.group === 'Elementary' && _gradeNum(s, mk || currentMonthKey()) >= 7) return 'Middle';
+            return s && s.group;
         }
         function _gradeOf(s, mk) { return _gradeLabel(_gradeNum(s, mk)); }
 
