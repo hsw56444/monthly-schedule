@@ -4239,11 +4239,11 @@
             return html2canvas(element, {
                 scale: 3,
                 backgroundColor: '#ffffff',
-                onclone: (clonedDoc) => {
-                    const closeBtn = clonedDoc.querySelector('#tuitionBillContent .bg-slate-800 button');
-                    if(closeBtn) closeBtn.style.display = 'none';
-                    // 10원 절사 마커는 내부 확인용 → 학부모 전달 이미지에서는 제거
-                    clonedDoc.querySelectorAll('#tuitionBillContent .trunc-note').forEach(el => el.remove());
+                onclone: (clonedDoc, card) => {
+                    // 복제 문서에서는 querySelector('#tuitionBillContent …') 가 아무것도 못 찾는다 → 넘겨받은 card 안에서 찾을 것
+                    // 선생님용(이전 달 버튼·닫기·단가 이월 안내·10원 절사 표시)은 학부모 전달 이미지에서 뺀다
+                    card.querySelectorAll('.bg-slate-800 button, .trunc-note').forEach(el => el.remove());
+                    ['prev-rate-notice', 'prev-bill-popover'].forEach(id => clonedDoc.getElementById(id)?.remove());
                     // footer의 '총 납부 금액' 행만 남기고 나머지 버튼 영역 모두 숨김
                     const footer = clonedDoc.getElementById('bill-footer');
                     if (footer) {
@@ -4270,117 +4270,6 @@
             });
         }
 
-        // 시간표를 '학생 시간표 화면'(capture-target-apr) 그대로 복제해서 오프스크린 캡처
-        // → 📷 이미지 저장 결과와 100% 동일한 디자인
-        function _buildScheduleStage(studentId) {
-            const old = document.getElementById('schedule-export-stage');
-            if (old) old.remove();
-
-            const s = studentList.find(x => x.id === studentId);
-
-            // 현재 학생을 임시로 대상 학생으로 바꿔서 capture-target-apr를 그 학생 기준으로 다시 렌더
-            const prevId = currentStudentId, prevOpt = currentOption;
-            currentStudentId = studentId;
-            currentOption = getBillOption(studentId);   // 정산 기준으로 선택한 시간표(A/B)를 그대로 캡처
-            // 학생 시간표 텍스트영역 동기화 (notice/personalNotice가 미리보기 카드에 반영되도록)
-            try {
-                const logsA = (attendanceData[studentId] && attendanceData[studentId][currentOption]) ? attendanceData[studentId][currentOption] : {};
-                const noticeEl = document.getElementById('student-notice');
-                const personalEl = document.getElementById('student-personal-notice');
-                if (noticeEl) noticeEl.value = _noticeWithSession((logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(studentId));
-                if (personalEl) personalEl.value = logsA.__personalNotice || '';
-                if (typeof refreshNoticePreview === 'function') refreshNoticePreview();
-            } catch (e) {}
-            renderCalendars();
-            updateStats();
-
-            // capture-target-apr 그대로 클론
-            const orig = document.getElementById('capture-target-apr');
-            // 원본의 실제 렌더 너비 측정 (view-schedule이 hidden이면 0이므로 폴백)
-            let targetWidth = orig.offsetWidth;
-            if (!targetWidth) {
-                // view-schedule을 임시로 보이게 만들어 너비 측정 후 복원
-                const viewSchedule = document.getElementById('view-schedule');
-                const wasActive = viewSchedule?.classList.contains('active');
-                if (viewSchedule && !wasActive) {
-                    viewSchedule.style.cssText = 'position:fixed;left:-99999px;top:0;display:block;width:100vw;';
-                    viewSchedule.classList.add('active');
-                    targetWidth = orig.offsetWidth;
-                    viewSchedule.classList.remove('active');
-                    viewSchedule.style.cssText = '';
-                }
-            }
-            // 모바일 등 좁은 화면에서 측정된 폭이 작으면 고정폭으로 승격 → 시간 잘림 방지
-            if (!targetWidth || targetWidth < 760) targetWidth = 760;
-
-            const clone = orig.cloneNode(true);
-            clone.id = 'schedule-export-card';
-
-            // 편집 영역 제거 (학부모 미리보기 카드만 남김)
-            const editSection = clone.querySelector('#notice-edit-section');
-            if (editSection) editSection.remove();
-            clone.querySelectorAll('.smn-btn').forEach(el => el.remove()); // 전달/다음 달 화살표
-            clone.querySelectorAll('.session-range-label').forEach(el => el.style.paddingLeft = '0'); // 화살표 빠진 만큼 왼쪽 정렬
-            clone.querySelectorAll('.oos-warn').forEach(el => el.remove()); // 기준일 밖 기록 경고(선생님용)
-
-            // 학생 이름 박스 표시
-            const printName = clone.querySelector('.print-student-name');
-            if (printName) {
-                printName.textContent = `${s.name} (A)`;
-                printName.classList.remove('hidden');
-            }
-
-            const stage = document.createElement('div');
-            stage.id = 'schedule-export-stage';
-            stage.style.cssText = `position:fixed; left:-99999px; top:0; width:${targetWidth}px; background:#ffffff; z-index:-1;`;
-            stage.appendChild(clone);
-            document.body.appendChild(stage);
-
-            // 학생/옵션 복원 → capture-target-apr는 원래 학생 데이터로 재렌더
-            currentStudentId = prevId;
-            currentOption = prevOpt;
-            try {
-                const logsA = (currentStudentId && attendanceData[currentStudentId] && attendanceData[currentStudentId][currentOption]) ? attendanceData[currentStudentId][currentOption] : {};
-                const noticeEl = document.getElementById('student-notice');
-                const personalEl = document.getElementById('student-personal-notice');
-                if (noticeEl) noticeEl.value = _noticeWithSession((logsA.__notice !== undefined && logsA.__notice !== null) ? logsA.__notice : getGlobalNoticeForStudent(currentStudentId));
-                if (personalEl) personalEl.value = logsA.__personalNotice || '';
-                if (typeof refreshNoticePreview === 'function') refreshNoticePreview();
-            } catch (e) {}
-            renderCalendars();
-            updateStats();
-
-            return stage;
-        }
-
-        // 스테이지 카드 요소를 PNG로 캡처/다운로드 (학생 시간표 저장과 동일 품질)
-        async function _captureStageToPng(card, filename) {
-            card.classList.add('exporting');
-            try { await document.fonts.ready; } catch (e) {}
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            void card.offsetHeight;
-            await new Promise(r => setTimeout(r, 50));
-            const canvas = await html2canvas(card, {
-                scale: 3,
-                backgroundColor: '#ffffff',
-                useCORS: true,
-                logging: false,
-                letterRendering: true,
-                // 라이브 스테이지와 html2canvas 내부 iframe이 같은 media query를 타도록 폭 통일
-                windowWidth: Math.max(card.scrollWidth, window.innerWidth),
-                onclone: (clonedDoc) => {
-                    const c = clonedDoc.getElementById(card.id);
-                    if (c) c.classList.add('exporting');
-                    // NOTICE 카드 padding 강제 보정
-                    _applyNoticeCardCaptureFix(c);
-                }
-            });
-            const link = document.createElement('a');
-            link.download = filename;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-        }
-
         // 청구서 + 시간표 이미지를 한 번에 저장
         async function saveBillAndSchedule() {
             const btn = document.getElementById('btn-bill-save-both');
@@ -4392,11 +4281,17 @@
                 await _captureBillToPng();
                 // 다중 다운로드 차단 방지를 위한 짧은 간격
                 await new Promise(r => setTimeout(r, 400));
-                // 2) 시간표 (학생 시간표 화면과 동일 품질)
-                const stage = _buildScheduleStage(currentStudentId);
-                const card = document.getElementById('schedule-export-card');
-                await _captureStageToPng(card, `${_nameText(s)}_${window.APP_CONFIG.monthTitle}_A_시간표.png`);
-                stage.remove();
+                // 2) 시간표 — [이미지] 창에서 마지막에 고른 모양으로, 정산에 쓰는 시간표(A/B) 기준
+                _psLoadPref();
+                const opt = getBillOption(currentStudentId), data = _psCollect(currentStudentId, opt);
+                for (const kind of _psState.kind === 'both' ? ['summary', 'calendar'] : [_psState.kind]) {
+                    const canvas = await _psCanvas(_psHtml(data, kind));
+                    const link = document.createElement('a');
+                    link.download = `${_nameText(s)}_${window.APP_CONFIG.monthTitle}_${opt}_시간표_${kind === 'summary' ? '요약' : '달력'}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    await new Promise(r => setTimeout(r, 400));
+                }
             } catch (e) {
                 console.error('일괄 이미지 저장 오류:', e);
                 alert('이미지 저장 중 오류가 발생했습니다.');
@@ -6257,7 +6152,6 @@
             math: ['수학', 'm'], spec_math: ['수학 특강', 'm', 1], supp_math: ['수학 보강', 'm'],
             oneonone: ['1:1 수업', 'o'], spec: ['특강', 'o', 1], supp: ['보강', 'o']
         };
-        const PS_THEMES = { navy: '네이비', pastel: '파스텔' };
         const PS_FONT = 'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css';
         const _psMin = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
         const _psT = t => { const [h, m] = t.split(':').map(Number); return `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')}`; };
@@ -6371,7 +6265,7 @@
             return `<div class="cal${detail ? ' det' : W.length > 5 ? ' tall' : ''}" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w => `<div class="cw">${PS_WD[w]}</div>`).join('')}${Object.keys(weeks).sort().map(k => W.map(w => cell(weeks[k][w])).join('')).join('')}</div>`;
         }
 
-        function _psHtml(data, kind, theme) {
+        function _psHtml(data, kind) {
             const { D, month } = data, P = _psPeriods(D), detail = kind === 'calendar';
             const cols = 5 + D.some(x => x.w === 6) + D.some(x => x.w === 0);
             const w = detail ? 680 + (cols - 5) * 124 : 540;
@@ -6387,7 +6281,7 @@
                 ${p.ex.length ? `<div class="exs"><h2>이 날은 달라요</h2>${_psExceptions(p.ex, D)}</div>` : ''}</section>`).join('');
             const main = detail ? `<section class="card cc">${_psCalendar(D, P, true)}</section>`
                 : `${periods}<section class="card cs"><h2>등원 시각</h2>${_psCalendar(D, P, false)}</section>`;
-            return `<div class="pg ${theme} ${kind}" style="width:${w}px">
+            return `<div class="pg ${kind}" style="width:${w}px">
                 <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간표</h1><div class="rg">${range(data.from)} – ${range(data.to)}</div></header>
                 ${main}
                 ${order.length ? `<section class="card sum"><h2>이번 달 수업 시간</h2><div class="sr${order.length > 3 ? ' q' : ''}">${order.map(k => `<div><span class="${PS_SUBJ[k][1]}">${PS_SUBJ[k][0]}</span> <b>${+tot[k].toFixed(2)}</b>시간</div>`).join('')}</div></section>` : ''}
@@ -6399,8 +6293,7 @@
         const PS_CSS = `
 *{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;overflow:hidden}
 .pg{position:relative;padding:36px 22px 26px;font-family:'SUIT Variable','Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;color:var(--ink);background:var(--bg);letter-spacing:-.01em;word-break:keep-all;line-height:1.35;font-weight:500}
-.navy{--bg:#1c2b4a;--head:#fff;--name:#c3d0e8;--ink:#1b2842;--sub:#5c6880;--key:#1c2b4a;--keyt:#fff;--soft:#e4eaf4;--gray:#f1f3f7;--line:#e6e9f0;--dash:#c3cad8;--e:#2f5191;--eb:#e8eef9;--es:#c8d7f3;--m:#97552b;--mb:#f9ede3;--ms:#f4d2b6;--o:#2c6a5c;--ob:#e3f1ec;--os:#bcdfd3;--st:#1b2842;--ex:#fbf7ec;--ext:#7c6126}
-.pastel{--bg:#d2dff3;--head:#2b3a59;--name:#46608f;--ink:#2b3a59;--sub:#5d6b87;--key:#bcd0f2;--keyt:#2b3a59;--soft:#e9f0fc;--gray:#f3f5f9;--line:#e8edf5;--dash:#c6d0e0;--e:#3a5fa8;--eb:#e5eefc;--es:#c3d7f8;--m:#a4563a;--mb:#fdece4;--ms:#fbd3c3;--o:#2f7362;--ob:#e2f4ed;--os:#bfe6d8;--st:#2b3a59;--ex:#fff8e3;--ext:#80652a}
+.pg{--bg:#1c2b4a;--head:#fff;--name:#c3d0e8;--ink:#1b2842;--sub:#5c6880;--key:#1c2b4a;--keyt:#fff;--soft:#e4eaf4;--gray:#f1f3f7;--line:#e6e9f0;--dash:#c3cad8;--e:#2f5191;--eb:#e8eef9;--es:#c8d7f3;--m:#97552b;--mb:#f9ede3;--ms:#f4d2b6;--o:#2c6a5c;--ob:#e3f1ec;--os:#bcdfd3;--st:#1b2842;--ex:#fbf7ec;--ext:#7c6126}
 header{padding:0 6px;margin-bottom:24px;color:var(--head)}.nm{font-size:24px;font-weight:600;color:var(--name)}h1{font-size:42px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin-top:2px}.rg{font-size:19px;font-weight:500;margin-top:6px;color:var(--name)}
 h2{font-size:18px;font-weight:700;margin-bottom:12px}.card{position:relative;background:#fff;border-radius:14px;padding:20px;margin-bottom:12px}
 .per{padding:0;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;font-size:21px}.pt b{font-weight:700}.pt em{font-style:normal;font-size:17px;font-weight:700;color:var(--e)}
@@ -6441,15 +6334,22 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             } finally { f.remove(); }
         }
 
-        var _psState = { kind: 'summary', theme: 'navy', old: false, seq: 0, shots: [] };
+        var _psState = { kind: 'summary', old: false, seq: 0, shots: [] };
+        // 지난번에 고른 모양 (요약형/달력형/둘 다)
+        function _psLoadPref() {
+            try {
+                const p = JSON.parse(localStorage.getItem('psImagePref') || '{}');
+                if (['summary', 'calendar', 'both'].includes(p.kind)) _psState.kind = p.kind;
+                _psState.old = !!p.old;
+            } catch (e) {}
+        }
         function openScheduleImageModal() {
             closeInputOverlay();
             cancelMultiSelect();
             if (isBulkCardMode) cancelBulkCardMode();
             const s = studentList.find(x => x.id === currentStudentId);
             if (!s) return;
-            try { Object.assign(_psState, JSON.parse(localStorage.getItem('psImagePref') || '{}')); } catch (e) {}
-            if (!PS_THEMES[_psState.theme]) _psState.theme = 'navy';
+            _psLoadPref();
             document.getElementById('ps-title').textContent = `${_nameText(s)} · ${window.APP_CONFIG.monthTitle} 시간표 이미지`;
             const m = document.getElementById('schedImageModal');
             m.classList.remove('hidden'); m.classList.add('flex');
@@ -6462,8 +6362,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         }
         function setSchedImage(key, value) {
             _psState[key] = value;
-            const { kind, theme, old } = _psState;
-            try { localStorage.setItem('psImagePref', JSON.stringify({ kind, theme, old })); } catch (e) {}
+            const { kind, old } = _psState;
+            try { localStorage.setItem('psImagePref', JSON.stringify({ kind, old })); } catch (e) {}
             _psRefresh();
         }
         async function _psRefresh() {
@@ -6484,7 +6384,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const base = `${_nameText(student)}_${window.APP_CONFIG.monthTitle}_${opt}_시간표`;
                 for (const kind of st.kind === 'both' ? ['summary', 'calendar'] : [st.kind]) {
                     const label = kind === 'summary' ? '요약' : '달력';
-                    const canvas = kind === 'calendar' && st.old ? await _oldScheduleCanvas() : await _psCanvas(_psHtml(data, kind, st.theme));
+                    const canvas = kind === 'calendar' && st.old ? await _oldScheduleCanvas() : await _psCanvas(_psHtml(data, kind));
                     if (seq !== st.seq) return; // 그새 다른 모양을 골랐거나 창을 닫음
                     shots.push({ label: `${label}형`, name: `${base}_${label}.png`, url: canvas.toDataURL('image/png') });
                 }
@@ -8296,13 +8196,6 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                             <button class="ps-opt" data-ps="kind:summary" onclick="setSchedImage('kind','summary')">요약형<small>요일별로 묶어서</small></button>
                             <button class="ps-opt" data-ps="kind:calendar" onclick="setSchedImage('kind','calendar')">달력형<small>날짜마다 자세히</small></button>
                             <button class="ps-opt" data-ps="kind:both" onclick="setSchedImage('kind','both')">둘 다<small>이미지 2장</small></button>
-                        </div>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-slate-500 mb-2">디자인</p>
-                        <div class="grid grid-cols-3 md:grid-cols-1 gap-2">
-                            <button class="ps-opt" data-ps="theme:navy" onclick="setSchedImage('theme','navy')">네이비</button>
-                            <button class="ps-opt" data-ps="theme:pastel" onclick="setSchedImage('theme','pastel')">파스텔</button>
                         </div>
                     </div>
                     <label id="ps-old-row" class="hidden text-xs text-slate-600 flex items-start gap-2 cursor-pointer"><input type="checkbox" id="ps-old" class="mt-0.5" onchange="setSchedImage('old', this.checked)"><span>달력형은 예전 모양으로</span></label>
