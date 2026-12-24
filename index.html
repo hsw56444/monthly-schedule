@@ -7439,7 +7439,8 @@
         // 교재비·형제할인·2과목할인처럼 매월 반복되는 항목은 그대로 가져오고,
         // 납부 상태(납부방법/부분납부/발송여부)는 절대 이월하지 않는다.
         // 초6 → 중1이 되는 달에는 영어·수학 단가를 중등 기준으로 바꿔서 넘긴다
-        var MIDDLE_RATES = { rate_eng: 13125, rate_math: 11667 };
+        var MIDDLE_RATES = { rate_eng: 13125, rate_math: 11667, rate_oneonone: 35000 };
+        var MIDDLE_TWO_SUBJECT_DISC = { disc_name: '2과목 수강할인', disc_amount: 30000 };
         function _isPromotedThisMonth(studentId) {
             const s = allStudents.find(x => x.id === studentId);
             const cur = currentMonthKey(), keys = Object.keys(window.MONTHS_CONFIG).sort();
@@ -7463,7 +7464,17 @@
                 // 정산 기준 시간표 선택은 이월과 무관하게 유지
                 bill_option: (currentT && currentT.bill_option) || 'A'
             };
-            if (_isPromotedThisMonth(studentId)) Object.assign(t, MIDDLE_RATES);
+            const cur = allStudents.find(x => x.id === studentId);
+            if (_isPromotedThisMonth(studentId)) {
+                Object.assign(t, MIDDLE_RATES);
+                // 영어·수학을 둘 다 들으면 2과목 수강할인 (형제할인 등 이미 할인이 있으면 그대로 둔다)
+                // 이번 달 시간표가 아직 비어 있으면 직전 달 확정 청구서의 시수로 판단
+                let { eng, math } = getBillableHours(studentId).cal;
+                if (!eng && !math && prevT.confirmed) { eng = prevT.confirmed.h_eng; math = prevT.confirmed.h_math; }
+                if (eng > 0 && math > 0 && !t.disc_amount && !t.disc_name.trim()) Object.assign(t, MIDDLE_TWO_SUBJECT_DISC);
+            } else if (cur && groupOf(cur) === 'Middle' && !t.rate_oneonone) {
+                t.rate_oneonone = MIDDLE_RATES.rate_oneonone;   // 1:1을 안 하던 중등 학생도 단가는 채워 둔다
+            }
             return t;
         }
 
@@ -7525,7 +7536,7 @@
             const detail = document.getElementById('prev-rate-detail');
             if (detail) {
                 const parts = [];
-                if (_isPromotedThisMonth(currentStudentId)) parts.push(`중1 진급 → 영어 ${formatNumber(MIDDLE_RATES.rate_eng)}원 · 수학 ${formatNumber(MIDDLE_RATES.rate_math)}원`);
+                if (_isPromotedThisMonth(currentStudentId)) parts.push(`중1 진급 → 영어 ${formatNumber(MIDDLE_RATES.rate_eng)}원 · 수학 ${formatNumber(MIDDLE_RATES.rate_math)}원 · 1:1 ${formatNumber(MIDDLE_RATES.rate_oneonone)}원`);
                 const addAmt = Number(t && t.add_amount) || 0;
                 const discAmt = Number(t && t.disc_amount) || 0;
                 if (addAmt) parts.push(`${(t.add_name || '추가').trim()} +${formatNumber(addAmt)}원`);
