@@ -6257,7 +6257,8 @@
             math: ['수학', 'm'], spec_math: ['수학 특강', 'm', 1], supp_math: ['수학 보강', 'm'],
             oneonone: ['1:1 수업', 'o'], spec: ['특강', 'o', 1], supp: ['보강', 'o']
         };
-        const PS_THEMES = { blue: '파랑 안내판', yellow: '노랑 포스터', season: '계절 그림' };
+        const PS_THEMES = { navy: '네이비', pastel: '파스텔' };
+        const PS_FONT = 'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css';
         const _psMin = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
         const _psT = t => { const [h, m] = t.split(':').map(Number); return `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')}`; };
         const _psAp = t => _psMin(t) < 720 ? '오전' : '오후';
@@ -6370,36 +6371,10 @@
             return `<div class="cal${detail ? ' det' : W.length > 5 ? ' tall' : ''}" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w => `<div class="cw">${PS_WD[w]}</div>`).join('')}${Object.keys(weeks).sort().map(k => W.map(w => cell(weeks[k][w])).join('')).join('')}</div>`;
         }
 
-        // 계절 그림 머리 — 달에 맞춰 겨울·봄·여름·가을
-        function _psScene(month, w) {
-            const h = 210, se = [12, 1, 2].includes(month) ? 0 : month <= 5 ? 1 : month <= 8 ? 2 : 3;
-            // 흩날리는 점 — 제목 글자 자리(왼쪽)는 비워 둔다
-            const pts = Array.from({ length: 90 }, (_, i) => [Math.round((i * 0.618034 % 1) * w), Math.round((i * 0.754878 % 1) * 150) + 6, 2 + (i * 7) % 4])
-                .filter(([x, y]) => (x > 345 || y < 24) && !(x > w - 180 && y > 95)).slice(0, 34);
-            const body = ['#e6eff7', '#edf5e6', '#e4f3f8', '#faf0e2'][se];
-            const tree = (x, y, k, c) => `<path d="M${x} ${y}l${-17 * k} ${26 * k}h${9 * k}l${-15 * k} ${24 * k}h${46 * k}l${-15 * k} ${-24 * k}h${9 * k}z" fill="${c}"/>`;
-            const sky = ['#17386b', '#24704f', '#0a6ea8', '#8a3f17'][se], hill = ['#c3d6e8', '#8cc07c', '#7cc7de', '#e3ab62'][se];
-            const X = w - 540; // 넓은 달력형에서는 그림을 오른쪽에 붙인다
-            const deco = [
-                pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`).join(''),
-                pts.slice(0, 22).map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="4.5" transform="rotate(${i * 47} ${x} ${y})" fill="#ffc4d4"/>`).join(''),
-                `<circle cx="${X + 478}" cy="62" r="36" fill="#ffd54a"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${X + 478} 14v-10" stroke="#ffd54a" stroke-width="7" stroke-linecap="round" transform="rotate(${a} ${X + 478} 62)"/>`).join('')}`,
-                pts.slice(0, 20).map(([x, y], i) => `<path d="M${x} ${y}q9 -10 18 0q-9 10 -18 0z" transform="rotate(${i * 53} ${x} ${y})" fill="${i % 2 ? '#ffc04d' : '#f28a3c'}"/>`).join('')
-            ][se];
-            const land = [
-                `${tree(X + 372, 112, 1, '#0f5a52')}${tree(X + 410, 126, .8, '#1a7267')}<circle cx="${X + 476}" cy="172" r="25" fill="#fff"/><circle cx="${X + 476}" cy="135" r="17" fill="#fff"/><path d="M${X + 459} 148q17 9 34 0v8q-17 9 -34 0z" fill="#e0482f"/><circle cx="${X + 470}" cy="132" r="2.4" fill="#17386b"/><circle cx="${X + 482}" cy="132" r="2.4" fill="#17386b"/><path d="M${X + 476} 137l12 3l-12 3z" fill="#f08a24"/>`,
-                `<path d="M${X + 470} 190v-62" stroke="#7a4a2b" stroke-width="10"/><circle cx="${X + 450}" cy="118" r="26" fill="#ff9db7"/><circle cx="${X + 490}" cy="116" r="28" fill="#ffb3c7"/><circle cx="${X + 470}" cy="94" r="28" fill="#ffc9d7"/>`,
-                `<path d="M${X + 354} 168h76l-14 20h-48z" fill="#e0482f"/><path d="M${X + 390} 164v-58l34 52z" fill="#fff"/><path d="M${X + 384} 164v-46l-24 40z" fill="#ffe3a1"/>`,
-                `<path d="M${X + 470} 190v-62" stroke="#5e3419" stroke-width="10"/><circle cx="${X + 450}" cy="120" r="26" fill="#d9622b"/><circle cx="${X + 490}" cy="116" r="28" fill="#f0a034"/><circle cx="${X + 470}" cy="96" r="28" fill="#e77f2e"/>`
-            ][se];
-            return { se, body, svg: `<svg class="scene" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${sky}"/>${deco}<path d="M0 182Q${w * .3} 128 ${w * .58} 168T${w} 150V${h}H0z" fill="${hill}"/>${land}<path d="M0 196Q${w * .25} 172 ${w * .5} 190T${w} 182V${h}H0z" fill="${body}"/></svg>` };
-        }
-
         function _psHtml(data, kind, theme) {
             const { D, month } = data, P = _psPeriods(D), detail = kind === 'calendar';
             const cols = 5 + D.some(x => x.w === 6) + D.some(x => x.w === 0);
             const w = detail ? 680 + (cols - 5) * 124 : 540;
-            const sc = theme === 'season' ? _psScene(month, w) : null;
             const tot = {};
             D.forEach(x => x.L.forEach(l => { tot[l.b] = (tot[l.b] || 0) + l.h; }));
             const order = Object.keys(PS_SUBJ).filter(k => tot[k]);
@@ -6412,7 +6387,7 @@
                 ${p.ex.length ? `<div class="exs"><h2>이 날은 달라요</h2>${_psExceptions(p.ex, D)}</div>` : ''}</section>`).join('');
             const main = detail ? `<section class="card cc">${_psCalendar(D, P, true)}</section>`
                 : `${periods}<section class="card cs"><h2>등원 시각</h2>${_psCalendar(D, P, false)}</section>`;
-            return `<div class="pg ${theme} ${kind}${sc ? ` s${sc.se}` : ''}" style="width:${w}px${sc ? `;background:${sc.body}` : ''}">${sc ? sc.svg : ''}
+            return `<div class="pg ${theme} ${kind}" style="width:${w}px">
                 <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간표</h1><div class="rg">${range(data.from)} – ${range(data.to)}</div></header>
                 ${main}
                 ${order.length ? `<section class="card sum"><h2>이번 달 수업 시간</h2><div class="sr${order.length > 3 ? ' q' : ''}">${order.map(k => `<div><span class="${PS_SUBJ[k][1]}">${PS_SUBJ[k][0]}</span> <b>${+tot[k].toFixed(2)}</b>시간</div>`).join('')}</div></section>` : ''}
@@ -6420,34 +6395,30 @@
                 <footer>${PS_ACADEMY}</footer></div>`;
         }
 
+        // 굵기는 700까지만 — 크기와 여백으로 위아래를 가른다.
         const PS_CSS = `
 *{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;overflow:hidden}
-.pg{--ink:#101b3b;--sub:#4b5674;--key:#1746d1;--soft:#dde7ff;--gray:#eceff5;--line:#dfe4ef;--e:#1240b8;--eb:#dfe9ff;--m:#b93a06;--mb:#ffe6d6;--o:#0b6656;--ob:#d8f1ea;
-position:relative;padding:30px 20px 22px;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;color:var(--ink);letter-spacing:-.015em;word-break:keep-all;line-height:1.3}
-header{position:relative;padding:0 4px;margin-bottom:20px}.nm{font-size:30px;font-weight:800}h1{font-size:46px;font-weight:900;letter-spacing:-.04em;line-height:1.15}.rg{font-size:20px;font-weight:700;margin-top:4px}
-h2{font-size:20px;font-weight:800;margin-bottom:10px}.card{position:relative;background:#fff;border-radius:18px;padding:18px;margin-bottom:14px}
-.per{padding:0;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font-size:24px}.pt b{font-weight:800}.pt em{font-style:normal;font-size:18px;font-weight:800}
-.rw{display:flex;gap:14px;align-items:center;padding:16px 18px;font-size:20px;font-weight:600}.rw+.rw{border-top:2px solid var(--line)}
-.dy{flex:none;width:118px;display:flex;flex-wrap:wrap;gap:4px}.dy.n4{width:118px;padding-right:38px}.dy span{width:36px;height:40px;line-height:40px;text-align:center;font-size:23px;font-weight:800;border-radius:9px;background:var(--key);color:#fff}
-.bl+.bl{margin-top:12px}.tm{font-size:36px;line-height:1.1;white-space:nowrap}.tm b{font-weight:800;letter-spacing:-.035em}.tm i{font-style:normal;margin:0 6px}.ap{font-size:19px;font-weight:700;color:var(--sub);margin-right:4px;letter-spacing:-.03em}
-.cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chip{font-size:19px;font-weight:700;line-height:1.2;padding:5px 10px;border-radius:7px;white-space:nowrap}.chip b{font-weight:800}
+.pg{position:relative;padding:36px 22px 26px;font-family:'SUIT Variable','Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;color:var(--ink);background:var(--bg);letter-spacing:-.01em;word-break:keep-all;line-height:1.35;font-weight:500}
+.navy{--bg:#1c2b4a;--head:#fff;--name:#c3d0e8;--ink:#1b2842;--sub:#5c6880;--key:#1c2b4a;--keyt:#fff;--soft:#e4eaf4;--gray:#f1f3f7;--line:#e6e9f0;--dash:#c3cad8;--e:#2f5191;--eb:#e8eef9;--es:#c8d7f3;--m:#97552b;--mb:#f9ede3;--ms:#f4d2b6;--o:#2c6a5c;--ob:#e3f1ec;--os:#bcdfd3;--st:#1b2842;--ex:#fbf7ec;--ext:#7c6126}
+.pastel{--bg:#d2dff3;--head:#2b3a59;--name:#46608f;--ink:#2b3a59;--sub:#5d6b87;--key:#bcd0f2;--keyt:#2b3a59;--soft:#e9f0fc;--gray:#f3f5f9;--line:#e8edf5;--dash:#c6d0e0;--e:#3a5fa8;--eb:#e5eefc;--es:#c3d7f8;--m:#a4563a;--mb:#fdece4;--ms:#fbd3c3;--o:#2f7362;--ob:#e2f4ed;--os:#bfe6d8;--st:#2b3a59;--ex:#fff8e3;--ext:#80652a}
+header{padding:0 6px;margin-bottom:24px;color:var(--head)}.nm{font-size:24px;font-weight:600;color:var(--name)}h1{font-size:42px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin-top:2px}.rg{font-size:19px;font-weight:500;margin-top:6px;color:var(--name)}
+h2{font-size:18px;font-weight:700;margin-bottom:12px}.card{position:relative;background:#fff;border-radius:14px;padding:20px;margin-bottom:12px}
+.per{padding:0;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;font-size:21px}.pt b{font-weight:700}.pt em{font-style:normal;font-size:17px;font-weight:700;color:var(--e)}
+.rw{display:flex;gap:16px;align-items:center;padding:18px 20px;font-size:19px}.rw+.rw{border-top:1px solid var(--line)}
+.dy{flex:none;width:112px;display:flex;flex-wrap:wrap;gap:5px}.dy.n4{padding-right:36px}.dy span{width:34px;height:34px;line-height:34px;text-align:center;font-size:18px;font-weight:600;border-radius:8px;background:var(--key);color:var(--keyt)}
+.bl+.bl{margin-top:14px}.tm{font-size:33px;line-height:1.15;white-space:nowrap}.tm b{font-weight:700;letter-spacing:-.02em}.tm i{font-style:normal;font-weight:400;margin:0 8px;color:var(--sub)}.ap{font-size:17px;font-weight:500;color:var(--sub);margin-right:6px}
+.cp{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:17px;font-weight:600;line-height:1.25;padding:5px 11px;border-radius:6px;white-space:nowrap}.chip b{font-weight:600}
 .e{color:var(--e)}.m{color:var(--m)}.o{color:var(--o)}.chip.e,.ls.e{background:var(--eb)}.chip.m,.ls.m{background:var(--mb)}.chip.o,.ls.o{background:var(--ob)}
-.chip.sp,.ls.sp{color:#fff}.chip.e.sp,.ls.e.sp{background:var(--e)}.chip.m.sp,.ls.m.sp{background:var(--m)}.chip.o.sp,.ls.o.sp{background:var(--o)}
-.exs{background:#fff3cf;padding:14px 18px}.exs h2{margin-bottom:4px;color:#7a4b00}.ex{display:flex;gap:14px;padding:6px 0;font-size:20px;font-weight:700}.exd{flex:none;min-width:118px;font-weight:800;white-space:nowrap}.exb{min-width:0}.ex.many{display:block}.ex.many .exd{white-space:normal;margin-bottom:2px}.ex.many .exd span{display:inline-block;margin-right:8px}.ex .tm{font-size:25px}.ex .ap{font-size:17px}.ex .chip{font-size:17px;padding:3px 8px}.ex .cp{margin-top:5px}.ex .bl+.bl,.exb>div+.bl{margin-top:7px}
-.cal{display:grid;gap:4px}.cw{text-align:center;font-size:18px;font-weight:800;color:var(--sub)}.cd{border-radius:9px;padding:6px;display:flex;justify-content:space-between;align-items:center;min-height:42px}.p0>.pt,.cd.p0{background:var(--gray)}.p1>.pt,.cd.p1{background:var(--soft)}.cd.no{border:1.5px dashed #b9c1d2}
-.dn{font-size:15px;font-weight:700;color:var(--sub)}.cb{font-size:20px;font-weight:800;letter-spacing:-.035em}.nt{font-size:14px;font-weight:700;color:var(--sub);letter-spacing:-.04em}
-.cs .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}.cs .dn{letter-spacing:-.05em}.tall .cd{display:block;min-height:54px}.tall .cd .cb,.tall .cd .nt{display:block;margin-left:0;line-height:1.2}.cc{padding:12px 10px}.cs{padding:16px 12px 12px}.cs h2{margin-left:6px}.det{gap:6px}.det .cw{font-size:21px;color:var(--ink);padding-bottom:4px}.det .cd{display:block;min-height:112px;padding:6px 5px 5px;border:1.5px solid var(--line);background:#fff}.det .cd.no{border-style:dashed;border-color:#b9c1d2}.det .cd.none{border:0;background:none}.det .dn{display:block;font-size:20px;font-weight:800;color:var(--ink);padding:0 3px;margin-bottom:4px}.det .nt{display:block;font-size:16px;padding:0 3px;margin-bottom:4px;line-height:1.25}
-.ls{border-radius:7px;padding:5px 4px 6px 5px}.ls+.ls{margin-top:4px}.ls span{display:block;font-size:16px;font-weight:700;line-height:1.2}.ls b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.05em;line-height:1.2;white-space:nowrap;color:var(--ink)}.ls.sp b{color:#fff}
-.sr{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:20px;font-weight:700}.sr span{font-weight:800}.summary .sr.q{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.sr b{font-size:27px;font-weight:900;margin-left:3px}
-.note p{font-size:18px;font-weight:600;line-height:1.5}.note p+p{margin-top:6px}.note p b{font-weight:800;margin-right:6px}
-footer{text-align:center;font-size:20px;font-weight:800;padding-top:4px}
-.blue{background:#1746d1}.blue header,.blue footer{color:#fff}.blue .nm{color:#ffe14a}.blue .p1 .pt em{background:#1746d1;color:#fff;padding:4px 11px;border-radius:7px}.blue .p0 .pt em{background:#1746d1;color:#fff;padding:4px 11px;border-radius:7px}
-.yellow{--ink:#15130c;--sub:#3f3a28;--key:#15130c;--line:#15130c;--gray:#fff3b8;--soft:#fff;--eb:#fff;--mb:#fff;--ob:#fff;--e:#0d3fc4;--m:#c22f00;background:#ffd52e}
-.yellow h1{font-size:52px}.yellow header{border-bottom:7px solid var(--ink);padding:0 0 14px;margin-bottom:18px}.yellow .card{background:none;border-radius:0;padding:0;margin-bottom:24px}.yellow .pt{background:var(--ink)!important;color:#ffd52e;padding:10px 14px}.yellow .pt em{color:#fff}
-.yellow .rw{padding:16px 0}.yellow .rw+.rw{border-top-width:3px}.yellow .dy span{border-radius:0}.yellow .chip,.yellow .ls{border-radius:0}.yellow .tm b{font-weight:900}.yellow .exs{background:#fff;padding:12px 14px}.yellow .exs h2{color:var(--m)}
-.yellow .cd{border-radius:0}.yellow .cd.no{border-color:#8a7414}.yellow .cs,.yellow .sum,.yellow .note{border-top:3px solid var(--ink);padding-top:14px}.yellow .det .cd{border:0;background:#fff7cf}.yellow .det .cd.no{background:none;border:1.5px dashed #8a7414}.yellow .det .cd.none{border:0;background:none}.yellow .cs h2{margin-left:0}.yellow .det{--eb:#dbe6ff;--mb:#ffe0cd;--ob:#cfeee5}.yellow footer{background:var(--ink);color:#ffd52e;padding:12px;margin:0 -20px -22px}
-.season{--ink:#10294c;--sub:#45566e;--key:#17386b;--soft:#d3e3f3;--gray:#edf0f4}.season.s1{--ink:#163c2b;--sub:#476054;--key:#24704f;--soft:#d5ecd2}.season.s2{--ink:#0d3550;--sub:#456272;--key:#0a6ea8;--soft:#cfeaf5}.season.s3{--ink:#43220f;--sub:#6d5140;--key:#8a3f17;--soft:#fbdfbd}
-.scene{position:absolute;left:0;top:0}.season header{color:#fff;height:178px;margin-bottom:12px}.season h1{font-size:43px}.season .pt em{color:var(--key)}.season .dy span{border-radius:50%;width:36px;height:36px;line-height:36px;font-size:21px}`;
+.chip.sp,.ls.sp{color:var(--st)}.chip.e.sp,.ls.e.sp{background:var(--es)}.chip.m.sp,.ls.m.sp{background:var(--ms)}.chip.o.sp,.ls.o.sp{background:var(--os)}
+.exs{background:var(--ex);padding:16px 20px}.exs h2{margin-bottom:6px;color:var(--ext)}.ex{display:flex;gap:16px;padding:6px 0;font-size:18px;font-weight:500}.exd{flex:none;min-width:112px;font-weight:700;white-space:nowrap}.exb{min-width:0}.ex.many{display:block}.ex.many .exd{white-space:normal;margin-bottom:2px}.ex.many .exd span{display:inline-block;margin-right:8px}.ex .tm{font-size:22px}.ex .ap{font-size:15px}.ex .chip{font-size:15px;padding:3px 9px}.ex .cp{margin-top:6px}.ex .bl+.bl,.exb>div+.bl{margin-top:8px}
+.cal{display:grid;gap:5px}.cw{text-align:center;font-size:16px;font-weight:600;color:var(--sub);padding-bottom:2px}.cd{border-radius:7px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;min-height:42px}.p0>.pt,.cd.p0{background:var(--gray)}.p1>.pt,.cd.p1{background:var(--soft)}.cd.no{border:1px dashed var(--dash)}
+.dn{font-size:14px;font-weight:500;color:var(--sub)}.cb{font-size:18px;font-weight:700;letter-spacing:-.02em}.nt{font-size:14px;font-weight:500;color:var(--sub)}
+.cs{padding:18px 13px 14px}.cs h2{margin-left:7px}.cs .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px;letter-spacing:-.03em}.cs .dn{letter-spacing:-.03em}.tall .cd{display:block;min-height:54px}.tall .cd .cb,.tall .cd .nt{display:block;margin-left:0;line-height:1.25}
+.cc{padding:16px 12px 12px}.det{gap:6px}.det .cw{font-size:18px;padding-bottom:4px}.det .cd{display:block;min-height:112px;padding:7px 5px 5px;border:1px solid var(--line);background:#fff}.det .cd.no{border-style:dashed;border-color:var(--dash)}.det .cd.none{border:0;background:none}.det .dn{display:block;font-size:17px;font-weight:600;color:var(--ink);padding:0 4px;margin-bottom:5px}.det .nt{display:block;font-size:15px;padding:0 4px;margin-bottom:4px;line-height:1.3}
+.ls{border-radius:6px;padding:6px 4px 6px 7px}.ls+.ls{margin-top:4px}.ls span{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.ls b{display:block;font-size:16px;font-weight:700;letter-spacing:-.035em;line-height:1.3;white-space:nowrap;color:var(--ink)}.ls.sp b{color:var(--st)}
+.sr{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:18px}.summary .sr.q{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.sr span{font-weight:600}.sr b{font-size:23px;font-weight:700;margin-left:4px}
+.note p{font-size:17px;line-height:1.6}.note p+p{margin-top:6px}.note p b{font-weight:700;margin-right:6px}
+footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:var(--name)}`;
 
         // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
         async function _psCanvas(html) {
@@ -6456,20 +6427,21 @@ footer{text-align:center;font-size:20px;font-weight:800;padding-top:4px}
             document.body.appendChild(f);
             try {
                 const doc = f.contentDocument;
-                const font = document.querySelector('link[href*="pretendard"]');
+                const base = document.querySelector('link[href*="pretendard"]'); // 글꼴 서버가 막히면 앱 글꼴로
                 doc.open();
-                doc.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">${font ? font.outerHTML : ''}<style>${PS_CSS}</style></head><body>${html}</body></html>`);
+                doc.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">${base ? base.outerHTML : ''}<link rel="stylesheet" href="${PS_FONT}"><style>${PS_CSS}</style></head><body>${html}</body></html>`);
                 doc.close();
-                if (font) await new Promise(r => { const l = doc.querySelector('link'); if (l.sheet) return r(); l.onload = l.onerror = r; setTimeout(r, 4000); });
+                await Promise.all([...doc.querySelectorAll('link')].map(l => new Promise(r => { if (l.sheet) return r(); l.onload = l.onerror = r; setTimeout(r, 4000); })));
                 const el = doc.querySelector('.pg');
                 void el.offsetHeight;
                 await new Promise(r => setTimeout(r, 60));
                 await Promise.race([doc.fonts.ready, new Promise(r => setTimeout(r, 5000))]);
+                el.style.height = `${Math.ceil(el.getBoundingClientRect().height / 2) * 2}px`; // 맨 아래에 반투명 줄이 남지 않게
                 return await html2canvas(el, { scale: 2.5, backgroundColor: null, useCORS: true, logging: false, windowWidth: 1000 });
             } finally { f.remove(); }
         }
 
-        var _psState = { kind: 'summary', theme: 'blue', old: false, seq: 0, shots: [] };
+        var _psState = { kind: 'summary', theme: 'navy', old: false, seq: 0, shots: [] };
         function openScheduleImageModal() {
             closeInputOverlay();
             cancelMultiSelect();
@@ -6477,7 +6449,7 @@ footer{text-align:center;font-size:20px;font-weight:800;padding-top:4px}
             const s = studentList.find(x => x.id === currentStudentId);
             if (!s) return;
             try { Object.assign(_psState, JSON.parse(localStorage.getItem('psImagePref') || '{}')); } catch (e) {}
-            if (!PS_THEMES[_psState.theme]) _psState.theme = 'blue';
+            if (!PS_THEMES[_psState.theme]) _psState.theme = 'navy';
             document.getElementById('ps-title').textContent = `${_nameText(s)} · ${window.APP_CONFIG.monthTitle} 시간표 이미지`;
             const m = document.getElementById('schedImageModal');
             m.classList.remove('hidden'); m.classList.add('flex');
@@ -8329,9 +8301,8 @@ footer{text-align:center;font-size:20px;font-weight:800;padding-top:4px}
                     <div>
                         <p class="text-xs font-bold text-slate-500 mb-2">디자인</p>
                         <div class="grid grid-cols-3 md:grid-cols-1 gap-2">
-                            <button class="ps-opt" data-ps="theme:blue" onclick="setSchedImage('theme','blue')">파랑 안내판</button>
-                            <button class="ps-opt" data-ps="theme:yellow" onclick="setSchedImage('theme','yellow')">노랑 포스터</button>
-                            <button class="ps-opt" data-ps="theme:season" onclick="setSchedImage('theme','season')">계절 그림</button>
+                            <button class="ps-opt" data-ps="theme:navy" onclick="setSchedImage('theme','navy')">네이비</button>
+                            <button class="ps-opt" data-ps="theme:pastel" onclick="setSchedImage('theme','pastel')">파스텔</button>
                         </div>
                     </div>
                     <label id="ps-old-row" class="hidden text-xs text-slate-600 flex items-start gap-2 cursor-pointer"><input type="checkbox" id="ps-old" class="mt-0.5" onchange="setSchedImage('old', this.checked)"><span>달력형은 예전 모양으로</span></label>
