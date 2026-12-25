@@ -506,6 +506,10 @@
         }
         .pay-date-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
         .pay-date-input.missing { border-color: #fca5a5; background: #fef2f2; }
+        /* 수업료 목록 맨 아래 합계 */
+        #tuition-summary-foot td { background: #f1f5f9; border-top: 2px solid #94a3b8; font-weight: 800; color: #334155; font-variant-numeric: tabular-nums; }
+        #tuition-summary-foot .foot-total { font-size: 1.15rem; font-weight: 900; color: #4338ca; white-space: nowrap; }
+        #tuition-summary-foot .foot-pay { display: flex; justify-content: flex-end; gap: 16px; font-size: 12px; white-space: nowrap; }
         /* 결제 메모 — 납부 방법 옆 버튼, 적어 두면 노란색 + 아래에 한 줄 미리보기 */
         .pay-line { display: inline-flex; align-items: center; gap: 4px; }
         .pay-memo-btn {
@@ -1119,6 +1123,7 @@
                             </thead>
                             <tbody id="tuition-summary-list-body" class="divide-y divide-slate-100">
                                 </tbody>
+                            <tfoot id="tuition-summary-foot"></tfoot>
                         </table>
                     </div>
                 </div>
@@ -3801,12 +3806,43 @@
             }
         }
 
+        // 목록 맨 아래 합계 — 필터와 무관하게 이번 달 수업료가 입력된 학생 전체.
+        // 간편장부와 같은 기준: 완납한 학생은 결제할 때 확정된 금액(그 뒤 결석 등으로 시수가 바뀌어도 받은 돈은 그대로), 나머지는 목록의 총 청구액
+        function _tuitionTotals() {
+            const md = { attendance: attendanceData, tuition: tuitionData };
+            const sum = { n: 0, total: 0, paid: 0, list: 0, changed: 0 };
+            studentList.forEach(s => {
+                const c = _calcStudentBill(s);
+                if (!c.hasRates) return;
+                const p = _auditPayment(s, md);
+                sum.n++;
+                sum.total += p.billed;
+                sum.paid += p.paid;
+                sum.list += c.grandTotal;
+                if (p.billed !== c.grandTotal) sum.changed++;
+            });
+            sum.rest = sum.total - sum.paid;
+            return sum;
+        }
+        function _renderTuitionFoot() {
+            const foot = document.getElementById('tuition-summary-foot');
+            if (!foot) return;
+            const x = _tuitionTotals();
+            const note = x.changed ? `<div class="text-[11px] font-medium text-slate-500 mt-1">결제한 뒤 금액이 바뀐 ${x.changed}명은 실제 결제한 금액으로 더했습니다 (위 목록 금액만 더하면 ${formatNumber(x.list)}원)</div>` : '';
+            foot.innerHTML = `<tr>
+                <td colspan="8" class="px-4 py-4">전체 합계 <span class="text-xs font-bold text-slate-500 ml-1">수업료가 입력된 ${x.n}명${currentTuitionFilter === 'all' ? '' : ' (필터와 관계없이 전체)'}</span>${note}</td>
+                <td colspan="2" class="px-3 py-4 text-right foot-total">${formatNumber(x.total)}원</td>
+                <td colspan="4" class="px-3 py-4"><div class="foot-pay"><span class="text-emerald-700">납부 ${formatNumber(x.paid)}원</span><span class="text-rose-700">미납 ${formatNumber(x.rest)}원</span></div></td>
+            </tr>`;
+        }
+
         function renderTuitionList() {
             const tbodySummary = document.getElementById('tuition-summary-list-body');
             if (!tbodySummary) return;
             tbodySummary.innerHTML = '';
 
             _updateSortArrowActive();
+            _renderTuitionFoot();
 
             // 카운터 집계 (필터와 무관하게 전체 기준)
             let cntKakao = 0, cntPayapp = 0, cntUnpaid = 0;
