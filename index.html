@@ -506,6 +506,26 @@
         }
         .pay-date-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
         .pay-date-input.missing { border-color: #fca5a5; background: #fef2f2; }
+        /* 결제 메모 — 납부 방법 옆 버튼, 적어 두면 노란색 + 아래에 한 줄 미리보기 */
+        .pay-line { display: inline-flex; align-items: center; gap: 4px; }
+        .pay-memo-btn {
+            flex-shrink: 0; white-space: nowrap; font-size: 0.7rem; font-weight: 700; color: #64748b;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 7px; cursor: pointer;
+            transition: border-color .15s, background .15s, color .15s;
+        }
+        .pay-memo-btn:hover { border-color: #fcd34d; color: #b45309; }
+        .pay-memo-btn.has { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+        .pay-memo-preview {
+            max-width: 168px; margin: 4px auto 0; font-size: 0.68rem; font-weight: 600; color: #92400e; line-height: 1.35;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+        }
+        .pay-memo-preview:hover { text-decoration: underline; }
+        /* 청구서 할인 항목 여러 줄 */
+        .bill-disc-row { display: flex; gap: 8px; align-items: center; width: 100%; }
+        .bill-disc-del { flex-shrink: 0; width: 24px; height: 28px; border-radius: 6px; color: #94a3b8; font-size: 13px; }
+        .bill-disc-del:hover { color: #dc2626; background: #fef2f2; }
+        .bill-disc-add { font-size: 12px; font-weight: 700; color: #dc2626; padding: 4px 8px; border-radius: 6px; border: 1px dashed #fca5a5; }
+        .bill-disc-add:hover { background: #fef2f2; }
 
         /* Family group row */
         /* ─── 형제 묶음: 진한 헤더 띠 + 왼쪽 굵은 바 + 들여쓴 형제 행 + 앞뒤 여백으로 카드처럼 분리 ─── */
@@ -795,13 +815,13 @@
             /* ── 공용 모달 (학생 추가/삭제/형제/월별설정/템플릿 등) 풀스크린 ── */
             #addStudentModal, #deleteStudentModal, #familyModal,
             #monthSettingsModal, #templateModal, #copyToOthersModal, #copyEntryModal, #bulkCopyToOthersModal,
-            #bulkRateModal, #tuitionModal {
+            #bulkRateModal, #tuitionModal, #payMemoModal {
                 padding: 0 !important;
                 align-items: flex-end !important;
             }
             #addStudentModal > div, #deleteStudentModal > div, #familyModal > div,
             #monthSettingsModal > div, #templateModal > div, #copyToOthersModal > div, #copyEntryModal > div, #bulkCopyToOthersModal > div,
-            #bulkRateModal > div, #tuitionModal > div {
+            #bulkRateModal > div, #tuitionModal > div, #payMemoModal > div {
                 width: 100% !important;
                 max-width: 100% !important;
                 max-height: 92vh !important;
@@ -1546,10 +1566,12 @@
                             <div class="input-group flex gap-2 w-full"><input type="text" id="bill-add-name" class="tuition-input flex-1 text-left" placeholder="추가 항목 (예: 교재비)" onkeyup="calcBillTotal()"><input type="text" id="bill-add-amt" class="tuition-input w-24" placeholder="금액" onkeyup="calcBillTotal()"></div>
                             <div class="static-group w-full justify-between"><span id="static-add-name" class="text-sm"></span><span id="static-add-amt" class="static-val"></span></div>
                         </div>
-                        <div class="flex gap-2 justify-between items-center">
-                            <div class="input-group flex gap-2 w-full"><input type="text" id="bill-disc-name" class="tuition-input flex-1 text-left text-red-500" placeholder="할인 항목 (예: 형제할인)" onkeyup="calcBillTotal()"><input type="text" id="bill-disc-amt" class="tuition-input w-24 text-red-500" placeholder="금액" onkeyup="calcBillTotal()"></div>
-                            <div class="static-group w-full justify-between text-red-500"><span id="static-disc-name" class="text-sm"></span><span id="static-disc-amt" class="static-val"></span></div>
+                        <!-- 할인 항목 (여러 줄) — 줄은 renderDiscRows 가 그린다 -->
+                        <div class="input-group flex-col gap-2 w-full items-start">
+                            <div id="bill-disc-rows" class="w-full space-y-2"></div>
+                            <button type="button" class="bill-disc-add" onclick="addDiscRow()"><i class="fa-solid fa-plus mr-1"></i>할인 추가</button>
                         </div>
+                        <div id="static-disc-rows" class="static-group flex-col gap-1 w-full text-red-500"></div>
                     </div>
                 </div>
             </div>
@@ -1582,6 +1604,25 @@
                         <i class="fa-solid fa-comment"></i> 카톡 메시지 만들기
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 결제 메모 -->
+    <div id="payMemoModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-[80] p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800"><span id="pay-memo-name"></span> 결제 메모</h3>
+                <button type="button" onclick="closePayMemo()" aria-label="닫기" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4">
+                <textarea id="pay-memo-text" rows="4" maxlength="500" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-indigo-400" placeholder="예: 카드 2개로 나눠서 결제 (국민 30만원, 신한 30만원)"></textarea>
+                <p class="text-[11px] text-slate-400 mt-1">선생님만 보는 메모입니다. 청구서 이미지에는 나오지 않습니다.</p>
+            </div>
+            <div class="p-4 pt-0 flex gap-2">
+                <button type="button" id="pay-memo-clear" onclick="savePayMemo('')" class="px-4 py-2 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 transition">지우기</button>
+                <button type="button" onclick="closePayMemo()" class="ml-auto px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 transition">취소</button>
+                <button type="button" onclick="savePayMemo()" class="px-5 py-2 rounded-lg text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">저장</button>
             </div>
         </div>
     </div>
@@ -3497,6 +3538,95 @@
             renderTuitionList();
         }
 
+        // ─── 결제 메모 (t.pay_memo) — 선생님용. 다음 달로 이월하지 않는다 ───
+        var _payMemoId = null;
+        function openPayMemo(id, event) {
+            if (event) event.stopPropagation();
+            const s = studentList.find(x => x.id === id);
+            if (!s) return;
+            _payMemoId = id;
+            const memo = (tuitionData[id] && tuitionData[id].pay_memo) || '';
+            document.getElementById('pay-memo-name').textContent = _nameText(s);
+            document.getElementById('pay-memo-clear').classList.toggle('hidden', !memo);
+            const ta = document.getElementById('pay-memo-text');
+            ta.value = memo;
+            const modal = document.getElementById('payMemoModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            ta.focus();
+        }
+        function closePayMemo() {
+            _payMemoId = null;
+            const modal = document.getElementById('payMemoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function savePayMemo(value) {
+            if (_payMemoId === null) return;
+            const t = _ensureTuitionRecord(_payMemoId);
+            const memo = (value === undefined ? document.getElementById('pay-memo-text').value : value).trim();
+            if (memo) t.pay_memo = memo; else delete t.pay_memo;
+            closePayMemo();
+            saveLocal();
+            renderTuitionList();
+        }
+
+        // ─── 할인 항목 여러 개 ───
+        // disc_name / disc_amount 에는 늘 '이름 + 이름'과 합계를 넣어 두고(목록·엑셀·장부가 이 값을 씀),
+        // 2개 이상일 때만 t.discs = [{name, amount}] 에 낱낱이 적는다.
+        function _joinDiscs(list) {
+            const paid = list.filter(d => d.amount);
+            return {
+                name: (paid.length ? paid.map(d => d.name || '할인') : list.map(d => d.name).filter(Boolean)).join(' + '),
+                amount: list.reduce((a, d) => a + d.amount, 0)
+            };
+        }
+        function _discsOf(t) {
+            if (!t) return [];
+            if (Array.isArray(t.discs) && t.discs.length) {
+                const list = t.discs.map(d => ({ name: d.name || '', amount: Number(d.amount) || 0 }));
+                const sum = _joinDiscs(list);
+                // 옛 화면이 열린 기기에서 할인 한 칸만 고쳤으면 낱개 목록은 낡은 것 → 고친 값을 쓴다
+                if (sum.amount === (Number(t.disc_amount) || 0) && sum.name === (t.disc_name || '')) return list;
+            }
+            return (t.disc_name || Number(t.disc_amount)) ? [{ name: t.disc_name || '', amount: Number(t.disc_amount) || 0 }] : [];
+        }
+        function _setDiscs(t, list) {
+            if (list.length === 1) { t.disc_name = list[0].name; t.disc_amount = list[0].amount; }
+            else { const sum = _joinDiscs(list); t.disc_name = sum.name; t.disc_amount = sum.amount; }
+            if (list.length > 1) t.discs = list; else delete t.discs;
+        }
+
+        // 청구서 창의 할인 줄
+        function _discRowHtml(d) {
+            return `<div class="bill-disc-row">
+                <input type="text" class="tuition-input flex-1 text-left text-red-500 disc-name" value="${_escapeHtml(d.name)}" placeholder="할인 항목 (예: 형제할인)" oninput="calcBillTotal()">
+                <input type="text" inputmode="numeric" class="tuition-input w-24 text-red-500 disc-amt" value="${formatNumber(d.amount || 0)}" placeholder="금액" oninput="calcBillTotal()" onfocus="this.select()" onblur="this.value = formatNumber(parseNumber(this.value))">
+                <button type="button" class="bill-disc-del" onclick="removeDiscRow(this)" title="이 할인 지우기" aria-label="이 할인 지우기"><i class="fa-solid fa-xmark"></i></button>
+            </div>`;
+        }
+        function renderDiscRows(t) {
+            const list = _discsOf(t);
+            document.getElementById('bill-disc-rows').innerHTML = (list.length ? list : [{ name: '', amount: 0 }]).map(_discRowHtml).join('');
+        }
+        function addDiscRow() {
+            const box = document.getElementById('bill-disc-rows');
+            box.insertAdjacentHTML('beforeend', _discRowHtml({ name: '', amount: 0 }));
+            box.lastElementChild.querySelector('.disc-name').focus();
+        }
+        function removeDiscRow(btn) {
+            btn.closest('.bill-disc-row').remove();
+            const box = document.getElementById('bill-disc-rows');
+            if (!box.children.length) box.innerHTML = _discRowHtml({ name: '', amount: 0 });
+            calcBillTotal();
+        }
+        function _readDiscRows() {
+            return [...document.querySelectorAll('#bill-disc-rows .bill-disc-row')].map(row => ({
+                name: row.querySelector('.disc-name').value.trim(),
+                amount: Math.abs(parseNumber(row.querySelector('.disc-amt').value))
+            })).filter(d => d.name || d.amount);
+        }
+
         // 납부 상태 라벨 (엑셀/요약용)
         function _payStatusText(t) {
             if (!t) return '미납';
@@ -3546,7 +3676,7 @@
                 rate_eng: rEng, rate_math: rMath, rate_spec_eng: rSpecEng, rate_spec_math: rSpecMath, rate_oneonone: rOne, rate_supp: rSupp,
                 h_eng: h.eng, h_math: h.math, h_spec_eng: h.spec_eng, h_spec_math: h.spec_math, h_oneonone: h.oneonone, h_supp: h.supp,
                 add_name: t.add_name || '', add_amount: add,
-                disc_name: t.disc_name || '', disc_amount: disc,
+                disc_name: t.disc_name || '', disc_amount: disc, discs: _discsOf(t),
                 baseTuition: baseTuition,
                 grandTotal: truncTo10(baseTuition + add - disc),
                 grandTotalRaw: baseTuition + add - disc,
@@ -3825,7 +3955,8 @@
             // 납부방법 도입 이전 데이터: is_paid만 true인 경우 '방법 미기재'로 표시
             const method = t.pay_method || (t.is_paid ? 'etc' : '');
             const opt = (val, label) => `<option value="${val}"${method === val ? ' selected' : ''}>${label}</option>`;
-            let html = `<select class="pay-select${method === 'partial' ? ' partial' : (method ? ' paid' : '')}"
+            const memo = t.pay_memo || '';
+            let html = `<div class="pay-line"><select class="pay-select${method === 'partial' ? ' partial' : (method ? ' paid' : '')}"
                     onclick="event.stopPropagation()"
                     onchange="setPaymentMethod(${s.id}, this.value, event)">
                 ${opt('', '미납')}
@@ -3834,7 +3965,7 @@
                 ${opt('transfer', PAY_METHODS.transfer)}
                 ${opt('partial', PAY_METHODS.partial)}
                 ${method === 'etc' ? opt('etc', PAY_METHODS.etc) : ''}
-            </select>`;
+            </select><button type="button" class="pay-memo-btn${memo ? ' has' : ''}" onclick="openPayMemo(${s.id}, event)" title="${memo ? _escapeHtml(memo) : '결제 메모 적기'}">메모</button></div>`;
 
             if (method === 'partial') {
                 const paid = Number(t.partial_amount) || 0;
@@ -3849,6 +3980,7 @@
                         onclick="event.stopPropagation()"
                         onchange="setPayDate(${s.id}, this.value, event)">`;
             }
+            if (memo) html += `<div class="pay-memo-preview" onclick="openPayMemo(${s.id}, event)" title="${_escapeHtml(memo)}">${_escapeHtml(memo)}</div>`;
             return html;
         }
 
@@ -3874,7 +4006,7 @@
                 <td class="px-3 py-4 text-center font-medium text-orange-600">${h.math ? h.math + 'h' : '<span class="text-slate-300">-</span>'}</td>
                 <td class="px-3 py-4 text-center text-[11px] leading-tight font-bold">${_etcHoursHtml(h)}</td>
                 <td class="px-3 py-4 text-right font-medium text-slate-700">${formatNumber(baseTuition)}원</td>
-                <td class="px-3 py-4 text-right leading-tight text-[11px]">${addDiscStr}</td>
+                <td class="px-3 py-4 text-right leading-tight text-[11px]" title="${_escapeHtml(_discsOf(t).filter(d => d.amount).map(d => `${d.name || '할인'} -${formatNumber(d.amount)}원`).join('\n'))}">${addDiscStr}</td>
                 <td class="px-3 py-4 text-right font-black text-base text-slate-800">${formatNumber(grandTotal)}원${truncMarkHtml(truncCut)}</td>
                 <td class="px-3 py-4 text-center">${confirmPill}</td>
                 <td class="px-3 py-4 text-center">${kakaoPill}</td>
@@ -3886,7 +4018,7 @@
         
         function downloadTuitionExcel() {
             let csvContent = "\uFEFF"; 
-            csvContent += "학생 이름,구분,시간표,영어(h),수학(h),특강영어(h),특강수학(h),1:1(h),보강(h),총 시수(h),기본 수업료,추가 항목,추가 금액,할인 항목,할인 금액,총 청구액,납부상태,부분납부액,결제일\n";
+            csvContent += "학생 이름,구분,시간표,영어(h),수학(h),특강영어(h),특강수학(h),1:1(h),보강(h),총 시수(h),기본 수업료,추가 항목,추가 금액,할인 항목,할인 금액,총 청구액,납부상태,부분납부액,결제일,결제 메모\n";
 
             studentList.forEach(s => {
                 const h = getBillableHours(s.id);
@@ -3914,7 +4046,8 @@
                 const row = [
                     s.name, groupName, getBillOption(s.id), h.eng, h.math, h.spec_eng, h.spec_math, h.oneonone, h.supp,
                     parseFloat(totalHours.toFixed(1)), baseTuition,
-                    addName, add, discName, disc, grandTotal, isPaidText, partialAmt, t.pay_date || ''
+                    addName, add, discName, disc, grandTotal, isPaidText, partialAmt, t.pay_date || '',
+                    t.pay_memo ? `"${t.pay_memo.replace(/"/g, '""')}"` : ''
                 ].join(',');
 
                 csvContent += row + "\n";
@@ -4057,8 +4190,7 @@
             document.getElementById('bill-add-name').value = t.add_name || '';
             document.getElementById('bill-add-amt').value = formatNumber(t.add_amount || 0);
 
-            document.getElementById('bill-disc-name').value = t.disc_name || '';
-            document.getElementById('bill-disc-amt').value = formatNumber(t.disc_amount || 0);
+            renderDiscRows(t);
             
             toggleTuitionMode(true);
             calcBillTotal();
@@ -4080,7 +4212,6 @@
                 modal.classList.remove('mode-view');
                 modal.classList.add('mode-edit');
                 document.getElementById('static-add-name').parentNode.style.display = '';
-                document.getElementById('static-disc-name').parentNode.style.display = '';
             } else {
                 const getVal = (id) => document.getElementById(id).value;
                 document.getElementById('static-rate-eng').textContent = getVal('bill-rate-eng');
@@ -4102,18 +4233,9 @@
                     document.getElementById('static-add-name').parentNode.style.setProperty('display', 'none', 'important');
                 }
                 
-                const discName = getVal('bill-disc-name').trim();
-                const discAmt = getVal('bill-disc-amt').trim();
-                if(discName && discAmt && discAmt !== "0") {
-                    document.getElementById('static-disc-name').textContent = discName;
-                    document.getElementById('static-disc-amt').textContent = `- ${discAmt}`;
-                    document.getElementById('static-disc-name').parentNode.style.setProperty('display', 'flex', 'important');
-                } else {
-                    document.getElementById('static-disc-name').textContent = '';
-                    document.getElementById('static-disc-amt').textContent = '';
-                    document.getElementById('static-disc-name').parentNode.style.setProperty('display', 'none', 'important');
-                }
-                
+                document.getElementById('static-disc-rows').innerHTML = _readDiscRows().filter(d => d.amount).map(d =>
+                    `<div class="w-full flex justify-between"><span class="text-sm">${_escapeHtml(d.name || '할인')}</span><span class="static-val">- ${formatNumber(d.amount)}</span></div>`).join('');
+
                 modal.classList.remove('mode-edit');
                 modal.classList.add('mode-view');
             }
@@ -4132,7 +4254,8 @@
             const rOne = getRate('bill-rate-one');
             const rSupp = getRate('bill-rate-supp');
             const add = getRate('bill-add-amt');
-            const disc = getRate('bill-disc-amt');
+            const discs = _readDiscRows();
+            const disc = _joinDiscs(discs).amount;
 
             // 정산 시수 (사용자가 직접 수정 가능)
             const hEng = getHr('bill-hr-input-eng');
@@ -4189,8 +4312,7 @@
             t.rate_supp = rSupp;
             t.add_name = document.getElementById('bill-add-name').value;
             t.add_amount = add;
-            t.disc_name = document.getElementById('bill-disc-name').value;
-            t.disc_amount = disc;
+            _setDiscs(t, discs);
             if (t.is_paid === undefined) t.is_paid = false;
             if (Object.keys(hours).length > 0) t.hours = hours;
             else delete t.hours;
@@ -7601,6 +7723,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 // 정산 기준 시간표 선택은 이월과 무관하게 유지
                 bill_option: (currentT && currentT.bill_option) || 'A'
             };
+            _setDiscs(t, _discsOf(prevT));
             const cur = allStudents.find(x => x.id === studentId);
             if (_isPromotedThisMonth(studentId)) {
                 Object.assign(t, MIDDLE_RATES);
@@ -7650,8 +7773,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             document.getElementById('bill-rate-supp').value = formatNumber(t.rate_supp);
             document.getElementById('bill-add-name').value = t.add_name;
             document.getElementById('bill-add-amt').value = formatNumber(t.add_amount);
-            document.getElementById('bill-disc-name').value = t.disc_name;
-            document.getElementById('bill-disc-amt').value = formatNumber(t.disc_amount);
+            renderDiscRows(t);
             calcBillTotal();
             saveLocal();
             _showPrevRateNotice(t);
@@ -7675,9 +7797,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const parts = [];
                 if (_isPromotedThisMonth(currentStudentId)) parts.push(`중1 진급 → 영어 ${formatNumber(MIDDLE_RATES.rate_eng)}원 · 수학 ${formatNumber(MIDDLE_RATES.rate_math)}원 · 1:1 ${formatNumber(MIDDLE_RATES.rate_oneonone)}원`);
                 const addAmt = Number(t && t.add_amount) || 0;
-                const discAmt = Number(t && t.disc_amount) || 0;
                 if (addAmt) parts.push(`${(t.add_name || '추가').trim()} +${formatNumber(addAmt)}원`);
-                if (discAmt) parts.push(`${(t.disc_name || '할인').trim()} -${formatNumber(discAmt)}원`);
+                _discsOf(t).forEach(d => { if (d.amount) parts.push(`${d.name.trim() || '할인'} -${formatNumber(d.amount)}원`); });
                 detail.textContent = parts.length ? `(${parts.join(' · ')})` : '';
             }
             notice.classList.remove('hidden');
@@ -7774,9 +7895,9 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 if (c.add_amount) {
                     html += `<div class="flex justify-between"><span class="text-slate-500">${c.add_name || '추가'}</span><span class="font-bold text-indigo-600">+${formatNumber(c.add_amount)}원</span></div>`;
                 }
-                if (c.disc_amount) {
-                    html += `<div class="flex justify-between"><span class="text-slate-500">${c.disc_name || '할인'}</span><span class="font-bold text-red-500">-${formatNumber(c.disc_amount)}원</span></div>`;
-                }
+                _discsOf(c).filter(d => d.amount).forEach(d => {
+                    html += `<div class="flex justify-between"><span class="text-slate-500">${_escapeHtml(d.name || '할인')}</span><span class="font-bold text-red-500">-${formatNumber(d.amount)}원</span></div>`;
+                });
                 html += `</div>`;
             }
 
@@ -8082,7 +8203,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     <div style="font-size:11px; color:#64748b; line-height:1.6;">
                         총 ${parseFloat(calc.totalHours.toFixed(1))}h · 기본 ${formatNumber(calc.baseTuition)}원
                         ${calc.add > 0 ? ` <span style="color:#4338ca;">+${formatNumber(calc.add)}(${calc.t.add_name||'추가'})</span>` : ''}
-                        ${calc.disc > 0 ? ` <span style="color:#dc2626;">-${formatNumber(calc.disc)}(${calc.t.disc_name||'할인'})</span>` : ''}
+                        ${_discsOf(calc.t).filter(d => d.amount).map(d => ` <span style="color:#dc2626;">-${formatNumber(d.amount)}(${_escapeHtml(d.name || '할인')})</span>`).join('')}
                     </div>
                     <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">
                         영어 ${calc.h.eng}h · 수학 ${calc.h.math}h · 특강(영어) ${calc.h.spec_eng}h · 특강(수학) ${calc.h.spec_math}h · 1:1 ${calc.h.oneonone}h${calc.h.supp ? ` · 보강 ${calc.h.supp}h` : ''}
@@ -8128,7 +8249,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 
         // ==================== /월별 설정 ====================
 
-        init();
+        // init() 은 맨 아래 스크립트 끝에서 부른다 — 학년·초중등 계산(groupOf 등)이 아래 스크립트에 있어서
     </script>
     <!-- 학생 정보 (지도점검 · 수강생 대장용) -->
     <div id="studentInfoModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-[96] p-4 backdrop-blur-sm">
@@ -10890,6 +11011,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             }
         }
         // ==================== /교육청 지도점검 ====================
+
+        init();
     </script>
 </body>
 </html>
