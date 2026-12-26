@@ -542,6 +542,19 @@
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
         }
         .pay-memo-preview:hover { text-decoration: underline; }
+        /* 방학특강 청구서 */
+        .tui-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: #eef1f6; }
+        .tui-tabs button { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 7px; color: #5c6880; white-space: nowrap; }
+        .tui-tabs button.active { background: #fff; color: #1c2b4a; font-weight: 700; box-shadow: 0 1px 3px rgba(28,43,74,.16); }
+        .sp-note { font-size: 12px; font-weight: 600; color: #8a6518; line-height: 1.4; margin-top: 3px; white-space: normal; }
+        .sp-none td { color: #75819a; }
+        #special-foot td { background: #eef1f6; border-top: 2px solid #75819a; font-weight: 800; color: #33415c; font-variant-numeric: tabular-nums; }
+        .sp-field { display: grid; grid-template-columns: 76px 1fr 18px 64px 34px; gap: 6px; align-items: center; font-size: 14px; }
+        .sp-field .tuition-input, .sp-line .tuition-input { font-size: 15px; padding: 7px 9px; }
+        .sp-line { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; font-size: 14px; }
+        #specialBillModal input:disabled { background: #f7f8fb; color: #75819a; }
+        #sp-preview { min-height: 320px; display: flex; align-items: flex-start; justify-content: center; }
+        #sp-preview img { width: 100%; max-width: 400px; border-radius: 10px; box-shadow: 0 2px 10px rgba(28,43,74,.18); }
         /* 청구서 할인 항목 여러 줄 */
         .bill-disc-row { display: flex; gap: 8px; align-items: center; width: 100%; }
         .bill-disc-del { flex-shrink: 0; width: 24px; height: 28px; border-radius: 6px; color: #75819a; font-size: 13px; }
@@ -1447,15 +1460,23 @@
                 <div class="panel">
                     <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
                         <div>
-                            <h2 class="panel-title"><span class="month-title">4월</span> 수업료 정산 목록</h2>
-                            <p class="panel-desc">학생을 클릭하여 상세 내역서 확인 및 작성 (A 기준)</p>
+                            <h2 class="panel-title"><span id="tuition-title"><span class="month-title">4월</span> 수업료 정산 목록</span><span id="tuition-title-special" class="hidden"></span></h2>
+                            <p class="panel-desc" id="tuition-desc">학생을 클릭하여 상세 내역서 확인 및 작성 (A 기준)</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div id="tui-tabs" class="tui-tabs hidden sm:ml-auto">
+                            <button id="tui-tab-regular" class="active" onclick="setTuitionMode('regular')">정규 청구서</button>
+                            <button id="tui-tab-special" onclick="setTuitionMode('special')">방학특강 청구서</button>
+                        </div>
+                        <div class="flex items-center gap-2" id="tuition-tools">
                             <button onclick="openBulkRateModal()" class="btn"><i class="fa-solid fa-layer-group"></i>단가 일괄적용</button>
                             <button onclick="downloadTuitionExcel()" id="btn-excel-download" class="btn"><i class="fa-solid fa-file-excel"></i>엑셀 다운로드</button>
                         </div>
                     </div>
 
+                    <!-- 방학특강 청구서 목록 (renderSpecialList 가 그린다) -->
+                    <div id="tuition-special-area" class="hidden"></div>
+
+                    <div id="tuition-regular-area">
                     <!-- 필터 + 카운터 + 형제 토글 -->
                     <div class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-3">
                         <button onclick="setTuitionFilter('all')" id="tf-all" class="tuition-filter-btn active px-3 py-1.5 border transition">전체</button>
@@ -1494,6 +1515,7 @@
                                 </tbody>
                             <tfoot id="tuition-summary-foot"></tfoot>
                         </table>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -1832,6 +1854,8 @@
                     <p class="input-group text-[11px] text-slate-400 mt-2 leading-snug"><i class="fa-solid fa-circle-info mr-1 text-indigo-400"></i>정산 시수는 아래 각 항목에서 직접 수정할 수 있습니다. (기본값: 달력 시수)</p>
                 </div>
 
+                <div id="bill-special-note" class="hidden mb-3 text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 leading-relaxed"></div>
+
                 <div class="space-y-3">
                     <div class="flex justify-between items-center tuition-row">
                         <div>
@@ -1967,6 +1991,25 @@
                         <i class="fa-solid fa-comment"></i> 카톡 메시지 만들기
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 방학특강 청구서 -->
+    <div id="specialBillModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800" id="sp-title"></h3>
+                <button type="button" onclick="closeSpecialBill()" aria-label="닫기" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="overflow-y-auto grid md:grid-cols-2 min-h-0">
+                <div class="p-5 space-y-4" id="sp-form"></div>
+                <div class="p-5 bg-slate-100" id="sp-preview"></div>
+            </div>
+            <div class="p-4 border-t border-slate-100 flex gap-1 sm:gap-2">
+                <button type="button" id="sp-delete" onclick="deleteSpecialBill()" class="whitespace-nowrap px-2 sm:px-4 py-2 rounded-lg text-sm font-bold text-red-600 hover:bg-red-50 transition">청구서 지우기</button>
+                <button type="button" onclick="closeSpecialBill()" class="ml-auto whitespace-nowrap px-2 sm:px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 transition">닫기</button>
+                <button type="button" id="sp-save-img" onclick="saveSpecialBillImage()" class="whitespace-nowrap px-4 sm:px-5 py-2 rounded-lg text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition disabled:opacity-50">청구서 이미지 저장</button>
             </div>
         </div>
     </div>
@@ -2624,6 +2667,7 @@
                 window.isCloudOnline = true;
                 // roster는 월과 무관하게 항상 구독
                 subscribeRoster();
+                subscribeSpecialBills();
                 // 로그인 완료 시 현재 설정된 월로 클라우드 구독 시작
                 window.switchCloudSubscription(window.APP_CONFIG.dbName);
             } else {
@@ -2744,6 +2788,20 @@
                     .concat(Array.from({ length: pages }, (_, i) => deleteDoc(receiptImgRef(id, i)))));
             }
         };
+
+        // 방학특강 청구서 — 학생·방학마다 문서 1개(spbill_<시작 달>_<학생 id>).
+        // 두 달에 걸친 청구서라 월 문서에 넣지 않는다 → 어느 달을 보고 있어도 같은 내용, 월 저장이 덮어쓰지 않음
+        window.specialBillCloud = {
+            async save(b) { await setDoc(monthDocRef(`spbill_${b.id}`), b); },
+            async remove(id) { await deleteDoc(monthDocRef(`spbill_${id}`)); }
+        };
+        let specialUnsubscribe = null;
+        function subscribeSpecialBills() {
+            if (specialUnsubscribe) specialUnsubscribe();
+            specialUnsubscribe = onSnapshot(query(scheduleCol(), where('kind', '==', 'special_bill')),
+                snap => window.receiveSpecialBills(snap.docs.map(d => d.data())),
+                err => console.error('방학특강 청구서 동기화 오류', err));
+        }
 
         // 간편장부 '자주 쓰는 거래' (거래내용·거래처 묶음)
         const ledgerPresetRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'academy_schedule', '_ledger_presets');
@@ -4185,6 +4243,8 @@
         function renderTuitionList() {
             const tbodySummary = document.getElementById('tuition-summary-list-body');
             if (!tbodySummary) return;
+            _syncTuitionTabs();
+            if (tuitionMode === 'special') { renderSpecialList(); return; }
             tbodySummary.innerHTML = '';
 
             _updateSortArrowActive();
@@ -4317,6 +4377,7 @@
             const parts = [];
             if (h.spec_eng > 0)  parts.push(`<span class="text-purple-600">특강(영) ${h.spec_eng}h</span>`);
             if (h.spec_math > 0) parts.push(`<span class="text-fuchsia-600">특강(수) ${h.spec_math}h</span>`);
+            if (h.special && (h.special.eng || h.special.math)) parts.push(`<span class="text-slate-400">특강 ${parseFloat((h.special.eng + h.special.math).toFixed(1))}h<br>따로 청구</span>`);
             if (h.oneonone > 0) parts.push(`<span class="text-teal-600">1:1 ${h.oneonone}h</span>`);
             if (h.supp > 0)     parts.push(`<span class="text-amber-600">보강 ${h.supp}h</span>`);
             return parts.length ? parts.join('<br>') : '<span class="text-slate-300">-</span>';
@@ -4509,6 +4570,7 @@
 
             // 정산 기준 시간표(A/B) 버튼 상태
             _syncBillOptionUI(id);
+            _syncBillSpecialUI(bh.special);
 
             // 상단 요약 박스: 실제 정산 시수(override 우선, 없으면 달력값) 표시
             document.getElementById('bill-hr-eng').textContent = bh.eng + 'h';
@@ -4747,7 +4809,7 @@
                     // 복제 문서에서는 querySelector('#tuitionBillContent …') 가 아무것도 못 찾는다 → 넘겨받은 card 안에서 찾을 것
                     // 선생님용(이전 달 버튼·닫기·단가 이월 안내·10원 절사 표시)은 학부모 전달 이미지에서 뺀다
                     card.querySelectorAll('.bg-slate-800 button, .trunc-note').forEach(el => el.remove());
-                    ['prev-rate-notice', 'prev-bill-popover'].forEach(id => clonedDoc.getElementById(id)?.remove());
+                    ['prev-rate-notice', 'prev-bill-popover', 'bill-special-note'].forEach(id => clonedDoc.getElementById(id)?.remove());
                     // footer의 '총 납부 금액' 행만 남기고 나머지 버튼 영역 모두 숨김
                     const footer = clonedDoc.getElementById('bill-footer');
                     if (footer) {
@@ -4855,11 +4917,18 @@
             const logs = (attendanceData[id] && attendanceData[id][opt]) ? attendanceData[id][opt] : {};
             const cal = getHoursFromLogs(logs);
             const ov = (tuitionData[id] && tuitionData[id].hours) || {};
+            // 방학특강 청구서가 있는 달이면 특강은 그쪽에서 받는다 → 정규 청구서의 특강은 0시간 (이중 청구 방지)
+            let special = null;
+            if (_specialBillOf(id, _calcMonthKey || currentMonthKey())) {
+                special = { eng: cal.spec_eng, math: cal.spec_math };
+                cal.spec_eng = 0; cal.spec_math = 0;
+            }
             const pick = (k) => (ov[k] !== undefined && ov[k] !== null && ov[k] !== '') ? Number(ov[k]) : cal[k];
             return {
-                eng: pick('eng'), math: pick('math'), spec_eng: pick('spec_eng'), spec_math: pick('spec_math'),
+                eng: pick('eng'), math: pick('math'),
+                spec_eng: special ? 0 : pick('spec_eng'), spec_math: special ? 0 : pick('spec_math'),
                 oneonone: pick('oneonone'), supp: pick('supp'),
-                cal: cal
+                cal: cal, special: special
             };
         }
 
@@ -6528,6 +6597,7 @@
             allStudents = allStudents.filter(x => x.id !== id);
             delete attendanceData[id];
             delete tuitionData[id];
+            Object.values(specialBills).filter(b => b.sid === id).forEach(b => _removeSpecialBill(b.id));
             _cleanupOrphanFamilies();
             applyStudentVisibility();
             saveRoster();
@@ -6861,7 +6931,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 .ht.nt{color:var(--sub);margin:0}
 .hc{display:flex;justify-content:space-between;gap:3px;align-items:center;font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.25;padding:5px 7px;border-radius:7px;white-space:nowrap}.hc+.hc{margin-top:4px}.hc.lg{font-size:15px;line-height:21px}.hc b{font-weight:700}
 .he{background:#2a62b8;color:#fff}.hm{background:#1f7a55;color:#fff}.ho{background:#5d4a9c;color:#fff}.he.sp{background:#d6e5fb;color:#1b478c}.hm.sp{background:#cfeedd;color:#135c3e}.ho.sp{background:#e2dcf5;color:#46367d}
-.he.su,.hm.su,.ho.su{background:#fff;border:1.5px solid}.he.su{color:#1b478c}.hm.su{color:#135c3e}.ho.su{color:#46367d}`;
+.he.su,.hm.su,.ho.su{background:#fff;border:1.5px solid}.he.su{color:#1b478c}.hm.su{color:#135c3e}.ho.su{color:#46367d}
+.sbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}.sbl+.sbl{border-top:1px solid var(--line)}.sbl:first-child{padding-top:2px}.sbl:last-child{padding-bottom:2px}
+.sbl h3{font-size:23px;font-weight:700}.sbl p{font-size:17px;color:var(--sub);margin-top:3px}.sbl b{font-size:25px;font-weight:700;white-space:nowrap}.sbl.ds h3{font-size:20px}.sbl.ds b{font-size:22px;color:#b3372a}
+.sbt{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:18px 20px}.sbt span{font-size:21px;font-weight:700}.sbt b{font-size:36px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}`;
 
         // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
         async function _psCanvas(html) {
@@ -8428,6 +8501,412 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         }
         // ==================== /학부모 카톡 메시지 ====================
 
+        // ==================== 방학특강 청구서 ====================
+        // 방학 두 달(1·2월, 7·8월)의 특강을 한 장으로 청구하고 납부도 정규와 따로 기록한다.
+        // 청구서를 만들면 그 두 달의 정규 청구서에서는 특강 시수가 0이 된다(getBillableHours).
+        // 시수는 두 달 달력을 그대로 따르고, 납부 완료하는 순간의 금액을 confirmed 에 굳혀 둔다.
+        var SPECIAL_SEASON = { '01': '겨울방학', '07': '여름방학' };
+        var SPECIAL_DEFAULT = { rate_eng: 10000, rate_math: 10000, two_disc: 20000 };   // 새 청구서의 기본값 (학생마다 고칠 수 있음)
+        var specialBills = {};          // { '2027-01_12': 청구서 }
+        var _specialMonths = {};        // 목록 계산용으로 불러온 달 (보던 달이 바뀌면 새로 읽는다)
+        var _specialMonthsFor = '';
+        var _calcMonthKey = null;       // _withMonthData 로 다른 달을 계산하는 동안 그 달
+        var tuitionMode = 'regular';    // 수업료 화면: 'regular' | 'special'
+        var _specialSeq = 0, _specialOpen = null, _specialShot = null;
+        try { specialBills = JSON.parse(localStorage.getItem('regularClassSpecialBills') || '{}') || {}; } catch(e) { specialBills = {}; }
+
+        // 그 달이 속한 방학 { start, months, title, span } — 방학이 아니면 null
+        function _specialPeriod(mk) {
+            const [y, m] = (mk || '').split('-');
+            const start = { '01': '01', '02': '01', '07': '07', '08': '07' }[m];
+            if (!start) return null;
+            const months = [`${y}-${start}`, `${y}-${String(Number(start) + 1).padStart(2, '0')}`];
+            return { start: months[0], months, title: `${SPECIAL_SEASON[start]} 특강`, span: `${Number(start)}·${Number(start) + 1}월` };
+        }
+        function _specialBillOf(sid, mk) {
+            const p = _specialPeriod(mk);
+            return (p && specialBills[`${p.start}_${sid}`]) || null;
+        }
+        function _specialMd(mk) {
+            if (mk === currentMonthKey()) return { mk, attendance: attendanceData, tuition: tuitionData };
+            return _specialMonths[mk] || (_auditMonths && _auditMonths[mk]) || null;
+        }
+        function _cacheSpecialBills() {
+            try { localStorage.setItem('regularClassSpecialBills', JSON.stringify(specialBills)); } catch(e) {}
+        }
+        // 클라우드에서 받은 전체 목록으로 바꾼다 (다른 기기에서 고친 것 포함)
+        window.receiveSpecialBills = (list) => {
+            specialBills = {};
+            list.forEach(b => { specialBills[b.id] = b; });
+            _cacheSpecialBills();
+            refreshUI();
+        };
+        async function _saveSpecialBill(b) {
+            const c = _specialCalc(b);
+            if (c) b.total = c.total;
+            b.updatedAt = new Date().toISOString();
+            specialBills[b.id] = b;
+            _cacheSpecialBills();
+            renderTuitionList();
+            if (!window.isCloudOnline || !window.specialBillCloud) return;
+            try { await window.specialBillCloud.save(b); }
+            catch (e) { console.error('방학특강 청구서 저장 실패', e); alert('방학특강 청구서를 저장하지 못했어요. 인터넷 연결을 확인한 뒤 다시 해주세요.'); }
+        }
+        async function _removeSpecialBill(id) {
+            delete specialBills[id];
+            _cacheSpecialBills();
+            if (!window.isCloudOnline || !window.specialBillCloud) return;
+            try { await window.specialBillCloud.remove(id); }
+            catch (e) { console.error('방학특강 청구서 삭제 실패', e); alert('방학특강 청구서를 지우지 못했어요. 인터넷 연결을 확인한 뒤 다시 해주세요.'); }
+        }
+
+        // 두 달 달력의 특강 시수. 한 달이라도 불러오지 못했으면 null
+        function _specialHours(sid, months) {
+            const per = [];
+            for (const mk of months) {
+                const md = _specialMd(mk);
+                if (!md) return null;
+                const t = md.tuition[sid], opt = (t && t.bill_option === 'B') ? 'B' : 'A';
+                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][opt]) || {});
+                per.push({ mk, eng: h.spec_eng, math: h.spec_math });
+            }
+            const sum = (k) => parseFloat(per.reduce((a, x) => a + x[k], 0).toFixed(1));
+            return { per, eng: sum('eng'), math: sum('math') };
+        }
+        function _specialCalc(b) {
+            if (b.is_paid && b.confirmed) return b.confirmed;
+            const cal = _specialHours(b.sid, b.months);
+            if (!cal) return null;
+            const ov = b.hours || {};
+            const eng = ov.eng !== undefined ? ov.eng : cal.eng, math = ov.math !== undefined ? ov.math : cal.math;
+            const rEng = Number(b.rate_eng) || 0, rMath = Number(b.rate_math) || 0;
+            const amtEng = Math.round(eng * rEng), amtMath = Math.round(math * rMath);
+            const two = (eng > 0 && math > 0) ? (Number(b.two_disc) || 0) : 0;   // 두 과목을 다 들을 때만
+            const extra = Number(b.disc_amount) || 0;
+            return { per: cal.per, cal: { eng: cal.eng, math: cal.math }, eng, math, rate_eng: rEng, rate_math: rMath, amtEng, amtMath, two, disc_name: b.disc_name || '', extra,
+                base: amtEng + amtMath, disc: two + extra, total: truncTo10(amtEng + amtMath - two - extra) };
+        }
+        // 영수증 탭·간편장부용 { billed, paid, method, payDate }
+        function _specialPayment(b) {
+            if (!b) return { billed: 0, paid: 0, method: '', payDate: '' };
+            const c = _specialCalc(b), billed = c ? c.total : (Number(b.total) || 0);
+            const paid = b.pay_method === 'partial' ? (Number(b.partial_amount) || 0) : (b.is_paid ? billed : 0);
+            return { billed, paid, method: b.pay_method || '', payDate: b.pay_date || '' };
+        }
+        function _specialSubj(id) {
+            const b = specialBills[id], c = b && _specialCalc(b);
+            const names = c ? [c.eng > 0 && '영어', c.math > 0 && '수학'].filter(Boolean).join('·') : '';
+            return `방학특강${names ? ` ${names}` : ''}`;
+        }
+        function _specialLedgerDesc(id) {
+            const p = _specialPeriod(id.slice(0, 7));
+            return `방학특강 수입 (${p ? p.span : `${Number(id.slice(5, 7))}월`}분)`;
+        }
+
+        // ─── 정규 청구서와 맞물리는 부분 ───
+        // 정규 청구서 창: 특강을 따로 받는 달이면 특강 줄을 숨기고 이유를 적어 둔다
+        function _syncBillSpecialUI(special) {
+            ['eng', 'math'].forEach(k => {
+                document.getElementById(`bill-sum-spec-${k}`).closest('.tuition-row').style.display = special ? 'none' : '';
+                document.getElementById(`bill-hr-spec-${k}`).parentElement.style.display = special ? 'none' : '';
+            });
+            const note = document.getElementById('bill-special-note'), p = _specialPeriod(currentMonthKey());
+            note.classList.toggle('hidden', !special);
+            if (special) note.textContent = `이 달 특강 ${parseFloat((special.eng + special.math).toFixed(1))}시간은 ${p.span} 방학특강 청구서에서 따로 받습니다. 이 청구서에는 넣지 않습니다.`;
+        }
+        // 이미 특강까지 넣어 납부 완료한 정규 청구서가 있는 달 — 특강 청구서를 만들면 두 번 받게 된다
+        function _specialPaidMonths(sid, months) {
+            return months.filter(mk => {
+                const md = _specialMd(mk), t = md && md.tuition[sid];
+                if (!t || !t.is_paid) return false;
+                if (t.confirmed) return (Number(t.confirmed.h_spec_eng) || 0) + (Number(t.confirmed.h_spec_math) || 0) > 0;
+                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][t.bill_option === 'B' ? 'B' : 'A']) || {});
+                return h.spec_eng + h.spec_math > 0;
+            });
+        }
+
+        // ─── 화면: 탭과 목록 ───
+        function setTuitionMode(mode) {
+            tuitionMode = mode;
+            _specialMonthsFor = '';   // 다른 기기에서 고친 시간표까지 새로 읽는다
+            renderTuitionList();
+        }
+        function _syncTuitionTabs() {
+            const p = _specialPeriod(currentMonthKey());
+            if (!p) tuitionMode = 'regular';
+            const sp = tuitionMode === 'special';
+            document.getElementById('tui-tabs').classList.toggle('hidden', !p);
+            document.getElementById('tui-tab-regular').classList.toggle('active', !sp);
+            document.getElementById('tui-tab-special').classList.toggle('active', sp);
+            document.getElementById('tuition-special-area').classList.toggle('hidden', !sp);
+            document.getElementById('tuition-regular-area').classList.toggle('hidden', sp);
+            document.getElementById('tuition-tools').classList.toggle('hidden', sp);
+            document.getElementById('tuition-title').classList.toggle('hidden', sp);
+            const title = document.getElementById('tuition-title-special');
+            title.classList.toggle('hidden', !sp);
+            if (sp) title.textContent = `${p.title} 청구서`;
+            document.getElementById('tuition-desc').textContent = sp
+                ? `${p.span} 특강을 한 장으로 청구하고 납부도 따로 기록합니다`
+                : '학생을 클릭하여 상세 내역서 확인 및 작성 (A 기준)';
+        }
+        // 이 방학에 특강이 있거나 이미 청구서가 있는 학생
+        function _specialStudents(p) {
+            return _getSortedStudents(allStudents.filter(s => {
+                if (specialBills[`${p.start}_${s.id}`]) return true;
+                if (!p.months.some(mk => isEnrolledInMonth(s, mk))) return false;
+                const h = _specialHours(s.id, p.months);
+                return h && (h.eng > 0 || h.math > 0);
+            }));
+        }
+        function _newSpecialBill(sid, p) {
+            return { kind: 'special_bill', id: `${p.start}_${sid}`, sid, start: p.start, months: p.months, ...SPECIAL_DEFAULT,
+                disc_name: '', disc_amount: 0, is_sent_kakao: false, is_sent_payapp: false, is_paid: false, pay_method: '', pay_date: '', partial_amount: 0, memo: '',
+                createdAt: new Date().toISOString() };
+        }
+        async function renderSpecialList() {
+            const box = document.getElementById('tuition-special-area');
+            const p = _specialPeriod(currentMonthKey());
+            if (!p) return;
+            const cur = currentMonthKey();
+            if (_specialMonthsFor !== cur) { _specialMonths = {}; _specialMonthsFor = cur; }
+            const missing = p.months.filter(mk => mk !== cur && !_specialMonths[mk]);
+            if (missing.length) {
+                const seq = ++_specialSeq;
+                box.innerHTML = '<div class="py-16 text-center text-slate-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-1"></i> 두 달 시간표를 불러오는 중...</div>';
+                const got = await _auditLoadMonths(missing);
+                if (seq !== _specialSeq || tuitionMode !== 'special' || currentMonthKey() !== cur) return;
+                Object.assign(_specialMonths, got);
+            }
+            const list = _specialStudents(p);
+            const made = list.filter(s => specialBills[`${p.start}_${s.id}`]);
+            const none = list.length - made.length;
+            // 한 달 시간표가 통째로 비어 있으면(아직 안 짰거나 못 불러옴) 두 달 금액이 모자라게 나온다
+            const empty = p.months.filter(mk => !Object.keys(_specialMd(mk).attendance).length).map(mk => `${Number(mk.slice(5))}월`);
+            let total = 0, paid = 0;
+            made.forEach(s => { const x = _specialPayment(specialBills[`${p.start}_${s.id}`]); total += x.billed; paid += x.paid; });
+            box.innerHTML = `
+                <div class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-3 text-sm">
+                    <span class="font-bold text-slate-700">듣는 학생 ${list.length}명</span>
+                    <span class="text-slate-500">청구서 만든 학생 ${made.length}명</span>
+                    ${none ? `<button onclick="createSpecialBills()" class="btn btn-main sm:ml-auto"><i class="fa-solid fa-plus"></i>아직 없는 ${none}명 청구서 만들기</button>` : ''}
+                </div>
+                ${empty.length ? `<p class="px-6 py-3 text-sm text-amber-700 bg-amber-50 border-b border-amber-200">${empty.join(', ')} 시간표가 비어 있어 그 달 특강은 0시간으로 계산됐습니다. 시간표를 넣은 뒤 청구서를 만들어 주세요.</p>` : ''}
+                ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-sm text-left">
+                    <thead class="text-xs text-slate-500 bg-slate-50 border-b border-slate-100"><tr>
+                        <th class="px-3 py-3 text-center" style="width:48px">#</th><th class="px-4 py-3">학생 이름</th>
+                        <th class="px-3 py-3 text-center">영어 특강</th><th class="px-3 py-3 text-center">수학 특강</th>
+                        <th class="px-3 py-3 text-right">특강비</th><th class="px-3 py-3 text-right">할인</th><th class="px-3 py-3 text-right text-indigo-700 font-bold">총 청구액</th>
+                        <th class="px-3 py-3 text-center">카톡</th><th class="px-3 py-3 text-center">결제선생</th><th class="px-3 py-3 text-center">납부</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">${list.map((s, i) => _specialRowHtml(s, p, i + 1)).join('')}</tbody>
+                    <tfoot id="special-foot"><tr><td colspan="4" class="px-4 py-4">청구서를 만든 ${made.length}명 합계</td>
+                        <td colspan="3" class="px-3 py-4 text-right text-lg text-indigo-700">${formatNumber(total)}원</td>
+                        <td colspan="3" class="px-3 py-4 text-right text-xs"><span class="text-emerald-700">납부 ${formatNumber(paid)}원</span><span class="text-rose-700 ml-4">미납 ${formatNumber(total - paid)}원</span></td></tr></tfoot>
+                </table></div>` : `<div class="py-16 text-center text-slate-400 text-sm">${p.span} 시간표에 특강이 있는 학생이 없습니다.</div>`}`;
+        }
+        // 눈여겨볼 점: 정규 청구서에 남은 특강 할인, 직접 고친 시간, 납부 뒤 바뀐 시간표
+        function _specialNotes(sid, months, b, c) {
+            const notes = [];
+            months.forEach(mk => {
+                const md = _specialMd(mk);
+                _discsOf(md && md.tuition[sid]).filter(d => d.amount && /특강/.test(d.name)).forEach(d =>
+                    notes.push(`${Number(mk.slice(5))}월 정규 청구서에 '${d.name} ${formatNumber(d.amount)}원'이 남아 있어요`));
+            });
+            if (b) {
+                const cal = _specialHours(sid, months);
+                if (cal && (cal.eng !== c.eng || cal.math !== c.math)) notes.push(b.is_paid
+                    ? `납부한 뒤 시간표가 바뀌었어요 (지금 영어 ${cal.eng}h · 수학 ${cal.math}h)`
+                    : `시간을 직접 고쳤어요 (시간표는 영어 ${cal.eng}h · 수학 ${cal.math}h)`);
+            }
+            return notes;
+        }
+        function _specialRowHtml(s, p, idx) {
+            const id = `${p.start}_${s.id}`, b = specialBills[id];
+            const c = _specialCalc(b || _newSpecialBill(s.id, p));
+            const hr = (v, cls) => v ? `<span class="font-medium ${b ? cls : ''}">${v}h</span>` : '<span class="text-slate-300">-</span>';
+            const notes = _specialNotes(s.id, p.months, b, c).map(t => `<div class="sp-note">${_escapeHtml(t)}</div>`).join('');
+            const pill = (on, fn) => `<span class="status-pill ${on ? 'on' : 'off'}" onclick="${fn}('${id}', event)">${on ? '✓' : '✕'}</span>`;
+            return `<tr class="${b ? 'hover:bg-slate-50 cursor-pointer' : 'sp-none'}" ${b ? `onclick="openSpecialBill('${id}')"` : ''}>
+                <td class="px-3 py-4 text-center tuition-row-num">${idx}</td>
+                <td class="px-4 py-4"><span class="font-bold text-slate-800">${_nameHtml(s)}</span>${notes}</td>
+                <td class="px-3 py-4 text-center">${hr(c.eng, 'text-indigo-600')}</td>
+                <td class="px-3 py-4 text-center">${hr(c.math, 'text-orange-600')}</td>
+                <td class="px-3 py-4 text-right font-medium whitespace-nowrap">${formatNumber(c.base)}원</td>
+                <td class="px-3 py-4 text-right whitespace-nowrap ${b && c.disc ? 'text-red-500' : ''}">${c.disc ? `-${formatNumber(c.disc)}` : '-'}</td>
+                <td class="px-3 py-4 text-right font-black text-base whitespace-nowrap ${b ? 'text-slate-800' : ''}">${formatNumber(c.total)}원</td>
+                ${b ? `<td class="px-3 py-4 text-center">${pill(b.is_sent_kakao, 'toggleSpecialKakao')}</td>
+                <td class="px-3 py-4 text-center">${pill(b.is_sent_payapp, 'toggleSpecialPayapp')}</td>
+                <td class="px-3 py-4 text-center">${_specialPayCellHtml(b, c)}</td>`
+                : `<td colspan="3" class="px-3 py-4 text-center"><button onclick="createSpecialBills(${s.id})" class="btn">청구서 만들기</button></td>`}
+            </tr>`;
+        }
+        function _specialPayCellHtml(b, c) {
+            const m = b.pay_method || '';
+            const opt = (v, label) => `<option value="${v}"${m === v ? ' selected' : ''}>${label}</option>`;
+            let html = `<select class="pay-select${m === 'partial' ? ' partial' : (m ? ' paid' : '')}" onclick="event.stopPropagation()" onchange="setSpecialPay('${b.id}', this.value)">
+                ${opt('', '미납')}${['card', 'payapp', 'transfer', 'partial'].map(k => opt(k, PAY_METHODS[k])).join('')}</select>`;
+            if (m === 'partial') html += `<input type="text" inputmode="numeric" class="pay-partial-input" value="${b.partial_amount ? formatNumber(b.partial_amount) : ''}" placeholder="납부액"
+                    onclick="event.stopPropagation()" onchange="setSpecialPartial('${b.id}', this.value)">
+                <div class="pay-partial-rest">잔액 ${formatNumber(c.total - (Number(b.partial_amount) || 0))}원</div>`;
+            if (m) html += `<input type="date" class="pay-date-input${b.pay_date ? '' : ' missing'}" value="${b.pay_date || ''}" title="결제일" onclick="event.stopPropagation()" onchange="setSpecialPayDate('${b.id}', this.value)">`;
+            if (b.memo) html += `<div class="pay-memo-preview" title="${_escapeHtml(b.memo)}">${_escapeHtml(b.memo)}</div>`;
+            return html;
+        }
+
+        // ─── 만들기·납부·발송 ───
+        async function createSpecialBills(onlyId) {
+            const p = _specialPeriod(currentMonthKey());
+            const targets = _specialStudents(p).filter(s => !specialBills[`${p.start}_${s.id}`] && (onlyId === undefined || s.id === onlyId));
+            const blocked = targets.filter(s => _specialPaidMonths(s.id, p.months).length);
+            const list = targets.filter(s => !blocked.includes(s));
+            const why = blocked.map(s => `${_nameText(s)} (${_specialPaidMonths(s.id, p.months).map(mk => `${Number(mk.slice(5))}월`).join(', ')})`).join(', ');
+            if (blocked.length) alert(`정규 청구서로 특강비까지 이미 납부한 학생은 만들지 않습니다.\n두 번 청구되지 않게 하기 위해서입니다.\n\n${why}`);
+            if (!list.length) return;
+            if (!confirm(`${list.map(_nameText).join(', ')}\n\n${p.title} 청구서 ${list.length}장을 만들까요?\n${p.span} 정규 청구서에서는 특강비가 빠집니다.`)) return;
+            await Promise.all(list.map(s => _saveSpecialBill(_newSpecialBill(s.id, p))));
+            if (onlyId !== undefined) openSpecialBill(`${p.start}_${onlyId}`);
+        }
+        function setSpecialPay(id, method) {
+            const b = specialBills[id];
+            if (!b) return;
+            b.is_paid = false; delete b.confirmed;   // 확정 금액은 지금 시간표로 다시 계산해서 굳힌다
+            const c = _specialCalc(b);
+            if (!c) { alert('두 달 시간표를 불러온 뒤 다시 해주세요.'); return renderTuitionList(); }
+            b.pay_method = method;
+            if (method !== 'partial') b.partial_amount = 0;
+            b.pay_date = method ? (b.pay_date || todayStr()) : '';
+            if (FULL_PAY_METHODS.includes(method)) { b.confirmed = { ...c, confirmedAt: todayStr() }; b.is_paid = true; }
+            _saveSpecialBill(b);
+        }
+        function setSpecialPartial(id, value) { const b = specialBills[id]; b.partial_amount = parseNumber(value); _saveSpecialBill(b); }
+        function setSpecialPayDate(id, value) { const b = specialBills[id]; b.pay_date = value || ''; _saveSpecialBill(b); }
+        function toggleSpecialKakao(id, event) { event.stopPropagation(); const b = specialBills[id]; b.is_sent_kakao = !b.is_sent_kakao; _saveSpecialBill(b); }
+        function toggleSpecialPayapp(id, event) { event.stopPropagation(); const b = specialBills[id]; b.is_sent_payapp = !b.is_sent_payapp; _saveSpecialBill(b); }
+
+        // ─── 청구서 창 ───
+        function openSpecialBill(id) {
+            const b = specialBills[id], s = b && allStudents.find(x => x.id === b.sid);
+            if (!s) return;
+            _specialOpen = id;
+            const p = _specialPeriod(b.start), c = _specialCalc(b), off = b.is_paid ? ' disabled' : '';
+            document.getElementById('sp-title').textContent = `${_nameText(s)} · ${p.title} 청구서`;
+            const line = (k, label) => `<div class="sp-field"><span class="font-bold text-slate-700">${label}</span>
+                <input id="sp-rate-${k}" class="tuition-input" inputmode="numeric" aria-label="${label} 시간당 금액" value="${formatNumber(c[`rate_${k}`])}"${off} oninput="_specialInput()" onchange="_specialCommit()"><span class="text-slate-400 text-center">×</span>
+                <input id="sp-hr-${k}" class="tuition-input" inputmode="decimal" aria-label="${label} 시간" value="${c[k]}"${off} oninput="_specialInput()" onchange="_specialCommit()"><span class="text-slate-500">시간</span></div>`;
+            document.getElementById('sp-form').innerHTML = `
+                ${b.is_paid ? '<p class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">납부 완료된 청구서입니다. 고치려면 목록에서 납부를 \'미납\'으로 바꿔 주세요.</p>' : ''}
+                <div class="space-y-3">${line('eng', '영어 특강')}${line('math', '수학 특강')}
+                    <div class="flex justify-between items-center text-xs text-slate-500"><span>${p.span} 시간표: 영어 ${c.cal.eng}시간, 수학 ${c.cal.math}시간</span>
+                        ${b.is_paid ? '' : '<button type="button" onclick="_specialResetHours()" class="font-bold text-indigo-600 hover:text-indigo-800">시간표대로</button>'}</div></div>
+                <div class="space-y-3 pt-4 border-t border-slate-200">
+                    <div class="sp-line"><span class="font-bold text-slate-700">2과목 할인 <span class="font-normal text-slate-500 text-xs">두 과목을 다 들을 때만</span></span><input id="sp-two" class="tuition-input" inputmode="numeric" aria-label="2과목 할인" value="${formatNumber(Number(b.two_disc) || 0)}"${off} oninput="_specialInput()" onchange="_specialCommit()"></div>
+                    <div class="sp-line"><input id="sp-disc-name" class="tuition-input text-left" style="text-align:left" placeholder="다른 할인 (예: 형제할인)" value="${_escapeHtml(b.disc_name || '')}"${off} oninput="_specialInput()" onchange="_specialCommit()"><input id="sp-disc-amt" class="tuition-input" inputmode="numeric" aria-label="다른 할인 금액" value="${formatNumber(Number(b.disc_amount) || 0)}"${off} oninput="_specialInput()" onchange="_specialCommit()"></div></div>
+                <div class="flex justify-between items-end pt-4 border-t border-slate-200"><span class="text-sm font-bold text-slate-500">총 납부 금액</span><span class="text-2xl font-black text-slate-800" id="sp-total"></span></div>
+                <label class="block pt-4 border-t border-slate-200"><span class="text-sm font-bold text-slate-700">결제 메모</span> <span class="text-xs text-slate-500">선생님만 봅니다</span>
+                    <textarea id="sp-memo" rows="2" maxlength="500" class="w-full mt-1 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-indigo-400" onchange="_specialMemo(this.value)">${_escapeHtml(b.memo || '')}</textarea></label>`;
+            const m = document.getElementById('specialBillModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+            document.getElementById('sp-preview').innerHTML = '<p class="ps-msg">미리보기를 만드는 중…</p>';
+            _specialPreview(b);
+        }
+        function closeSpecialBill() {
+            _specialOpen = null;
+            const m = document.getElementById('specialBillModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+            renderTuitionList();
+        }
+        // 입력칸의 값을 청구서에 옮긴 사본
+        function _specialRead() {
+            const b = { ...specialBills[_specialOpen] };
+            const num = (id) => Math.abs(parseNumber(document.getElementById(id).value));
+            const hr = (id) => { const v = parseFloat(document.getElementById(id).value); return (isNaN(v) || v < 0) ? 0 : v; };
+            Object.assign(b, { rate_eng: num('sp-rate-eng'), rate_math: num('sp-rate-math'), two_disc: num('sp-two'), disc_name: document.getElementById('sp-disc-name').value.trim(), disc_amount: num('sp-disc-amt') });
+            // 달력과 다른 시간만 따로 적는다 → 고치지 않은 과목은 시간표를 계속 따라간다
+            const cal = _specialHours(b.sid, b.months), hours = {};
+            ['eng', 'math'].forEach(k => { const v = hr(`sp-hr-${k}`); if (v !== cal[k]) hours[k] = v; });
+            if (Object.keys(hours).length) b.hours = hours; else delete b.hours;
+            return b;
+        }
+        var _specialTimer = null;
+        // 창을 연 사이 다른 기기에서 청구서를 지웠으면 창을 닫는다
+        function _specialGone() {
+            if (specialBills[_specialOpen]) return false;
+            closeSpecialBill();
+            return true;
+        }
+        function _specialInput() {
+            if (_specialGone()) return;
+            const b = _specialRead();
+            document.getElementById('sp-total').textContent = `${formatNumber(_specialCalc(b).total)}원`;
+            document.getElementById('sp-save-img').disabled = true;
+            clearTimeout(_specialTimer);
+            _specialTimer = setTimeout(() => { if (_specialOpen === b.id) _specialPreview(b); }, 350);
+        }
+        function _specialCommit() {
+            if (_specialGone()) return;
+            const b = _specialRead();
+            ['sp-rate-eng', 'sp-rate-math', 'sp-two', 'sp-disc-amt'].forEach(id => { const el = document.getElementById(id); el.value = formatNumber(Math.abs(parseNumber(el.value))); });
+            _saveSpecialBill(b);
+        }
+        function _specialResetHours() {
+            if (_specialGone()) return;
+            const b = specialBills[_specialOpen];
+            delete b.hours;
+            _saveSpecialBill(b);
+            openSpecialBill(b.id);
+        }
+        function _specialMemo(value) { if (_specialGone()) return; const b = specialBills[_specialOpen]; b.memo = value.trim(); _saveSpecialBill(b); }
+        async function deleteSpecialBill() {
+            if (_specialGone()) return;
+            const b = specialBills[_specialOpen];
+            const done = b.months.filter(mk => { const md = _specialMd(mk), t = md && md.tuition[b.sid]; return t && t.is_paid; }).map(mk => `${Number(mk.slice(5))}월`);
+            const kept = done.length ? `\n이미 납부 완료한 ${done.join(', ')} 정규 청구서는 그대로 둡니다.` : '';
+            const paid = b.pay_method ? '\n\n납부 기록도 함께 지워집니다.' : '';
+            if (!confirm(`이 방학특강 청구서를 지울까요?\n지우면 특강비가 다시 매달 정규 청구서에 들어갑니다.${kept}${paid}`)) return;
+            await _removeSpecialBill(b.id);
+            closeSpecialBill();
+        }
+
+        // ─── 학부모용 이미지 ───
+        function _specialBillHtml(b, c) {
+            const s = allStudents.find(x => x.id === b.sid), p = _specialPeriod(b.start);
+            const when = b.months.map(mk => `${Number(mk.slice(5))}월`).join('과 ');
+            const row = (k, name) => {
+                if (!c[k]) return '';
+                const byMonth = c[k] === c.cal[k] ? c.per.filter(x => x[k]).map(x => `${Number(x.mk.slice(5))}월 ${x[k]}시간`).join(' + ') : '';
+                return `<div class="sbl"><div><h3>${name} 특강 ${c[k]}시간</h3><p>${byMonth ? `${byMonth}, ` : ''}시간당 ${formatNumber(c[`rate_${k}`])}원</p></div><b>${formatNumber(c[k === 'eng' ? 'amtEng' : 'amtMath'])}원</b></div>`;
+            };
+            const disc = (name, v) => v ? `<div class="sbl ds"><h3>${_escapeHtml(name)}</h3><b>-${formatNumber(v)}원</b></div>` : '';
+            return `<div class="pg sbill" style="width:540px">
+                <header><div class="nm">${_escapeHtml(s.name)}</div><h1>${p.title} 청구서</h1><div class="rg">${b.start.slice(0, 4)}년 ${when}</div></header>
+                <section class="card">${row('eng', '영어')}${row('math', '수학')}${disc('2과목 특강 할인', c.two)}${disc(c.disc_name || '할인', c.extra)}</section>
+                <section class="card sbt"><span>총 납부 금액</span><b>${formatNumber(c.total)}원</b></section>
+                <section class="card note"><p>${when} 특강비를 한 번에 결제하시는 청구서입니다.</p><p>정규 수업료는 따로 안내해 드립니다.</p></section>
+                <footer>${PS_ACADEMY}</footer></div>`;
+        }
+        async function _specialPreview(b) {
+            const c = _specialCalc(b), seq = ++_specialSeq, box = document.getElementById('sp-preview'), btn = document.getElementById('sp-save-img');
+            document.getElementById('sp-total').textContent = `${formatNumber(c.total)}원`;
+            btn.disabled = true; _specialShot = null;
+            try {
+                const canvas = await _psCanvas(_specialBillHtml(b, c));
+                if (seq !== _specialSeq || _specialOpen !== b.id) return;
+                const s = allStudents.find(x => x.id === b.sid), p = _specialPeriod(b.start);
+                _specialShot = { url: canvas.toDataURL('image/png'), name: `${_nameText(s)}_${p.title.replace(' ', '')}_청구서.png` };
+                box.innerHTML = `<img src="${_specialShot.url}" alt="방학특강 청구서 미리보기">`;
+                btn.disabled = false;
+            } catch (e) {
+                console.error('방학특강 청구서 이미지 오류:', e);
+                if (seq === _specialSeq) box.innerHTML = '<p class="ps-msg">이미지를 만들지 못했어요. 창을 닫고 다시 눌러 주세요.</p>';
+            }
+        }
+        function saveSpecialBillImage() {
+            if (!_specialShot) return;
+            const a = document.createElement('a');
+            a.download = _specialShot.name; a.href = _specialShot.url; a.click();
+        }
+        // ==================== /방학특강 청구서 ====================
+
+
         // ==================== 형제 묶음 ====================
         var familyAnchorId = null;        // 모달에서 기준이 되는 학생 ID
         var familySelectedIds = new Set(); // 모달에서 선택된 형제 ID 집합
@@ -8995,8 +9474,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             const cur = currentMonthKey();
             const out = {};
             await Promise.all(keys.map(async mk => {
-                if (mk === cur) { out[mk] = { attendance: attendanceData, tuition: tuitionData }; return; }
-                if (!window.MONTHS_CONFIG[mk]) { out[mk] = { attendance: {}, tuition: {} }; return; }   // 앱을 쓰기 전 달
+                if (mk === cur) { out[mk] = { mk, attendance: attendanceData, tuition: tuitionData }; return; }
+                if (!window.MONTHS_CONFIG[mk]) { out[mk] = { mk, attendance: {}, tuition: {} }; return; }   // 앱을 쓰기 전 달
                 const dbName = window.MONTHS_CONFIG[mk].dbName;
                 let data = window.fetchMonthDataOnce ? await window.fetchMonthDataOnce(dbName) : null;
                 if (!data) {
@@ -9004,16 +9483,16 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     try { data.attendance = JSON.parse(localStorage.getItem(`regularClassData_${dbName}`) || '{}'); } catch(e) {}
                     try { data.tuition = JSON.parse(localStorage.getItem(`regularClassTuition_${dbName}`) || '{}'); } catch(e) {}
                 }
-                out[mk] = { attendance: data.attendance || {}, tuition: data.tuition || {} };
+                out[mk] = { mk, attendance: data.attendance || {}, tuition: data.tuition || {} };
             }));
             return out;
         }
 
         // 수업료 계산 함수들은 지금 달 데이터(전역)를 보므로, 다른 달 계산 동안만 잠깐 바꿔 끼운다
         function _withMonthData(md, fn) {
-            const keepA = attendanceData, keepT = tuitionData;
-            attendanceData = md.attendance; tuitionData = md.tuition;
-            try { return fn(); } finally { attendanceData = keepA; tuitionData = keepT; }
+            const keepA = attendanceData, keepT = tuitionData, keepM = _calcMonthKey;
+            attendanceData = md.attendance; tuitionData = md.tuition; _calcMonthKey = md.mk || null;
+            try { return fn(); } finally { attendanceData = keepA; tuitionData = keepT; _calcMonthKey = keepM; }
         }
 
         function _hadClassInMonth(id, md) {
@@ -9111,7 +9590,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 _auditEnsurePeriod();
                 _renderAuditToolbar();
             }
-            const months = await _auditLoadMonths(_auditRangeKeys(auditTab === 'ledger'));
+            const loadKeys = _auditRangeKeys(auditTab === 'ledger');
+            // 방학특강 청구액은 두 달 시간표로 계산하므로 기간 밖의 달도 함께 읽는다
+            if (auditTab === 'receipts') Object.values(specialBills).filter(b => loadKeys.includes(b.start)).forEach(b => b.months.forEach(m => { if (!loadKeys.includes(m)) loadKeys.push(m); }));
+            const months = await _auditLoadMonths(loadKeys);
             if (auditTab === 'ledger') {
                 await Promise.all([_ensureLedgerLoaded(), _ensureReceiptsLoaded(), _ensureLedgerPresets()]);
                 await _fillLedgerRepeats();
@@ -9604,9 +10086,13 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             const covered = new Set();
             _receiptsOfMonth(mk).forEach(r => {
                 const sids = r.allocs.filter(a => a.month === mk).map(a => a.sid);
-                sids.forEach(id => covered.add(id));
-                rows.push({ key: `r:${r.id}`, r, sids });
+                if (!r.special) sids.forEach(id => covered.add(id));
+                rows.push({ key: `r:${r.id}`, r, sids, sp: r.special || '' });
             });
+            // 방학특강 청구서는 시작 달에 따로 한 줄 (정규 수업료와 결제가 다르다)
+            const spDone = new Set((receiptMetas || []).map(r => r.special).filter(Boolean));
+            Object.values(specialBills).filter(b => b.start === mk && !spDone.has(b.id))
+                .forEach(b => rows.push({ key: `s:${b.id}`, r: null, sids: [b.sid], sp: b.id }));
             if (md && window.MONTHS_CONFIG[mk]) {
                 const fam = {};
                 _auditStudentsOfMonth(mk, md).forEach(s => {
@@ -9621,7 +10107,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             }
             rows.forEach(row => {
                 row.sids.sort((a, b) => _byRegNo(byId(a) || {}, byId(b) || {}));
-                if (!row.r) row.key = `v:${row.sids.join(',')}`;
+                if (!row.key) row.key = `v:${row.sids.join(',')}`;
             });
             return rows.sort((a, b) => _byRegNo(byId(a.sids[0]) || {}, byId(b.sids[0]) || {}));
         }
@@ -9629,7 +10115,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         function _rowAmounts(row, mk) {
             const md = _auditMonths && _auditMonths[mk];
             let billed = 0, paid = 0;
-            if (md && window.MONTHS_CONFIG[mk]) row.sids.forEach(id => {
+            if (row.sp) { const p = _specialPayment(specialBills[row.sp]); billed = p.billed; paid = p.paid; }
+            else if (md && window.MONTHS_CONFIG[mk]) row.sids.forEach(id => {
                 const s = allStudents.find(x => x.id === id);
                 if (!s) return;
                 const p = _auditPayment(s, md);
@@ -9663,7 +10150,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const s = allStudents.find(x => x.id === sid) || { id: sid, name: '(삭제된 학생)' };
                 const md = _auditMonths && _auditMonths[mk];
                 const alloc = r && r.allocs.find(a => a.month === mk && a.sid === sid);
-                const subj = (alloc && alloc.subj) || (md && s.group ? _auditSubjects(s, mk, md).text : '');
+                const subj = (alloc && alloc.subj) || (row.sp ? _specialSubj(row.sp) : (md && s.group ? _auditSubjects(s, mk, md).text : ''));
                 const grade = _gradeOf(s, mk);
                 let tools = '';
                 if (n > 1) tools += `<button onclick="splitPaymentMember(${q}, ${sid})" class="pay-link" title="묶음에서 빼기"><i class="fa-solid fa-link-slash"></i></button>`;
@@ -9706,7 +10193,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             const nameOf = (id) => (allStudents.find(x => x.id === id) || {}).name || '(삭제된 학생)';
             html += _auditRangeKeys(false).map(mk => {
                 const rows = _paymentRowsOfMonth(mk);
-                const labeled = rows.map(row => ({ key: row.key, label: row.sids.map(nameOf).join(', ') }));
+                const labeled = rows.filter(row => !row.sp).map(row => ({ key: row.key, label: row.sids.map(nameOf).join(', ') }));
                 const total = rows.reduce((a, row) => a + _rowAmounts(row, mk).shown, 0);
                 const noImg = rows.filter(row => !(row.r && row.r.pages > 0));
                 const status = rows.length
@@ -9714,7 +10201,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                         ? `<span class="rc-badge warn">영수증 이미지 없음 ${noImg.length}건</span>`
                         : `<span class="rc-badge ok"><i class="fa-solid fa-check mr-1"></i>${rows.length}건 모두 영수증 있음</span>`)
                     : '';
-                const body = rows.map(row => _paymentRowHtml(row, mk, labeled.filter(o => o.key !== row.key))).join('');
+                const body = rows.map(row => _paymentRowHtml(row, mk, row.sp ? [] : labeled.filter(o => o.key !== row.key))).join('');
                 return `<section class="rc-month">
                     <div class="rc-month-head"><span class="font-black text-slate-800">${_ymLabel(mk)}</span><span class="text-slate-400 text-xs font-bold">결제 ${rows.length}건 · ${formatNumber(total)}원</span>${status}</div>
                     ${rows.length ? `<div class="overflow-x-auto"><table class="pay-table">
@@ -9742,7 +10229,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         // 아직 기록이 없는 줄이면 지금 만든다
         async function _materializeRow(row, mk) {
             if (row.r) return row.r;
-            const r = _newPaymentMeta(row.sids.map(sid => ({ sid, month: mk })));
+            const r = _newPaymentMeta(row.sids.map(sid => row.sp ? { sid, month: mk, subj: _specialSubj(row.sp) } : { sid, month: mk }));
+            if (row.sp) r.special = row.sp;
             await _savePaymentMeta(r);
             row.r = r;
             return r;
@@ -10605,8 +11093,9 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const covered = new Set();
                 _receiptsOfMonth(mk).forEach(r => {
                     const studs = r.allocs.filter(a => a.month === mk).map(a => allStudents.find(s => s.id === a.sid)).filter(Boolean);
-                    studs.forEach(s => covered.add(s.id));
-                    const pays = studs.map(s => md.tuition[s.id] ? _auditPayment(s, md) : null).filter(Boolean);
+                    if (!r.special) studs.forEach(s => covered.add(s.id));
+                    const pays = r.special ? [_specialPayment(specialBills[r.special])]
+                        : studs.map(s => md.tuition[s.id] ? _auditPayment(s, md) : null).filter(Boolean);
                     const manual = Number(r.amount) || 0;
                     const amt = manual || pays.reduce((a, p) => a + p.paid, 0);
                     if (amt <= 0) return;
@@ -10615,7 +11104,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     const ym = date ? date.slice(0, 7) : mk;
                     const method = r.method || (pays.find(p => p.method) || {}).method;
                     rows.push({
-                        key: `rc:${r.id}:${mk}`, mk, ym, date, desc: `수강료 수입 (${Number(mk.slice(5))}월분)`,
+                        key: `rc:${r.id}:${mk}`, mk, ym, date, desc: r.special ? _specialLedgerDesc(r.special) : `수강료 수입 (${Number(mk.slice(5))}월분)`,
                         vendor: studs.map(s => s.name).join(', '), income: amt, incomeVat: 0, expense: 0, expenseVat: 0, asset: 0, assetVat: 0,
                         note: LEDGER_NOTE_OF[method] || '', auto: true
                     });
@@ -10636,6 +11125,17 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     };
                     if (fk) fam[fk] = row;
                     rows.push(row);
+                });
+            });
+            // 방학특강 납부 기록 — 영수증 탭에서 이미 한 줄이 된 것은 뺀다
+            const spDone = new Set((receiptMetas || []).map(r => r.special).filter(Boolean));
+            Object.values(specialBills).forEach(b => {
+                const s = allStudents.find(x => x.id === b.sid), p = _specialPayment(b);
+                if (!s || spDone.has(b.id) || p.paid <= 0) return;
+                rows.push({
+                    key: `sp:${b.id}`, mk: b.start, ym: p.payDate ? p.payDate.slice(0, 7) : b.start, date: p.payDate,
+                    desc: _specialLedgerDesc(b.id) + (p.method === 'partial' ? ' 부분' : ''), vendor: s.name,
+                    income: p.paid, incomeVat: 0, expense: 0, expenseVat: 0, asset: 0, assetVat: 0, note: LEDGER_NOTE_OF[p.method] || '', auto: true
                 });
             });
             // 자동 줄을 장부에서 직접 고친 값 — 고친 칸만 덮어쓴다
@@ -11422,7 +11922,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 _auditRangeKeys(false).forEach(mk => _paymentRowsOfMonth(mk).forEach(row => {
                     const studs = row.sids.map(id => allStudents.find(x => x.id === id) || { id, name: '(삭제된 학생)' });
                     const md = _auditMonths[mk];
-                    const subj = (s) => { const a = row.r && row.r.allocs.find(x => x.month === mk && x.sid === s.id); return (a && a.subj) || (md && s.group ? _auditSubjects(s, mk, md).text : ''); };
+                    const subj = (s) => { const a = row.r && row.r.allocs.find(x => x.month === mk && x.sid === s.id); return (a && a.subj) || (row.sp ? _specialSubj(row.sp) : (md && s.group ? _auditSubjects(s, mk, md).text : '')); };
                     const r = row.r || {};
                     rows.push([_ymLabel(mk), studs.map(s => s.regNo || '').join(', '), studs.map(s => s.name).join(', '),
                         studs.map(s => _gradeOf(s, mk)).join(', '), studs.map(subj).join(' / '), _rowAmounts(row, mk).shown || '',
