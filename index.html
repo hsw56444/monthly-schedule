@@ -1795,6 +1795,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" onclick="goBillToCalendar()" id="btn-bill-calendar" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 whitespace-nowrap" title="이 학생의 달력 열기 (달력의 [청구서] 버튼으로 다시 돌아옵니다)">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span>달력</span>
+                    </button>
                     <button onclick="togglePrevBillPopover()" id="btn-prev-bill" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 hidden" title="이전 달 청구서 조회">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                         <span>이전 달</span>
@@ -4599,6 +4603,16 @@
             renderTuitionList();
         }
 
+        // 청구서 → 그 학생의 달력. 정산 기준 시간표(A/B)로 연다. 달력 위에 떠 있던 청구서면 청구서만 닫는다
+        function goBillToCalendar() {
+            const id = currentStudentId;
+            if (!id) return;
+            const opt = getBillOption(id);
+            closeTuitionModal();
+            if (document.getElementById('plannerModal').classList.contains('hidden')) openModal(id);
+            if (currentOption !== opt) switchOption(opt);
+        }
+
         function toggleTuitionMode(isEdit) {
             const modal = document.getElementById('tuitionModal');
             if (isEdit) {
@@ -4995,6 +5009,7 @@
             modal.classList.add('opacity-0');
             
             renderStudentList(currentFilter);
+            renderTuitionList();   // 수업료 탭에서 달력을 열었다 돌아올 때, 고친 시수가 목록에 바로 보이게
             
             setTimeout(() => {
                 modal.classList.add('hidden');
