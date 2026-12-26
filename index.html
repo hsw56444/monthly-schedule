@@ -5,15 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>정규반 통합 매니저 (온라인)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 색 이름(indigo·slate…)은 그대로 쓰고 값만 남색 계열로 바꾼다 — 화면마다 색을 따로 고치지 않아도 된다
+        tailwind.config = { theme: { extend: { colors: {
+            slate: {50:'#f7f8fb',100:'#eef1f6',200:'#e1e6ef',300:'#b9c2d2',400:'#75819a',500:'#5c6880',600:'#46536c',700:'#33415c',800:'#1c2b4a',900:'#131f38'},
+            indigo: {50:'#eef2f9',100:'#e0e7f3',200:'#c5d1e6',300:'#9db0d0',400:'#6b84b0',500:'#3f5f97',600:'#2b4a86',700:'#1f3560',800:'#1c2b4a',900:'#131f38'},
+            blue: {50:'#eef2f9',100:'#e0e7f3',200:'#c5d1e6',300:'#9db0d0',400:'#6b84b0',500:'#3f5f97',600:'#2b4a86',700:'#1f3560',800:'#1c2b4a',900:'#131f38'},
+            sky: {50:'#eef6fa',100:'#dcecf4',200:'#b9d9e8',300:'#8bbdd3',400:'#4f93b2',500:'#2f7899',600:'#23617d',700:'#1c4f66',800:'#163e50',900:'#102d3a'},
+            violet: {50:'#f3f1f9',100:'#e8e4f4',200:'#d3cbe9',300:'#b3a7d8',400:'#8b7cc0',500:'#6d5bab',600:'#5d4a9c',700:'#4b3b80',800:'#3b2e65',900:'#2b214b'},
+            purple: {50:'#eef2fb',100:'#dfe7f7',200:'#c8d7f3',300:'#9db5e0',400:'#6c8ac4',500:'#44669f',600:'#2b4a86',700:'#213a6b',800:'#1a2e55',900:'#12203c'},
+            fuchsia: {50:'#fbf1ea',100:'#f7e2d3',200:'#f4d2b6',300:'#e3ae86',400:'#c9824f',500:'#a9602f',600:'#854620',700:'#6d3b1b',800:'#542d14',900:'#3b1f0e'},
+            orange: {50:'#fdf6f0',100:'#f9ede3',200:'#f4d2b6',300:'#e3ae86',400:'#d08a58',500:'#b56a38',600:'#97552b',700:'#7c4522',800:'#633719',900:'#472711'},
+            teal: {50:'#eff7f4',100:'#e3f1ec',200:'#bcdfd3',300:'#93c4b4',400:'#5fa08d',500:'#3d8472',600:'#2c6a5c',700:'#23564b',800:'#1c453c',900:'#15342d'},
+            emerald: {50:'#eef6f1',100:'#dff0e7',200:'#b7dcc8',300:'#8ac3a5',400:'#559f7b',500:'#37835f',600:'#2c6a4c',700:'#23573e',800:'#1b4430',900:'#143324'},
+            amber: {50:'#fdf8ec',100:'#faf0d6',200:'#eeddb0',300:'#dcc07c',400:'#c79d43',500:'#a97f27',600:'#8a6518',700:'#6f5113',800:'#573f0f',900:'#3d2c0a'},
+            rose: {50:'#fdf1ef',100:'#fae3df',200:'#ecc6c0',300:'#e0a79f',400:'#d0776b',500:'#c2493a',600:'#b3372a',700:'#952c21',800:'#75231a',900:'#521812'},
+            red: {50:'#fdf1ef',100:'#fae3df',200:'#ecc6c0',300:'#e0a79f',400:'#d0776b',500:'#c2493a',600:'#b3372a',700:'#952c21',800:'#75231a',900:'#521812'}
+        } } } };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <style>
-        body { font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #f0fdf4 100%); min-height: 100vh; }
+        body { font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; background: linear-gradient(135deg, #f0f4ff 0%, #f7f8fb 50%, #f0fdf4 100%); min-height: 100vh; }
         ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: #b9c2d2; border-radius: 3px; }
 
         /* Header */
         header { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226,232,240,0.8); }
@@ -26,23 +44,23 @@
             cursor: pointer; overflow: hidden; transition: all 0.15s;
             display: flex; flex-direction: column; position: relative;
         }
-        .calendar-day:hover:not(.empty) { transform: translateY(-2px); z-index: 10; border-color: #818cf8; box-shadow: 0 4px 12px rgba(99,102,241,0.15); }
+        .calendar-day:hover:not(.empty) { transform: translateY(-2px); z-index: 10; border-color: #6b84b0; box-shadow: 0 4px 12px rgba(99,102,241,0.15); }
         .calendar-day.empty { cursor: default; background: transparent; border: none; }
         /* .multi-selected 규칙은 in-session/out-of-session 아래(캐스케이드 뒤)에 정의 — 덮임 방지 */
         /* readonly: 휴일/공휴일/일요일도 보강 등 특수 입력이 가능하도록 활성화 (시각적으로만 구분) */
-        .calendar-day.readonly { background-color: #f8fafc; cursor: pointer; opacity: 0.85; }
+        .calendar-day.readonly { background-color: #f7f8fb; cursor: pointer; opacity: 0.85; }
         .calendar-day.readonly:hover { opacity: 1; }
 
         /* Master Calendar Day (Director View - Month) */
         .master-day { min-height: 140px; padding: 0; display: flex; flex-direction: column; }
-        .master-day-header { padding: 3px 5px; border-bottom: 1px solid #f1f5f9; text-align: center; font-size: 0.78rem; font-weight: 700; color: #64748b; background: #fafbfc; }
+        .master-day-header { padding: 3px 5px; border-bottom: 1px solid #eef1f6; text-align: center; font-size: 0.78rem; font-weight: 700; color: #5c6880; background: #fafbfc; }
         .master-split-container { flex-grow: 1; display: flex; flex-direction: column; height: 100%; }
-        .master-group-section { flex: 1; padding: 2px; overflow: hidden; border-bottom: 1px dashed #e9eef6; display: flex; align-content: flex-start; flex-wrap: wrap; gap: 2px; }
+        .master-group-section { flex: 1; padding: 2px; overflow: hidden; border-bottom: 1px dashed #e1e6ef; display: flex; align-content: flex-start; flex-wrap: wrap; gap: 2px; }
         .master-group-section:last-child { border-bottom: none; }
-        .master-group-label { width: 100%; font-size: 0.6rem; font-weight: 900; color: #94a3b8; margin-bottom: 1px; display: block; text-align: center; }
+        .master-group-label { width: 100%; font-size: 0.6rem; font-weight: 900; color: #75819a; margin-bottom: 1px; display: block; text-align: center; }
         .bg-elem-section { background-color: #f0f9ff; }
         .bg-mid-section { background-color: #f0fdf4; }
-        .tiny-name { font-size: 9px; line-height: 1.2; padding: 1px 3px; border-radius: 3px; background: white; border: 1px solid rgba(0,0,0,0.08); color: #334155; white-space: nowrap; font-weight: 600; letter-spacing: -0.3px; }
+        .tiny-name { font-size: 9px; line-height: 1.2; padding: 1px 3px; border-radius: 3px; background: white; border: 1px solid rgba(0,0,0,0.08); color: #33415c; white-space: nowrap; font-weight: 600; letter-spacing: -0.3px; }
 
         /* Subject Backgrounds (Director View) */
         .bg-eng { background-color: #eff6ff; color: #1e40af; border: 1px solid #dbeafe; }
@@ -51,48 +69,48 @@
         .bg-supp-eng { background-color: #dbeafe; color: #1e3a8a; border: 1px solid #bfdbfe; }
         .bg-supp-math { background-color: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
         .bg-spec { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #f3e8ff; }
-        .bg-spec-eng { background-color: #f5f3ff; color: #5b21b6; border: 1px solid #ede9fe; }
+        .bg-spec-eng { background-color: #f5f3ff; color: #1f3560; border: 1px solid #e0e7f3; }
         .bg-spec-math { background-color: #fdf4ff; color: #86198f; border: 1px solid #fae8ff; }
         .bg-one { background-color: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; }
         .bg-custom { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
-        .day-number { font-size: 0.92rem; font-weight: 700; color: #334155; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+        .day-number { font-size: 0.92rem; font-weight: 700; color: #33415c; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
         .text-holiday { color: #e11d48; }
 
         /* ─── 수업기준일 강조 (A안 수정): 흰 배경 + 진한 인디고 헤더 띠 + 인디고 테두리/날짜 숫자 ─── */
-        .calendar-day.in-session { background-color: #ffffff; border-color: #c7d2fe; }
+        .calendar-day.in-session { background-color: #ffffff; border-color: #c5d1e6; }
         .calendar-day.in-session .day-header-strip { background-color: #dbe4ff; }
-        .calendar-day.in-session .day-number { color: #4338ca; }
+        .calendar-day.in-session .day-number { color: #2b4a86; }
 
         /* ─── 수업 기준 범위 밖(인접 달에서 넘어온 채움 날짜): 은은하게 뒤로 물러나도록 ─── */
         /* opacity 대신 배경/날짜숫자만 회색 처리 → 범위 밖에 있는 실제 수업 뱃지는 선명하게 유지 */
-        .calendar-day.out-of-session { background-color: #f8fafc; }
+        .calendar-day.out-of-session { background-color: #f7f8fb; }
         .calendar-day.out-of-session .day-number { color: #c2c9d6; }
 
         /* ─── 다중선택(복사 대상 날짜 등): in-session/out-of-session 스타일보다 항상 우선 ─── */
         .calendar-day.multi-selected {
-            border-color: #4f46e5;
-            background-color: #e0e7ff;
+            border-color: #1c2b4a;
+            background-color: #e0e7f3;
             box-shadow: 0 0 0 2px rgba(79,70,229,0.35);
         }
-        .calendar-day.multi-selected .day-header-strip { background-color: #c7d2fe; }
-        .calendar-day.multi-selected .day-number { color: #3730a3; }
+        .calendar-day.multi-selected .day-header-strip { background-color: #c5d1e6; }
+        .calendar-day.multi-selected .day-number { color: #1f3560; }
         /* 우상단 체크 마크 — 어떤 셀 상태 위에서도 선택 여부가 한눈에 보이도록 */
         .calendar-day.multi-selected::after {
             content: "✓";
             position: absolute; top: 3px; right: 3px;
             width: 18px; height: 18px; border-radius: 50%;
-            background: #4f46e5; color: #fff;
+            background: #1c2b4a; color: #fff;
             font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
             box-shadow: 0 1px 3px rgba(79,70,229,0.45);
             z-index: 5; pointer-events: none;
         }
 
         /* ─── 학원보강일 표시: 시인성 강화 ─── */
-        .makeup-pill { font-size: 10.5px; line-height: 1; background: #4f46e5; color: #fff; padding: 2.5px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(79,70,229,0.45); font-weight: 800; white-space: nowrap; letter-spacing: -0.2px; }
-        .makeup-banner { margin-top: 4px; background: #4f46e5; color: #fff; font-size: 11.5px; font-weight: 800; text-align: center; line-height: 1.3; padding: 4px 6px; border-radius: 7px; box-shadow: 0 2px 6px rgba(79,70,229,0.4); word-break: keep-all; white-space: normal; letter-spacing: -0.3px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .makeup-pill { font-size: 10.5px; line-height: 1; background: #1c2b4a; color: #fff; padding: 2.5px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(79,70,229,0.45); font-weight: 800; white-space: nowrap; letter-spacing: -0.2px; }
+        .makeup-banner { margin-top: 4px; background: #1c2b4a; color: #fff; font-size: 11.5px; font-weight: 800; text-align: center; line-height: 1.3; padding: 4px 6px; border-radius: 7px; box-shadow: 0 2px 6px rgba(79,70,229,0.4); word-break: keep-all; white-space: normal; letter-spacing: -0.3px; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .makeup-banner i { font-size: 10px; }
-        .calendar-day.makeup-cell { border-color: #a5b4fc; box-shadow: 0 0 0 1.5px rgba(99,102,241,0.25) inset; }
+        .calendar-day.makeup-cell { border-color: #9db0d0; box-shadow: 0 0 0 1.5px rgba(99,102,241,0.25) inset; }
 
         /* ─── Badge: 2줄 구조(과목 / 시간) — 한글 받침 잘림 방지 ─── */
         .badge-container { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 3px 4px 5px; box-sizing: border-box; }
@@ -118,7 +136,7 @@
             line-height: 1.4;
             opacity: 1; white-space: nowrap;
             font-variant-numeric: tabular-nums;
-            color: #475569; /* A안: 시간은 과목색 대신 슬레이트로 통일 — 대비·가독성 ↑ */
+            color: #46536c; /* A안: 시간은 과목색 대신 슬레이트로 통일 — 대비·가독성 ↑ */
         }
         .badge-solo .badge-label { font-size: 12.5px; }
 
@@ -144,20 +162,20 @@
         .day-header-strip .day-head-right { display: flex; align-items: center; gap: 4px; }
         .day-add-btn {
             width: 18px; height: 18px; border-radius: 50%;
-            border: none; background: #6366f1; color: #fff;
+            border: none; background: #3f5f97; color: #fff;
             font-size: 14px; font-weight: 700; line-height: 1;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; opacity: 0; transition: opacity .12s, transform .12s;
             flex-shrink: 0; box-shadow: 0 1px 3px rgba(99,102,241,0.4); padding: 0;
         }
         .calendar-day:hover .day-add-btn { opacity: 1; }
-        .day-add-btn:hover { background: #4f46e5; transform: scale(1.12); }
+        .day-add-btn:hover { background: #1c2b4a; transform: scale(1.12); }
 
         /* 날짜 통째로 복사 버튼 (해당 날짜에 일정이 1건 이상 있을 때만 렌더)
            - 평소엔 폭 0으로 접어둬 좁은 셀의 날짜 숫자를 밀지 않고, hover 시에만 펼침 */
         .day-copy-btn {
             width: 0; height: 18px; border-radius: 50%;
-            border: none; background: #8b5cf6; color: #fff;
+            border: none; background: #46536c; color: #fff;
             font-size: 9px; line-height: 1;
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; opacity: 0; overflow: hidden;
@@ -166,12 +184,12 @@
             padding: 0; margin-left: -4px; /* day-head-right의 gap 상쇄 */
         }
         .calendar-day:hover .day-copy-btn { width: 18px; opacity: 1; margin-left: 0; }
-        .day-copy-btn:hover { background: #7c3aed; }
+        .day-copy-btn:hover { background: #33415c; }
 
         .badge { position: relative; }
         .badge[draggable="true"] { cursor: grab; }
         .badge.badge-dragging { opacity: .4; }
-        .calendar-day.drag-over { border-color: #6366f1 !important; box-shadow: 0 0 0 2px rgba(99,102,241,0.45) inset; }
+        .calendar-day.drag-over { border-color: #3f5f97 !important; box-shadow: 0 0 0 2px rgba(99,102,241,0.45) inset; }
 
         .badge-del {
             position: absolute; top: 1px; right: 2px;
@@ -184,13 +202,13 @@
         .badge:hover .badge-del { display: flex; }
 
         .badge-check { display: none; position: absolute; top: 2px; right: 3px; z-index: 6; }
-        .badge-check input { width: 15px; height: 15px; cursor: pointer; accent-color: #6366f1; margin: 0; }
+        .badge-check input { width: 15px; height: 15px; cursor: pointer; accent-color: #3f5f97; margin: 0; }
         .bulk-card-mode .badge-check { display: block; }
         .bulk-card-mode .badge { cursor: pointer; padding-right: 22px; }
         .bulk-card-mode .badge-del { display: none !important; }
         .bulk-card-mode .day-add-btn { display: none !important; }
         .bulk-card-mode .day-copy-btn { display: none !important; }
-        .badge.card-selected { box-shadow: 0 0 0 2px #6366f1; }
+        .badge.card-selected { box-shadow: 0 0 0 2px #3f5f97; }
 
         /* ─── 날짜 통째로 덮어쓰기 모드 ─── */
         .day-paste-mode .day-add-btn,
@@ -198,35 +216,35 @@
         .day-paste-mode .badge-del { display: none !important; }
         .day-paste-mode .badge { cursor: pointer; }
         .calendar-day.day-copy-source {
-            border-color: #8b5cf6 !important;
+            border-color: #46536c !important;
             box-shadow: 0 0 0 2px rgba(139,92,246,0.55) inset;
         }
-        .calendar-day.day-copy-source .day-header-strip { background-color: #ede9fe !important; }
+        .calendar-day.day-copy-source .day-header-strip { background-color: #e0e7f3 !important; }
         .day-source-pill {
-            display: inline-block; background: #8b5cf6; color: #fff;
+            display: inline-block; background: #46536c; color: #fff;
             font-size: 8.5px; font-weight: 800; line-height: 1;
             padding: 3px 5px; border-radius: 999px; letter-spacing: -0.2px;
         }
         /* 덮어쓰기 대상으로 선택된 날짜 — 이 모드에서는 보라 계열로 구분 */
         .day-paste-mode .calendar-day.multi-selected {
-            border-color: #7c3aed;
-            background-color: #ede9fe;
+            border-color: #33415c;
+            background-color: #e0e7f3;
             box-shadow: 0 0 0 2px rgba(124,58,237,0.4);
         }
-        .day-paste-mode .calendar-day.multi-selected .day-header-strip { background-color: #ddd6fe; }
-        .day-paste-mode .calendar-day.multi-selected .day-number { color: #5b21b6; }
-        .day-paste-mode .calendar-day.multi-selected::after { background: #7c3aed; box-shadow: 0 1px 3px rgba(124,58,237,0.45); }
+        .day-paste-mode .calendar-day.multi-selected .day-header-strip { background-color: #c5d1e6; }
+        .day-paste-mode .calendar-day.multi-selected .day-number { color: #1f3560; }
+        .day-paste-mode .calendar-day.multi-selected::after { background: #33415c; box-shadow: 0 1px 3px rgba(124,58,237,0.45); }
 
-        #bulkCardBtn.bulk-on { background: #6366f1; color: #fff; border-color: #6366f1; }
+        #bulkCardBtn.bulk-on { background: #3f5f97; color: #fff; border-color: #3f5f97; }
 
-        #bulkCardBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e7ff; padding: 1rem; box-shadow: 0 -4px 20px rgba(99,102,241,0.12); z-index: 60; transform: translateY(130%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
+        #bulkCardBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e7f3; padding: 1rem; box-shadow: 0 -4px 20px rgba(99,102,241,0.12); z-index: 60; transform: translateY(130%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
         #bulkCardBar.active { transform: translateY(0); }
 
         /* ─── 주요일정: 학교별 방학/개학/시험기간 등 (공휴일/휴무일처럼 작은 글씨) ─── */
         /* 기본(= 이 학생에게 표시되는 일정): 보라색 — 이미지 저장에도 그대로 나간다 */
-        .important-label { display: block; font-size: 10px; line-height: 1.25; color: #7c3aed; font-weight: 700; margin-top: 1px; text-align: center; word-break: keep-all; letter-spacing: -0.2px; }
+        .important-label { display: block; font-size: 10px; line-height: 1.25; color: #33415c; font-weight: 700; margin-top: 1px; text-align: center; word-break: keep-all; letter-spacing: -0.2px; }
         /* 관리자만 보는 일정(표시 학생 미지정 또는 다른 학생 지정): 회색 + 점선 밑줄로 구분 */
-        .important-label.important-hidden { color: #94a3b8; font-weight: 600; border-bottom: 1px dotted #dbe1ea; }
+        .important-label.important-hidden { color: #75819a; font-weight: 600; border-bottom: 1px dotted #dbe1ea; }
 
         /* 캡처(이미지 저장) 시 편집 컨트롤 숨김 */
         .exporting .day-add-btn,
@@ -283,11 +301,11 @@
         }
 
         /* 같은 날 같은 과목의 1교시/2교시 전환 칩 */
-        .slot-chip { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; transition: all .15s; white-space: nowrap; }
-        .slot-chip:hover { border-color: #c7d2fe; color: #4f46e5; }
-        .slot-chip.active { background: #4f46e5; border-color: #4f46e5; color: #fff; box-shadow: 0 1px 4px rgba(79,70,229,.35); }
-        .slot-chip.empty { border-style: dashed; color: #94a3b8; }
-        .slot-chip.empty.active { background: #eef2ff; border-color: #818cf8; color: #4f46e5; box-shadow: none; }
+        .slot-chip { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid #e1e6ef; background: #fff; color: #5c6880; transition: all .15s; white-space: nowrap; }
+        .slot-chip:hover { border-color: #c5d1e6; color: #1c2b4a; }
+        .slot-chip.active { background: #1c2b4a; border-color: #1c2b4a; color: #fff; box-shadow: 0 1px 4px rgba(79,70,229,.35); }
+        .slot-chip.empty { border-style: dashed; color: #75819a; }
+        .slot-chip.empty.active { background: #eef2f9; border-color: #6b84b0; color: #1c2b4a; box-shadow: none; }
 
         /* 같은 날 수업 사이의 시간 텀 표시 — 아주 미세한 점선 */
         .badge-gap { height: 0; margin: 3px 8px 2px; border-top: 1px dashed #d8dee9; }
@@ -300,7 +318,7 @@
         .badge-custom-present {
             background-color: #ffffff;
             border: 1px solid #e8eaf1;
-            border-left: 3px solid var(--bar, #94a3b8);
+            border-left: 3px solid var(--bar, #75819a);
         }
         .badge-eng-present       { --bar: #3b82f6; color: #1d4ed8; }
         .badge-math-present      { --bar: #f97316; color: #c2410c; }
@@ -308,7 +326,7 @@
         .badge-supp-eng-present  { --bar: #2563eb; color: #1e3a8a; }
         .badge-supp-math-present { --bar: #ea580c; color: #9a3412; }
         .badge-spec-present      { --bar: #a855f7; color: #7e22ce; }
-        .badge-spec-eng-present  { --bar: #8b5cf6; color: #6d28d9; }
+        .badge-spec-eng-present  { --bar: #46536c; color: #6d28d9; }
         .badge-spec-math-present { --bar: #d946ef; color: #a21caf; }
         .badge-oneonone-present  { --bar: #14b8a6; color: #0f766e; }
         .badge-custom-present    { --bar: #ef4444; color: #b91c1c; }
@@ -318,7 +336,7 @@
         .badge-supp-eng-absent, .badge-supp-math-absent, .badge-spec-absent,
         .badge-spec-eng-absent, .badge-spec-math-absent, .badge-oneonone-absent,
         .badge-custom-absent {
-            background-color: #f8fafc; border: 1px dashed #cbd5e1; color: #94a3b8;
+            background-color: #f7f8fb; border: 1px dashed #b9c2d2; color: #75819a;
             box-shadow: none;
         }
         .badge-eng-absent       .badge-label,
@@ -331,7 +349,7 @@
         .badge-spec-math-absent .badge-label,
         .badge-oneonone-absent  .badge-label,
         .badge-custom-absent    .badge-label {
-            text-decoration: line-through; text-decoration-thickness: 1.5px; color: #94a3b8;
+            text-decoration: line-through; text-decoration-thickness: 1.5px; color: #75819a;
         }
         .badge-eng-absent       .badge-time,
         .badge-math-absent      .badge-time,
@@ -347,94 +365,94 @@
         }
 
         /* Tab Navigation */
-        .nav-tab { padding: 0.5rem 1.1rem; font-weight: 700; font-size: 0.88rem; color: #64748b; border-bottom: 2px solid transparent; transition: all 0.2s; cursor: pointer; white-space: nowrap; }
-        .nav-tab.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+        .nav-tab { padding: 0.5rem 1.1rem; font-weight: 700; font-size: 0.88rem; color: #5c6880; border-bottom: 2px solid transparent; transition: all 0.2s; cursor: pointer; white-space: nowrap; }
+        .nav-tab.active { color: #1c2b4a; border-bottom-color: #1c2b4a; }
 
         /* Sub Tabs */
-        .sub-tab { padding: 0.35rem 0.8rem; font-size: 0.78rem; font-weight: 700; border-radius: 9999px; color: #64748b; cursor: pointer; transition: all 0.2s; }
-        .sub-tab.active { background-color: #1e293b; color: white; }
+        .sub-tab { padding: 0.35rem 0.8rem; font-size: 0.78rem; font-weight: 700; border-radius: 9999px; color: #5c6880; cursor: pointer; transition: all 0.2s; }
+        .sub-tab.active { background-color: #1c2b4a; color: white; }
 
         /* 지도점검 */
-        .audit-tab { padding: 0.35rem 0.8rem; font-size: 0.78rem; font-weight: 700; border-radius: 9999px; color: #64748b; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
-        .audit-tab.active { background-color: #1e293b; color: white; }
-        .audit-pill { padding: 0.3rem 0.75rem; border-radius: 9999px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-weight: 700; }
-        .audit-pill.active { background: #1e293b; border-color: #1e293b; color: #fff; }
-        .audit-tool-btn { padding: 0.4rem 0.75rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-weight: 700; transition: background .15s; }
-        .audit-tool-btn:hover { background: #f1f5f9; }
-        .audit-tool-btn.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
-        .audit-tool-btn.primary:hover { background: #4338ca; }
-        .audit-select { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.3rem 0.5rem; background: #fff; font-weight: 700; color: #334155; outline: none; }
-        .audit-row-btn { font-size: 11px; font-weight: 700; color: #4f46e5; padding: 2px 8px; border-radius: 6px; border: 1px solid #c7d2fe; background: #fff; margin-left: 4px; }
-        .audit-row-btn:hover { background: #eef2ff; }
+        .audit-tab { padding: 0.35rem 0.8rem; font-size: 0.78rem; font-weight: 700; border-radius: 9999px; color: #5c6880; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+        .audit-tab.active { background-color: #1c2b4a; color: white; }
+        .audit-pill { padding: 0.3rem 0.75rem; border-radius: 9999px; border: 1px solid #e1e6ef; background: #fff; color: #5c6880; font-weight: 700; }
+        .audit-pill.active { background: #1c2b4a; border-color: #1c2b4a; color: #fff; }
+        .audit-tool-btn { padding: 0.4rem 0.75rem; border-radius: 0.5rem; border: 1px solid #e1e6ef; background: #fff; color: #46536c; font-weight: 700; transition: background .15s; }
+        .audit-tool-btn:hover { background: #eef1f6; }
+        .audit-tool-btn.primary { background: #1c2b4a; border-color: #1c2b4a; color: #fff; }
+        .audit-tool-btn.primary:hover { background: #2b4a86; }
+        .audit-select { border: 1px solid #e1e6ef; border-radius: 0.5rem; padding: 0.3rem 0.5rem; background: #fff; font-weight: 700; color: #33415c; outline: none; }
+        .audit-row-btn { font-size: 11px; font-weight: 700; color: #1c2b4a; padding: 2px 8px; border-radius: 6px; border: 1px solid #c5d1e6; background: #fff; margin-left: 4px; }
+        .audit-row-btn:hover { background: #eef2f9; }
         .audit-row-btn.danger { color: #e11d48; border-color: #fecdd3; }
         .audit-row-btn.danger:hover { background: #fff1f2; }
-        .si-label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
-        .si-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.5rem 0.6rem; font-size: 0.85rem; outline: none; }
-        .name-tail { margin-left: 3px; font-size: 0.72em; font-weight: 700; color: #94a3b8; letter-spacing: 0.02em; }
-        .si-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+        .si-label { display: block; font-size: 11px; font-weight: 700; color: #5c6880; margin-bottom: 4px; }
+        .si-input { width: 100%; border: 1px solid #b9c2d2; border-radius: 0.5rem; padding: 0.5rem 0.6rem; font-size: 0.85rem; outline: none; }
+        .name-tail { margin-left: 3px; font-size: 0.72em; font-weight: 700; color: #75819a; letter-spacing: 0.02em; }
+        .si-input:focus { border-color: #6b84b0; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
         /* 교육비 영수증 */
-        .rc-month { background: #fff; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 14px 16px; margin-bottom: 14px; }
+        .rc-month { background: #fff; border: 1px solid #e1e6ef; border-radius: 0.75rem; padding: 14px 16px; margin-bottom: 14px; }
         .rc-unmatched { border-color: #fecdd3; background: #fff7f8; }
         .rc-month-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
         .rc-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
         .rc-badge.ok { background: #ecfdf5; color: #047857; }
         .rc-badge.warn { background: #fef2f2; color: #dc2626; }
         .rc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .rc-card { position: relative; border: 1px solid #e2e8f0; border-radius: 0.6rem; overflow: hidden; background: #fff; transition: box-shadow .15s, border-color .15s; }
-        .rc-card:hover { border-color: #a5b4fc; box-shadow: 0 4px 12px rgba(79,70,229,.12); }
+        .rc-card { position: relative; border: 1px solid #e1e6ef; border-radius: 0.6rem; overflow: hidden; background: #fff; transition: box-shadow .15s, border-color .15s; }
+        .rc-card:hover { border-color: #9db0d0; box-shadow: 0 4px 12px rgba(79,70,229,.12); }
         .rc-check { position: absolute; top: 6px; left: 6px; z-index: 1; background: rgba(255,255,255,.9); border-radius: 4px; padding: 2px 3px; line-height: 0; }
-        .rc-check input { width: 16px; height: 16px; accent-color: #4f46e5; cursor: pointer; }
-        .rc-thumb { position: relative; height: 170px; background: #f8fafc; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom: 1px solid #f1f5f9; color: #cbd5e1; font-size: 28px; }
+        .rc-check input { width: 16px; height: 16px; accent-color: #1c2b4a; cursor: pointer; }
+        .rc-thumb { position: relative; height: 170px; background: #f7f8fb; display: flex; align-items: center; justify-content: center; cursor: pointer; border-bottom: 1px solid #eef1f6; color: #b9c2d2; font-size: 28px; }
         .rc-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        .rc-pages { position: absolute; bottom: 4px; right: 4px; font-size: 10px; font-weight: 700; background: #1e293b; color: #fff; border-radius: 4px; padding: 0 4px; }
+        .rc-pages { position: absolute; bottom: 4px; right: 4px; font-size: 10px; font-weight: 700; background: #1c2b4a; color: #fff; border-radius: 4px; padding: 0 4px; }
         .rc-body { padding: 7px 9px 9px; cursor: pointer; }
-        .rc-name { font-size: 13px; font-weight: 800; color: #1e293b; line-height: 1.3; }
-        .rc-sub { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.3; }
+        .rc-name { font-size: 13px; font-weight: 800; color: #1c2b4a; line-height: 1.3; }
+        .rc-sub { font-size: 11px; color: #5c6880; margin-top: 2px; line-height: 1.3; }
         .rcc-page { background: #fff; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 6px; }
-        .rcc-page-no { font-size: 11px; font-weight: 700; color: #94a3b8; margin: 0 2px 4px; }
+        .rcc-page-no { font-size: 11px; font-weight: 700; color: #75819a; margin: 0 2px 4px; }
         .rcc-sheet { position: relative; user-select: none; touch-action: none; cursor: crosshair; }
         .rcc-sheet canvas { display: block; width: 100%; height: auto; }
-        .rcc-box { position: absolute; border: 2px solid #4f46e5; background: rgba(79,70,229,.08); border-radius: 3px; }
-        .rcc-box.done { border-color: #94a3b8; border-style: dashed; background: rgba(148,163,184,.25); }
+        .rcc-box { position: absolute; border: 2px solid #1c2b4a; background: rgba(79,70,229,.08); border-radius: 3px; }
+        .rcc-box.done { border-color: #75819a; border-style: dashed; background: rgba(148,163,184,.25); }
         .rcc-box.drawing { border-style: dashed; }
-        .rcc-tag { position: absolute; top: -1px; left: -1px; max-width: calc(100% - 26px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 3px 0 4px 0; }
-        .rcc-box.done .rcc-tag { background: #64748b; }
-        .rcc-x { position: absolute; z-index: 2; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 9999px; background: #fff; border: 1px solid #cbd5e1; color: #e11d48; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+        .rcc-tag { position: absolute; top: -1px; left: -1px; max-width: calc(100% - 26px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #1c2b4a; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 3px 0 4px 0; }
+        .rcc-box.done .rcc-tag { background: #5c6880; }
+        .rcc-x { position: absolute; z-index: 2; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 9999px; background: #fff; border: 1px solid #b9c2d2; color: #e11d48; font-size: 12px; line-height: 20px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
         .rcc-x:hover { background: #fff1f2; }
-        #rm-preview img { max-width: 100%; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        #rm-preview img { max-width: 100%; border: 1px solid #e1e6ef; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
         .pay-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .pay-table th { font-size: 11px; font-weight: 700; color: #64748b; background: #f8fafc; text-align: left; padding: 7px 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
-        .pay-table td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        .pay-table tr.pay-start td { border-top: 1px solid #e2e8f0; }
-        .pay-table tr.pay-bundle td:first-child { box-shadow: inset 4px 0 0 #6366f1; }
-        .pay-table tr.pay-bundle { background: #f8f8ff; }
-        .pay-table td.pay-side { border-left: 1px solid #f1f5f9; background: #fff; }
-        .pay-table tfoot td { font-weight: 800; background: #f8fafc; border-top: 2px solid #e2e8f0; }
-        .pay-amt { width: 104px; text-align: right; font-weight: 700; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 7px; font-variant-numeric: tabular-nums; outline: none; color: #64748b; }
-        .pay-amt.manual { color: #4338ca; border-color: #a5b4fc; background: #eef2ff; }
-        .pay-amt:focus, .pay-memo:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
-        .pay-memo { width: 100%; min-width: 120px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 7px; outline: none; font-size: 12px; }
+        .pay-table th { font-size: 11px; font-weight: 700; color: #5c6880; background: #f7f8fb; text-align: left; padding: 7px 8px; border-bottom: 1px solid #e1e6ef; white-space: nowrap; }
+        .pay-table td { padding: 6px 8px; border-bottom: 1px solid #eef1f6; vertical-align: middle; }
+        .pay-table tr.pay-start td { border-top: 1px solid #e1e6ef; }
+        .pay-table tr.pay-bundle td:first-child { box-shadow: inset 4px 0 0 #3f5f97; }
+        .pay-table tr.pay-bundle { background: #f8fafd; }
+        .pay-table td.pay-side { border-left: 1px solid #eef1f6; background: #fff; }
+        .pay-table tfoot td { font-weight: 800; background: #f7f8fb; border-top: 2px solid #e1e6ef; }
+        .pay-amt { width: 104px; text-align: right; font-weight: 700; border: 1px solid #e1e6ef; border-radius: 6px; padding: 4px 7px; font-variant-numeric: tabular-nums; outline: none; color: #5c6880; }
+        .pay-amt.manual { color: #2b4a86; border-color: #9db0d0; background: #eef2f9; }
+        .pay-amt:focus, .pay-memo:focus { border-color: #6b84b0; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+        .pay-memo { width: 100%; min-width: 120px; border: 1px solid #e1e6ef; border-radius: 6px; padding: 4px 7px; outline: none; font-size: 12px; }
         .pay-hint { font-size: 10px; font-weight: 700; margin-top: 2px; text-align: right; }
-        .pay-link { color: #a5b4fc; font-size: 11px; margin-left: 6px; padding: 1px 3px; border-radius: 4px; }
-        .pay-link:hover { color: #4f46e5; background: #eef2ff; }
+        .pay-link { color: #9db0d0; font-size: 11px; margin-left: 6px; padding: 1px 3px; border-radius: 4px; }
+        .pay-link:hover { color: #1c2b4a; background: #eef2f9; }
         .pay-img { display: flex; align-items: center; gap: 6px; }
-        .pay-img .thumb { position: relative; width: 44px; height: 56px; border: 1px solid #e2e8f0; border-radius: 4px; background: #f8fafc; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .pay-img .thumb { position: relative; width: 44px; height: 56px; border: 1px solid #e1e6ef; border-radius: 4px; background: #f7f8fb; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; }
         .pay-img .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
         .pay-img .thumb .rc-pages { bottom: 1px; right: 1px; }
-        .pay-img input[type=checkbox] { width: 15px; height: 15px; accent-color: #4f46e5; cursor: pointer; }
+        .pay-img input[type=checkbox] { width: 15px; height: 15px; accent-color: #1c2b4a; cursor: pointer; }
         .rm-alloc { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr auto; gap: 6px; align-items: center; }
         .rm-alloc .si-input { padding: 0.4rem 0.5rem; font-size: 0.8rem; }
 
         /* Tuition Filter Buttons */
-        .tuition-filter-btn { background: white; border-color: #e2e8f0; color: #64748b; }
-        .tuition-filter-btn:hover { border-color: #c7d2fe; color: #4f46e5; }
-        .tuition-filter-btn.active { background: #1e293b; border-color: #1e293b; color: white; }
+        .tuition-filter-btn { background: white; border-color: #e1e6ef; color: #5c6880; }
+        .tuition-filter-btn:hover { border-color: #c5d1e6; color: #1c2b4a; }
+        .tuition-filter-btn.active { background: #1c2b4a; border-color: #1c2b4a; color: white; }
 
         /* 수업료 정산목록 헤더 정렬 화살표 */
         .sort-arrow {
             display: inline-block;
             margin-left: 4px;
-            color: #cbd5e1;
+            color: #b9c2d2;
             cursor: pointer;
             font-size: 11px;
             user-select: none;
@@ -442,9 +460,9 @@
             line-height: 1;
             vertical-align: middle;
         }
-        .sort-arrow:hover { color: #6366f1; }
-        .sort-arrow.active { color: #4f46e5; transform: scale(1.25); }
-        .tuition-row-num { color: #94a3b8; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .sort-arrow:hover { color: #3f5f97; }
+        .sort-arrow.active { color: #1c2b4a; transform: scale(1.25); }
+        .tuition-row-num { color: #75819a; font-weight: 600; font-variant-numeric: tabular-nums; }
 
         /* Status pill (small clickable badge) */
         .status-pill {
@@ -460,33 +478,33 @@
         .status-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
         .status-pill.on { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
         .status-pill.off { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
-        .status-pill.disabled { background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+        .status-pill.disabled { background: #eef1f6; border-color: #e1e6ef; color: #75819a; cursor: not-allowed; }
         .status-pill.disabled:hover { transform: none; box-shadow: none; }
 
         /* ─── 정산 기준 시간표 A/B 토글 ─── */
         .bill-opt-toggle {
             display: inline-flex; gap: 2px;
-            background: #f1f5f9; border: 1px solid #e2e8f0;
+            background: #eef1f6; border: 1px solid #e1e6ef;
             border-radius: 999px; padding: 2px;
         }
         .bill-opt-toggle button {
             min-width: 24px; padding: 2px 8px;
             border-radius: 999px; border: none; background: transparent;
-            font-size: 11px; font-weight: 800; color: #94a3b8;
+            font-size: 11px; font-weight: 800; color: #75819a;
             cursor: pointer; transition: all .15s;
         }
-        .bill-opt-toggle button:hover { color: #475569; background: #e2e8f0; }
-        .bill-opt-toggle button.sel { background: #4f46e5; color: #fff; box-shadow: 0 1px 3px rgba(79,70,229,.35); }
-        .bill-opt-toggle button.sel:hover { background: #4338ca; color: #fff; }
+        .bill-opt-toggle button:hover { color: #46536c; background: #e1e6ef; }
+        .bill-opt-toggle button.sel { background: #1c2b4a; color: #fff; box-shadow: 0 1px 3px rgba(79,70,229,.35); }
+        .bill-opt-toggle button.sel:hover { background: #2b4a86; color: #fff; }
 
         /* ─── 납부 방법 드롭다운 ─── */
         .pay-select {
-            font-size: 0.72rem; font-weight: 700; color: #64748b;
-            background: #fff; border: 1px solid #e2e8f0; border-radius: 6px;
+            font-size: 0.72rem; font-weight: 700; color: #5c6880;
+            background: #fff; border: 1px solid #e1e6ef; border-radius: 6px;
             padding: 4px 6px; cursor: pointer; outline: none; max-width: 108px;
             transition: border-color .15s, background .15s, color .15s;
         }
-        .pay-select:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .pay-select:focus { border-color: #6b84b0; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
         .pay-select.paid { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
         .pay-select.partial { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
         .pay-partial-input {
@@ -496,25 +514,25 @@
             background: #fff; outline: none;
         }
         .pay-partial-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.12); }
-        .pay-partial-rest { font-size: 9.5px; font-weight: 700; color: #94a3b8; margin-top: 2px; }
+        .pay-partial-rest { font-size: 9.5px; font-weight: 700; color: #75819a; margin-top: 2px; }
         /* 결제일 — 교육비 수납부·간편장부에 그대로 쓰인다 */
         .pay-date-input {
             display: block; width: 108px; margin: 4px auto 0;
-            font-size: 0.68rem; font-weight: 700; color: #475569;
-            border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px 4px;
+            font-size: 0.68rem; font-weight: 700; color: #46536c;
+            border: 1px solid #e1e6ef; border-radius: 6px; padding: 2px 4px;
             background: #fff; outline: none;
         }
-        .pay-date-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .pay-date-input:focus { border-color: #6b84b0; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
         .pay-date-input.missing { border-color: #fca5a5; background: #fef2f2; }
         /* 수업료 목록 맨 아래 합계 */
-        #tuition-summary-foot td { background: #f1f5f9; border-top: 2px solid #94a3b8; font-weight: 800; color: #334155; font-variant-numeric: tabular-nums; }
-        #tuition-summary-foot .foot-total { font-size: 1.15rem; font-weight: 900; color: #4338ca; white-space: nowrap; }
+        #tuition-summary-foot td { background: #eef1f6; border-top: 2px solid #75819a; font-weight: 800; color: #33415c; font-variant-numeric: tabular-nums; }
+        #tuition-summary-foot .foot-total { font-size: 1.15rem; font-weight: 900; color: #2b4a86; white-space: nowrap; }
         #tuition-summary-foot .foot-pay { display: flex; justify-content: flex-end; gap: 16px; font-size: 12px; white-space: nowrap; }
         /* 결제 메모 — 납부 방법 옆 버튼, 적어 두면 노란색 + 아래에 한 줄 미리보기 */
         .pay-line { display: inline-flex; align-items: center; gap: 4px; }
         .pay-memo-btn {
-            flex-shrink: 0; white-space: nowrap; font-size: 0.7rem; font-weight: 700; color: #64748b;
-            background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 7px; cursor: pointer;
+            flex-shrink: 0; white-space: nowrap; font-size: 0.7rem; font-weight: 700; color: #5c6880;
+            background: #fff; border: 1px solid #e1e6ef; border-radius: 6px; padding: 4px 7px; cursor: pointer;
             transition: border-color .15s, background .15s, color .15s;
         }
         .pay-memo-btn:hover { border-color: #fcd34d; color: #b45309; }
@@ -526,7 +544,7 @@
         .pay-memo-preview:hover { text-decoration: underline; }
         /* 청구서 할인 항목 여러 줄 */
         .bill-disc-row { display: flex; gap: 8px; align-items: center; width: 100%; }
-        .bill-disc-del { flex-shrink: 0; width: 24px; height: 28px; border-radius: 6px; color: #94a3b8; font-size: 13px; }
+        .bill-disc-del { flex-shrink: 0; width: 24px; height: 28px; border-radius: 6px; color: #75819a; font-size: 13px; }
         .bill-disc-del:hover { color: #dc2626; background: #fef2f2; }
         .bill-disc-add { font-size: 12px; font-weight: 700; color: #dc2626; padding: 4px 8px; border-radius: 6px; border: 1px dashed #fca5a5; }
         .bill-disc-add:hover { background: #fef2f2; }
@@ -534,44 +552,44 @@
         /* Family group row */
         /* ─── 형제 묶음: 진한 헤더 띠 + 왼쪽 굵은 바 + 들여쓴 형제 행 + 앞뒤 여백으로 카드처럼 분리 ─── */
         .family-gap td { height: 12px; padding: 0 !important; border: 0; background: transparent; }
-        .family-group-row td { background: linear-gradient(90deg, #4338ca 0%, #6366f1 100%); color: #fff; padding: 9px 16px; }
+        .family-group-row td { background: linear-gradient(90deg, #2b4a86 0%, #3f5f97 100%); color: #fff; padding: 9px 16px; }
         .family-group-row .fam-names { font-weight: 900; font-size: 13px; letter-spacing: -0.2px; }
         .family-group-row .fam-count { font-size: 11px; font-weight: 700; background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
-        .family-group-row .fam-img-btn { margin-left: 12px; font-size: 10px; font-weight: 700; background: #fff; color: #4338ca; padding: 4px 8px; border-radius: 6px; transition: background .15s; }
-        .family-group-row .fam-img-btn:hover { background: #e0e7ff; }
-        .family-member-row { background: #f8f8ff; }
+        .family-group-row .fam-img-btn { margin-left: 12px; font-size: 10px; font-weight: 700; background: #fff; color: #2b4a86; padding: 4px 8px; border-radius: 6px; transition: background .15s; }
+        .family-group-row .fam-img-btn:hover { background: #e0e7f3; }
+        .family-member-row { background: #f8fafd; }
         .family-member-row td:first-child,
-        .family-total-row td:first-child { box-shadow: inset 6px 0 0 #6366f1; }
+        .family-total-row td:first-child { box-shadow: inset 6px 0 0 #3f5f97; }
         .family-member-row td:last-child,
-        .family-total-row td:last-child { box-shadow: inset -2px 0 0 #c7d2fe; }
-        .family-member-row .fam-branch { display: inline-block; width: 12px; height: 12px; margin: 0 8px 0 -4px; border-left: 2px solid #a5b4fc; border-bottom: 2px solid #a5b4fc; border-bottom-left-radius: 4px; vertical-align: 4px; }
-        .family-total-row { background: #e0e7ff; }
-        .family-total-row td { font-weight: 900; padding: 10px 16px; border-top: 2px solid #a5b4fc; border-bottom: 2px solid #a5b4fc; }
+        .family-total-row td:last-child { box-shadow: inset -2px 0 0 #c5d1e6; }
+        .family-member-row .fam-branch { display: inline-block; width: 12px; height: 12px; margin: 0 8px 0 -4px; border-left: 2px solid #9db0d0; border-bottom: 2px solid #9db0d0; border-bottom-left-radius: 4px; vertical-align: 4px; }
+        .family-total-row { background: #e0e7f3; }
+        .family-total-row td { font-weight: 900; padding: 10px 16px; border-top: 2px solid #9db0d0; border-bottom: 2px solid #9db0d0; }
 
         /* Overlays */
-        .time-input-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.99); border-top: 1px solid #e2e8f0; padding: 1rem; box-shadow: 0 -8px 24px rgba(0,0,0,0.08); transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); z-index: 50; border-radius: 16px 16px 0 0; }
+        .time-input-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.99); border-top: 1px solid #e1e6ef; padding: 1rem; box-shadow: 0 -8px 24px rgba(0,0,0,0.08); transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); z-index: 50; border-radius: 16px 16px 0 0; }
         .time-input-overlay.open { transform: translateY(0); }
-        #multiPasteBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e7ff; padding: 1rem; box-shadow: 0 -4px 20px rgba(99,102,241,0.12); z-index: 60; transform: translateY(120%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
+        #multiPasteBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e7f3; padding: 1rem; box-shadow: 0 -4px 20px rgba(99,102,241,0.12); z-index: 60; transform: translateY(120%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
         #multiPasteBar.active { transform: translateY(0); }
         /* 상호배제: 오버레이가 열린 동안 다중-붙여넣기 바는 반드시 숨김 (DOM 형제 순서상 overlay가 먼저) */
         #inputOverlay.open ~ #multiPasteBar.active { transform: translateY(120%) !important; }
-        #dayPasteBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #ede9fe; padding: 1rem; box-shadow: 0 -4px 20px rgba(139,92,246,0.14); z-index: 60; transform: translateY(130%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
+        #dayPasteBar { position: absolute; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e0e7f3; padding: 1rem; box-shadow: 0 -4px 20px rgba(139,92,246,0.14); z-index: 60; transform: translateY(130%); transition: transform 0.3s ease-out; border-radius: 16px 16px 0 0; }
         #dayPasteBar.active { transform: translateY(0); }
         #inputOverlay.open ~ #dayPasteBar.active { transform: translateY(130%) !important; }
 
         /* Subject Tabs */
-        .subject-tab { padding: 8px 5px; border-radius: 8px 8px 0 0; font-size: 0.68rem; font-weight: 700; color: #64748b; background: #f8fafc; cursor: pointer; border: 1px solid transparent; flex: 1; text-align: center; white-space: nowrap; transition: all 0.15s; }
-        .subject-tab.active-eng { background: #fff; color: #4338ca; border-color: #e0e7ff; border-bottom-color: #fff; }
+        .subject-tab { padding: 8px 5px; border-radius: 8px 8px 0 0; font-size: 0.68rem; font-weight: 700; color: #5c6880; background: #f7f8fb; cursor: pointer; border: 1px solid transparent; flex: 1; text-align: center; white-space: nowrap; transition: all 0.15s; }
+        .subject-tab.active-eng { background: #fff; color: #2b4a86; border-color: #e0e7f3; border-bottom-color: #fff; }
         .subject-tab.active-math { background: #fff; color: #ea580c; border-color: #fed7aa; border-bottom-color: #fff; }
         .subject-tab.active-supp-eng { background: #fff; color: #1e3a8a; border-color: #bfdbfe; border-bottom-color: #fff; }
         .subject-tab.active-supp-math { background: #fff; color: #9a3412; border-color: #fdba74; border-bottom-color: #fff; }
-        .subject-tab.active-spec-eng { background: #fff; color: #5b21b6; border-color: #ddd6fe; border-bottom-color: #fff; }
+        .subject-tab.active-spec-eng { background: #fff; color: #1f3560; border-color: #c5d1e6; border-bottom-color: #fff; }
         .subject-tab.active-spec-math { background: #fff; color: #86198f; border-color: #f5d0fe; border-bottom-color: #fff; }
         .subject-tab.active-oneonone { background: #fff; color: #0f766e; border-color: #99f6e4; border-bottom-color: #fff; }
         .subject-tab.active-custom { background: #fff; color: #dc2626; border-color: #fecaca; border-bottom-color: #fff; }
 
         .time-select { appearance: none; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E"); background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.5em 1.5em; }
-        .student-checkbox:checked + div { border-color: #6366f1; background-color: #eef2ff; color: #4338ca; }
+        .student-checkbox:checked + div { border-color: #3f5f97; background-color: #eef2f9; color: #2b4a86; }
         .btn-delete-student { opacity: 0; transition: opacity 0.2s; }
         .btn-family-link { opacity: 0; transition: opacity 0.2s; }
         .student-card:hover .btn-delete-student,
@@ -579,17 +597,17 @@
         .notice-textarea { background-color: #fffbeb; border-color: #fcd34d; min-height: 80px; }
         .notice-textarea:focus { background-color: #fff; border-color: #f59e0b; }
         .option-tab { padding: 5px 12px; font-size: 0.74rem; font-weight: 700; border-radius: 9999px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
-        .option-tab.active { background-color: #1e293b; color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-        .option-tab.inactive { background-color: white; color: #64748b; border-color: #e2e8f0; }
-        .tuition-input { width: 100%; text-align: right; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; font-size: 0.9rem; color: #334155; outline: none; transition: border-color 0.15s; }
-        .tuition-input:focus { border-color: #818cf8; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
-        .bill-hr-input { width: 42px; text-align: center; border: 1px solid #cbd5e1; border-radius: 5px; padding: 1px 3px; font-size: 11px; font-weight: 700; color: #4f46e5; background: #fff; outline: none; transition: border-color 0.15s; }
-        .bill-hr-input:focus { border-color: #818cf8; box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
-        .tuition-row { padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+        .option-tab.active { background-color: #1c2b4a; color: white; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .option-tab.inactive { background-color: white; color: #5c6880; border-color: #e1e6ef; }
+        .tuition-input { width: 100%; text-align: right; border: 1px solid #e1e6ef; border-radius: 6px; padding: 4px 8px; font-size: 0.9rem; color: #33415c; outline: none; transition: border-color 0.15s; }
+        .tuition-input:focus { border-color: #6b84b0; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .bill-hr-input { width: 42px; text-align: center; border: 1px solid #b9c2d2; border-radius: 5px; padding: 1px 3px; font-size: 11px; font-weight: 700; color: #1c2b4a; background: #fff; outline: none; transition: border-color 0.15s; }
+        .bill-hr-input:focus { border-color: #6b84b0; box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
+        .tuition-row { padding: 6px 0; border-bottom: 1px solid #eef1f6; }
 
         /* 10원 미만 절사 표시 — 관리자만 알아볼 수 있게 아주 작고 흐리게. 청구서 이미지에는 미포함 */
         .trunc-note {
-            font-size: 8px; font-weight: 700; color: #cbd5e1;
+            font-size: 8px; font-weight: 700; color: #b9c2d2;
             margin-left: 3px; vertical-align: super;
             letter-spacing: -0.3px; font-variant-numeric: tabular-nums;
             white-space: nowrap; cursor: help;
@@ -600,34 +618,34 @@
 
         /* Daily View */
         .daily-table { width: 100%; border-collapse: separate; border-spacing: 0; }
-        .daily-row { border-bottom: 1px solid #e9eef6; }
-        .daily-time { width: 80px; background: #f8fafc; border-right: 1px solid #e9eef6; text-align: center; vertical-align: middle; font-size: 0.75rem; font-weight: 700; color: #64748b; padding: 4px; height: 40px; }
+        .daily-row { border-bottom: 1px solid #e1e6ef; }
+        .daily-time { width: 80px; background: #f7f8fb; border-right: 1px solid #e1e6ef; text-align: center; vertical-align: middle; font-size: 0.75rem; font-weight: 700; color: #5c6880; padding: 4px; height: 40px; }
         .daily-content { padding: 4px; background: white; vertical-align: middle; }
         .daily-content-wrap { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 32px; }
 
         /* Weekly Table */
-        .weekly-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e9eef6; border-radius: 10px; overflow: hidden; }
-        .weekly-table th { background: #f8fafc; color: #64748b; font-weight: 700; font-size: 0.78rem; padding: 8px; border-bottom: 1px solid #e9eef6; border-right: 1px solid #e9eef6; }
-        .weekly-table td { vertical-align: top; padding: 4px; border-bottom: 1px solid #e9eef6; border-right: 1px solid #e9eef6; background: white; height: 50px; }
+        .weekly-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e1e6ef; border-radius: 10px; overflow: hidden; }
+        .weekly-table th { background: #f7f8fb; color: #5c6880; font-weight: 700; font-size: 0.78rem; padding: 8px; border-bottom: 1px solid #e1e6ef; border-right: 1px solid #e1e6ef; }
+        .weekly-table td { vertical-align: top; padding: 4px; border-bottom: 1px solid #e1e6ef; border-right: 1px solid #e1e6ef; background: white; height: 50px; }
         .weekly-table tr:last-child td { border-bottom: none; }
         .weekly-table th:last-child, .weekly-table td:last-child { border-right: none; }
-        .weekly-time-cell { background: #f8fafc !important; text-align: center; vertical-align: middle !important; font-weight: 700; color: #94a3b8; font-size: 0.73rem; width: 60px; }
+        .weekly-time-cell { background: #f7f8fb !important; text-align: center; vertical-align: middle !important; font-weight: 700; color: #75819a; font-size: 0.73rem; width: 60px; }
         .student-badge-simple { padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.05); display: inline-block; white-space: nowrap; }
 
         /* Student Card */
-        .student-card { background: white; border: 1px solid #e9eef6; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.2s; }
-        .student-card:hover { box-shadow: 0 8px 24px rgba(99,102,241,0.12); border-color: #c7d2fe; transform: translateY(-2px); }
+        .student-card { background: white; border: 1px solid #e1e6ef; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.2s; }
+        .student-card:hover { box-shadow: 0 8px 24px rgba(99,102,241,0.12); border-color: #c5d1e6; transform: translateY(-2px); }
 
         /* Template Modal */
-        .template-entry-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e9eef6; border-radius: 10px; background: #f8fafc; flex-wrap: wrap; transition: box-shadow 0.15s; }
+        .template-entry-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e1e6ef; border-radius: 10px; background: #f7f8fb; flex-wrap: wrap; transition: box-shadow 0.15s; }
         .template-entry-row:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
         .day-cb { display: none; }
-        .day-cb + span { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e2e8f0; font-size: 0.72rem; font-weight: 700; color: #94a3b8; cursor: pointer; transition: all 0.15s; user-select: none; }
-        .day-cb:checked + span { background: #4f46e5; color: white; border-color: #4f46e5; }
+        .day-cb + span { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e1e6ef; font-size: 0.72rem; font-weight: 700; color: #75819a; cursor: pointer; transition: all 0.15s; user-select: none; }
+        .day-cb:checked + span { background: #1c2b4a; color: white; border-color: #1c2b4a; }
         .day-cb.sun:checked + span { background: #ef4444; border-color: #ef4444; }
         .day-cb.sat:checked + span { background: #3b82f6; border-color: #3b82f6; }
-        .tpl-select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 0.8rem; font-weight: 700; color: #334155; outline: none; background: white; cursor: pointer; transition: border-color 0.15s; }
-        .tpl-select:focus { border-color: #818cf8; }
+        .tpl-select { border: 1px solid #b9c2d2; border-radius: 6px; padding: 4px 8px; font-size: 0.8rem; font-weight: 700; color: #33415c; outline: none; background: white; cursor: pointer; transition: border-color 0.15s; }
+        .tpl-select:focus { border-color: #6b84b0; }
         .tpl-select.tpl-time { padding: 4px 5px; }
 
         /* ============================================ */
@@ -896,18 +914,18 @@
         .exporting .makeup-pill { font-size: 10.5px !important; padding: 1.5px 7px 3px !important; }
         .exporting .makeup-banner { font-size: 11.5px !important; }
         /* ─── 월별 설정: 항목별 저장 버튼 (변경 있으면 진하게, 없으면 '저장됨'으로 흐리게) ─── */
-        .ms-save-btn { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #4f46e5; color: #fff; border: 1px solid #4f46e5; white-space: nowrap; flex-shrink: 0; transition: background .15s; }
-        .ms-save-btn:hover:not(:disabled) { background: #4338ca; }
-        .ms-save-btn:disabled { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; cursor: default; }
+        .ms-save-btn { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; background: #1c2b4a; color: #fff; border: 1px solid #1c2b4a; white-space: nowrap; flex-shrink: 0; transition: background .15s; }
+        .ms-save-btn:hover:not(:disabled) { background: #2b4a86; }
+        .ms-save-btn:disabled { background: #eef1f6; color: #75819a; border-color: #e1e6ef; cursor: default; }
         /* ─── 학생 창 달력: 전달/다음 달 화살표 (저장 이미지에는 안 찍힘) ─── */
-        .smn-btn { width: 28px; height: 28px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; border: 1px solid #e2e8f0; color: #64748b; font-size: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background .15s, color .15s, border-color .15s; }
-        .smn-btn:hover:not(:disabled) { background: #eef2ff; color: #4f46e5; border-color: #c7d2fe; }
+        .smn-btn { width: 28px; height: 28px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; border: 1px solid #e1e6ef; color: #5c6880; font-size: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background .15s, color .15s, border-color .15s; }
+        .smn-btn:hover:not(:disabled) { background: #eef2f9; color: #1c2b4a; border-color: #c5d1e6; }
         .smn-btn:disabled { opacity: .3; cursor: default; box-shadow: none; }
         /* ─── 학생 창 달력 제목 아래: 수업기준일 범위 (네모 = 달력의 파란 칸 색) ─── */
-        .session-range-label { display: flex; align-items: center; gap: 6px; padding-left: 36px; font-size: 11.5px; font-weight: 600; color: #94a3b8; letter-spacing: -0.1px; white-space: nowrap; line-height: 1.4; }
+        .session-range-label { display: flex; align-items: center; gap: 6px; padding-left: 36px; font-size: 11.5px; font-weight: 600; color: #75819a; letter-spacing: -0.1px; white-space: nowrap; line-height: 1.4; }
         .session-range-label:empty { display: none; }
-        .session-range-label .srl-swatch { width: 10px; height: 10px; border-radius: 3px; background: #dbe4ff; border: 1px solid #c7d2fe; flex-shrink: 0; }
-        .session-range-label .srl-dates { color: #64748b; font-variant-numeric: tabular-nums; }
+        .session-range-label .srl-swatch { width: 10px; height: 10px; border-radius: 3px; background: #dbe4ff; border: 1px solid #c5d1e6; flex-shrink: 0; }
+        .session-range-label .srl-dates { color: #5c6880; font-variant-numeric: tabular-nums; }
         .oos-warn { margin: 0 0 12px; padding: 10px 12px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; font-size: 12.5px; color: #9a3412; line-height: 1.5; }
         .oos-warn.hidden { display: none; }
         .oos-warn .oos-head { font-weight: 800; margin-bottom: 6px; }
@@ -919,6 +937,366 @@
         /* ─── 카톡 메시지 버튼 ─── */
         .kakao-btn { background: #FEE500; color: #191919; border: 1px solid #f1d900; }
         .kakao-btn:hover { background: #fada0a; }
+
+        /* ═══════════════════════════════════════════════════════════════
+           새 디자인 (2026-12) — 학부모용 남색 시간표 이미지와 같은 색을 앱 전체에 쓴다
+           영어 = 파랑, 수학 = 주황, 1:1 = 초록 / 정규 = 연하게, 특강 = 진하게, 보강 = 테두리
+           ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --navy: #1c2b4a; --ink: #1b2842; --sub: #5c6880; --line: #e1e6ef; --soft: #eef2f8; --page: #f4f6fa;
+            --e: #2f5191; --eb: #e8eef9; --es: #c8d7f3; --m: #97552b; --mb: #f9ede3; --ms: #f4d2b6;
+            --o: #2c6a5c; --ob: #e3f1ec; --os: #bcdfd3; --side: 344px;
+        }
+        body { background: var(--page); color: var(--ink); letter-spacing: -0.01em; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #c3cad8; border-radius: 4px; }
+        button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .calendar-day:focus-visible { outline: 2px solid #6b8fd0; outline-offset: 2px; }
+        select, input[type="date"], input[type="text"] { background-color: #fff; }
+
+        /* ── 맨 위 메뉴 ── */
+        header.app-bar { background: var(--navy); border-bottom: 0; backdrop-filter: none; }
+        .app-bar #monthSelector { background: transparent; color: #fff; font-size: 20px; font-weight: 800; padding: 2px 4px; border-radius: 6px; outline: none; cursor: pointer; }
+        .app-bar #monthSelector option { color: var(--ink); background: #fff; font-size: 14px; font-weight: 500; }
+        .app-bar .bar-btn { width: 30px; height: 30px; border-radius: 8px; color: #c3d0e8; font-size: 12px; transition: background .15s, color .15s; }
+        .app-bar .bar-btn:hover:not(:disabled) { background: rgba(255,255,255,.12); color: #fff; }
+        .app-bar .bar-btn:disabled { opacity: .3; cursor: default; }
+        .app-bar .bar-sub { font-size: 12px; font-weight: 500; color: #a9b9d6; padding-left: 6px; }
+        .app-bar .nav-tab { color: #c3d0e8; font-size: 15px; font-weight: 600; padding: 8px 15px; border: 0; border-radius: 8px; }
+        .app-bar .nav-tab:hover { color: #fff; background: rgba(255,255,255,.08); }
+        .app-bar .nav-tab.active { color: var(--navy); background: #fff; font-weight: 700; }
+        .app-bar .bar-text { color: #c3d0e8; font-size: 13px; font-weight: 600; padding: 7px 10px; border-radius: 8px; white-space: nowrap; }
+        .app-bar .bar-text:hover { color: #fff; background: rgba(255,255,255,.1); }
+        .app-bar #cloud-status { color: #c3d0e8; font-size: 12px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+        .app-bar #cloud-status .text-emerald-500 { color: #7fd1b0 !important; }
+        .app-bar #cloud-status .text-red-500 { color: #ff9d8a !important; }
+
+        /* ── 버튼: 중요한 것 하나만 남색, 나머지는 흰 바탕 ── */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; border: 1px solid #d3dae6; color: #33415c; transition: background .15s, border-color .15s; }
+        .btn:hover { background: var(--soft); border-color: #b9c4d8; }
+        .btn i { font-size: 12px; color: #6f7b92; }
+        .btn-main { background: var(--navy); border-color: var(--navy); color: #fff; }
+        .btn-main:hover { background: #2b3f69; border-color: #2b3f69; }
+        .btn-main i { color: #c3d0e8; }
+        .bg-indigo-600, #dayPasteBar .day-paste-apply { background-color: var(--navy) !important; box-shadow: none !important; }
+        .bg-indigo-600:hover, #dayPasteBar .day-paste-apply:hover { background-color: #2b3f69 !important; }
+        .btn-quiet { border-color: transparent; background: transparent; color: var(--sub); }
+        .btn-quiet:hover { border-color: transparent; }
+        .btn-warn { color: #b3372a; border-color: #ecc6c0; }
+        .btn-warn:hover { background: #fdf1ef; border-color: #e0a79f; }
+        .btn.kakao-btn { background: #FEE500; border-color: #f1d900; color: #191919; }
+        .btn.kakao-btn i { color: #191919; }
+
+        /* ── 학생 목록 ── */
+        .filter-btn { font-size: 14px !important; }
+        .stu-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; font-size: 17px; font-weight: 700; color: var(--ink); }
+        .stu-head:not(:first-child) { margin-top: 18px; }
+        .stu-head span { font-size: 14px; font-weight: 500; color: var(--sub); }
+        .student-card { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; padding: 16px 18px; cursor: pointer; position: relative; transition: border-color .15s, box-shadow .15s; }
+        .student-card:hover { transform: none; border-color: #9db0d0; box-shadow: 0 4px 14px rgba(28,43,74,.08); }
+        .student-card h3 { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.35; padding-right: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+        .stu-tag { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--soft); color: var(--sub); white-space: nowrap; }
+        .stu-tag.leave { background: #fdf1ef; color: #b3372a; }
+        .stu-hours { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .stu-hours > div { display: flex; align-items: baseline; justify-content: space-between; border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 600; }
+        .stu-hours b { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .stu-hours small { font-size: 12px; font-weight: 500; margin-left: 1px; color: var(--sub); }
+        .stu-hours .e { background: var(--eb); color: var(--e); }
+        .stu-hours .m { background: var(--mb); color: var(--m); }
+        .stu-hours .zero { background: #f4f6fa; color: #8a94a8; }
+        .stu-hours .zero b { color: #8a94a8; }
+
+        /* ── 학생 창: 위 도구줄 ── */
+        .plan-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+        .plan-bar .grp { display: flex; align-items: center; gap: 6px; }
+        .plan-bar .grp-tools { margin-left: auto; }
+        #modalName { font-size: 21px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+        #modalGroup { font-size: 13px; font-weight: 600; color: var(--sub); }
+        .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--soft); border-radius: 9px; }
+        .option-tab { min-width: 34px; padding: 5px 12px; font-size: 13px; font-weight: 600; border: 0; border-radius: 7px; }
+        .option-tab.active { background: #fff; color: var(--navy); font-weight: 700; box-shadow: 0 1px 3px rgba(28,43,74,.16); }
+        .option-tab.inactive { background: transparent; color: var(--sub); border: 0; }
+        #bulkCardBtn.bulk-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+        #bulkCardBtn.bulk-on i { color: #c3d0e8; }
+
+        /* ── 학생 창: 달력 ── */
+        #capture-target-apr { border: 0; box-shadow: none; border-radius: 12px; padding: 14px 16px 18px; }
+        .cal-title { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+        .cal-title .year-title { font-size: 15px; font-weight: 600; color: var(--sub); }
+        .smn-btn { width: 30px; height: 30px; border-radius: 8px; box-shadow: none; border-color: #d3dae6; }
+        .session-range-label { font-size: 13px; padding-left: 2px; color: var(--sub); font-weight: 500; }
+        .session-range-label .srl-dates { color: var(--ink); font-weight: 600; }
+        #stat-apr { background: none; border: 0; box-shadow: none; padding: 0; }
+        .hr-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+        .hr-list > div { font-size: 13px; font-weight: 600; line-height: 1.3; padding: 6px 10px; border-radius: 7px; white-space: nowrap; border: 1px solid transparent; }
+        .hr-list b { font-size: 16px; font-weight: 700; color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums; }
+        .hr-list small { font-size: 12px; font-weight: 600; color: #b3372a; margin-left: 5px; }
+        .hr-e { background: var(--eb); color: var(--e); } .hr-m { background: var(--mb); color: var(--m); } .hr-o { background: var(--ob); color: var(--o); }
+        .hr-e.sp { background: var(--es); color: #213a6b; } .hr-m.sp { background: var(--ms); color: #6d3b1b; } .hr-o.sp { background: var(--os); color: #1f4d43; }
+        .hr-list > .su { background: #fff; } .hr-e.su { border-color: #9db5e0; } .hr-m.su { border-color: #dfb08c; } .hr-o.su { border-color: #93c4b4; }
+
+        .cal-week { font-size: 13px; font-weight: 600; color: var(--sub); }
+        .cal-week .sun { color: #b3372a; } .cal-week .sat { color: var(--e); }
+        .calendar-grid { gap: 5px; }
+        .calendar-day { min-height: 96px; border-radius: 9px; border-color: var(--line); transition: border-color .12s, box-shadow .12s; }
+        .calendar-day:hover:not(.empty) { transform: none; border-color: #8fa5cc; box-shadow: 0 2px 8px rgba(28,43,74,.1); }
+        .calendar-day.readonly { opacity: 1; background: #f7f8fb !important; }
+        .calendar-day.in-session { border-color: #d3dcea; }
+        .calendar-day.in-session .day-header-strip { background: none; }
+        .calendar-day.in-session .day-number { color: var(--ink); }
+        .calendar-day.out-of-session { background: transparent; border-style: dashed; min-height: 40px; }
+        .calendar-day.out-of-session .day-number { color: #8a94a8; font-weight: 500; }
+        .day-header-strip { padding: 5px 5px 2px 8px !important; min-height: 26px; align-items: center !important; }
+        .day-number { font-size: 14px; font-weight: 700; color: var(--ink); }
+        .day-number.text-holiday { color: #b3372a !important; }
+        .day-number.sat { color: var(--e) !important; }
+        .day-note { display: block; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: left; padding: 0 4px; color: var(--sub); word-break: keep-all; }
+        .day-note.holiday { color: #b3372a; }
+        .important-label { font-size: 12px; line-height: 1.35; text-align: left; color: #5d4a9c; font-weight: 600; padding: 0 4px; margin-top: 0; }
+        .important-label.important-hidden { color: #7c879c; font-weight: 500; border-bottom: 0; }
+        .makeup-pill { display: none; }
+        .makeup-banner { margin: 0; background: var(--navy); font-size: 12px; font-weight: 600; box-shadow: none; border-radius: 6px; text-align: left; justify-content: flex-start; padding: 5px 7px; }
+        .calendar-day.makeup-cell { border-color: #8fa5cc; box-shadow: none; }
+        .badge-container { padding: 0 5px 5px; gap: 4px; }
+        .badge { border-radius: 7px; padding: 5px 7px 5px 9px; box-shadow: none; transition: box-shadow .12s; }
+        .badge:hover { box-shadow: 0 0 0 1.5px rgba(28,43,74,.35); }
+        .badge-label { font-size: 12px; font-weight: 600; line-height: 1.3; }
+        .badge-time { font-size: 13.5px; font-weight: 700; line-height: 1.3; margin-top: 0; color: var(--ink); letter-spacing: -0.02em; }
+        .badge-gap { margin: 1px 6px; border-top-color: #c3cad8; }
+        .badge-eng-present, .badge-math-present, .badge-supp-present, .badge-supp-eng-present, .badge-supp-math-present,
+        .badge-spec-present, .badge-spec-eng-present, .badge-spec-math-present, .badge-oneonone-present, .badge-custom-present { border: 1px solid transparent; }
+        .badge-eng-present { background: var(--eb); color: var(--e); }
+        .badge-math-present { background: var(--mb); color: var(--m); }
+        .badge-oneonone-present { background: var(--ob); color: var(--o); }
+        .badge-spec-eng-present { background: var(--es); color: #213a6b; }
+        .badge-spec-math-present { background: var(--ms); color: #6d3b1b; }
+        .badge-spec-present { background: var(--os); color: #1f4d43; }
+        .badge-supp-eng-present { background: #fff; border-color: #9db5e0; color: var(--e); }
+        .badge-supp-math-present { background: #fff; border-color: #dfb08c; color: var(--m); }
+        .badge-supp-present { background: #fff; border-color: #93c4b4; color: var(--o); }
+        .badge-custom-present { background: #eceef3; color: var(--ink); }
+        .badge[class*="-absent"] { background: #fff; border: 1px dashed #b4bccb; }
+        .badge[class*="-absent"] .badge-label { color: #7c879c; }
+        .badge[class*="-absent"] .badge-time { color: #b3372a; font-size: 13px; }
+        .badge-label.badge-label-custom { text-align: left; }
+        .day-add-btn { width: 22px; height: 22px; border-radius: 6px; background: var(--navy); box-shadow: none; }
+        .day-add-btn:hover { background: #2b3f69; transform: none; }
+        .day-copy-btn, .calendar-day:hover .day-copy-btn { height: 22px; border-radius: 6px; background: #5c6880; box-shadow: none; }
+        .calendar-day:hover .day-copy-btn { width: 22px; }
+        .day-copy-btn:hover { background: #46536c; }
+        .badge-del { top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 5px; border: 0; background: #b3372a; box-shadow: none; }
+        /* 지금 시간을 넣고 있는 날 */
+        .calendar-day.editing { border: 1px solid var(--navy); box-shadow: 0 0 0 2px var(--navy); }
+        .calendar-day.multi-selected { background: #dde6f6; border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy); }
+        .calendar-day.multi-selected .day-header-strip { background: none; }
+        .calendar-day.multi-selected .day-number { color: var(--navy); }
+        .calendar-day.multi-selected::after { background: var(--navy); box-shadow: none; }
+        .badge.card-selected { box-shadow: 0 0 0 2px var(--navy); }
+
+        /* ── 학생 창: 공지 칸 ── */
+        #notice-preview-card { order: 5; margin: 6px 0 0 !important; }
+        #notice-edit-section h4 { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+        #notice-edit-section h4 i { display: none; }
+        #notice-edit-section h4 span { font-size: 13px; }
+        .notice-textarea, .personal-notice-textarea { background: #fff !important; border: 1px solid #d3dae6 !important; font-size: 14px !important; line-height: 1.6; color: var(--ink); }
+        .notice-textarea:focus, .personal-notice-textarea:focus { border-color: #6b84b0 !important; }
+        .side-hint { font-size: 14px; line-height: 1.55; color: var(--sub); }
+
+        /* ── 학생 창: 시간 넣는 칸 ── */
+        #selectedDateLabel { font-size: 19px; font-weight: 800; color: var(--ink); }
+        .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 6px; }
+        .subj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+        .subj-grid .subject-tab { padding: 9px 4px; font-size: 14px; font-weight: 600; border-radius: 8px; border: 1px solid #d3dae6; background: #fff; color: #33415c; }
+        .subj-grid .subject-tab:hover { background: var(--soft); }
+        .subj-grid .subject-tab[class*="active-"] { font-weight: 700; border-color: transparent; box-shadow: 0 0 0 2px currentColor; }
+        .subj-grid .active-eng, .subj-grid .active-supp-eng { background: var(--eb); color: var(--e); }
+        .subj-grid .active-math, .subj-grid .active-supp-math { background: var(--mb); color: var(--m); }
+        .subj-grid .active-spec-eng { background: var(--es); color: #213a6b; }
+        .subj-grid .active-spec-math { background: var(--ms); color: #6d3b1b; }
+        .subj-grid .active-oneonone { background: var(--ob); color: var(--o); }
+        .subj-grid .active-custom { background: #eceef3; color: var(--ink); }
+        .time-select { height: 44px; font-size: 17px !important; border-color: #c3cad8 !important; color: var(--ink) !important; background-color: #fff; padding-left: 12px !important; }
+        .slot-chip { font-size: 13px; padding: 6px 11px; border-radius: 8px; }
+        .slot-chip.active { background: var(--navy); border-color: var(--navy); box-shadow: none; }
+        .slot-chip.empty.active { background: var(--soft); border-color: #6b84b0; color: var(--navy); }
+        #subjectSlotBar > span { font-size: 13px !important; color: var(--sub) !important; }
+        .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .copy-row .field-label { width: 100%; margin: 0; }
+        .sheet-x { width: 34px; height: 34px; border-radius: 8px; color: var(--sub); font-size: 17px; flex-shrink: 0; }
+        .sheet-x:hover { background: var(--soft); }
+        .time-input-overlay, #multiPasteBar, #bulkCardBar, #dayPasteBar { border-top-color: var(--line); box-shadow: 0 -8px 24px rgba(28,43,74,.12); padding: 16px; }
+
+        /* 넓은 화면: 입력 칸을 달력 옆에 세워 두어 달력을 가리지 않는다 */
+        @media (min-width: 1024px) {
+            #plannerModal > div { max-width: 1440px; }
+            #calendar-area { padding: 12px; }
+            #calendar-area > .grid { grid-template-columns: minmax(0, 1fr) calc(var(--side) - 24px); gap: 12px; padding-bottom: 0; align-items: start; }
+            #notice-edit-section { position: sticky; top: 0; background: #fff; border-radius: 12px; padding: 16px; }
+            .time-input-overlay, #multiPasteBar, #bulkCardBar, #dayPasteBar {
+                left: auto; right: 0; top: 0; bottom: 0; width: var(--side); overflow-y: auto;
+                border-top: 0; border-left: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 18px 16px;
+                transform: translateX(102%); visibility: hidden; transition: transform .18s ease-out, visibility .18s;
+            }
+            .time-input-overlay.open, #multiPasteBar.active, #bulkCardBar.active, #dayPasteBar.active { transform: none; visibility: visible; }
+            #inputOverlay.open ~ #multiPasteBar.active, #inputOverlay.open ~ #dayPasteBar.active { transform: translateX(102%) !important; visibility: hidden; }
+            .subj-grid { grid-template-columns: repeat(2, 1fr); }
+            #timeInputWrapper { grid-template-columns: 1fr; }
+            #bulkCardBar .flex-wrap > div { flex-basis: 100%; }
+        }
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            .badge { padding: 4px 4px 5px 6px; }
+            .badge-time { font-size: 12px; letter-spacing: -0.03em; }
+            .plan-bar .grp-out { margin-left: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+        /* ── 전체보기 ── */
+        .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+        .panel-title { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+        .panel-desc { font-size: 13px; color: var(--sub); margin-top: 2px; }
+        .sub-tab, .audit-tab { font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 7px; color: var(--sub); }
+        .sub-tab.active, .audit-tab.active { background: #fff; color: var(--navy); font-weight: 700; box-shadow: 0 1px 3px rgba(28,43,74,.16); }
+        .legend { display: flex; flex-wrap: wrap; gap: 5px; }
+        .legend span { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 5px; }
+        .bg-eng { background: var(--eb); color: var(--e); border: 1px solid transparent; }
+        .bg-math { background: var(--mb); color: var(--m); border: 1px solid transparent; }
+        .bg-one { background: var(--ob); color: var(--o); border: 1px solid transparent; }
+        .bg-spec-eng { background: var(--es); color: #213a6b; border: 1px solid transparent; }
+        .bg-spec-math { background: var(--ms); color: #6d3b1b; border: 1px solid transparent; }
+        .bg-spec { background: var(--os); color: #1f4d43; border: 1px solid transparent; }
+        .bg-supp-eng { background: #fff; color: var(--e); border: 1px solid #9db5e0; }
+        .bg-supp-math { background: #fff; color: var(--m); border: 1px solid #dfb08c; }
+        .bg-supp { background: #fff; color: var(--o); border: 1px solid #93c4b4; }
+        .student-badge-simple { font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; box-shadow: none; }
+        #director-content .student-badge-simple { margin: 0; }
+        .daily-table, .weekly-table { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+        .daily-table td { border-bottom: 1px solid var(--line); }
+        .daily-table tr:last-child td { border-bottom: 0; }
+        .daily-time, .weekly-time-cell { font-size: 13px; font-weight: 600; color: var(--sub); background: #f7f8fb !important; font-variant-numeric: tabular-nums; }
+        .weekly-table th { font-size: 14px; color: var(--ink); background: #f7f8fb; padding: 9px 8px; }
+        .weekly-table td { padding: 6px; }
+        .master-day { min-height: 92px; cursor: default; }
+        .master-day:hover:not(.empty) { border-color: var(--line); box-shadow: none; }
+        .master-day-header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; text-align: left; font-size: 14px; color: var(--ink); background: none; border: 0; padding: 6px 8px 2px; }
+        .master-day-header span { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; }
+        .master-day-header.off, .master-day-header.off span { color: #b3372a; }
+        .master-day.quiet { min-height: 40px; background: transparent; border-style: dashed; }
+        .master-day.quiet .master-day-header { color: #8a94a8; font-weight: 500; }
+        .master-split-container { padding: 0 5px 6px; gap: 5px; height: auto; flex-grow: 0; }
+        .master-group-section { flex: none; border: 0; overflow: visible; padding: 5px 6px; gap: 1px 7px; border-radius: 7px; }
+        .master-group-label { font-size: 12px; font-weight: 700; text-align: left; margin: 0; }
+        .bg-elem-section { background: #eaf3f8; } .bg-elem-section .master-group-label { color: #23617d; }
+        .bg-mid-section { background: #eaf4ee; } .bg-mid-section .master-group-label { color: #2c6a4c; }
+        .tiny-name { font-size: 12.5px; font-weight: 500; line-height: 1.4; padding: 0; border: 0; background: none; color: var(--ink); }
+
+        /* ── 수업료 ── */
+        .tuition-filter-btn, .audit-pill { font-size: 13px !important; font-weight: 600; border-radius: 8px; border-color: #d3dae6; color: #33415c; }
+        .tuition-filter-btn b { font-weight: 700; margin-left: 4px; }
+        .tuition-filter-btn.active, .audit-pill.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+        #tuition-summary-view thead th { font-size: 13px; font-weight: 600; color: var(--sub); text-transform: none; white-space: nowrap; }
+        #tuition-summary-view tbody td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #tuition-summary-list-body > tr > td { padding-top: 11px; padding-bottom: 11px; }
+        .status-pill { min-width: 34px; height: 26px; padding: 0 8px; border-radius: 7px; font-size: 13px; font-weight: 700; }
+        .status-pill:hover { transform: none; box-shadow: none; filter: brightness(.96); }
+        .status-pill.on { background: #e3f1ec; border-color: transparent; color: #23604f; }
+        .status-pill.off { background: #fff; border-color: #e0a79f; color: #b3372a; }
+        .bill-opt-toggle { border-radius: 8px; border: 0; background: var(--soft); }
+        .bill-opt-toggle button { border-radius: 6px; font-size: 12px; font-weight: 700; color: #7c879c; }
+        .bill-opt-toggle button.sel { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(28,43,74,.16); }
+        .bill-opt-toggle button.sel:hover { background: #fff; color: var(--navy); }
+        .pay-select, .pay-memo-btn, .pay-date-input { font-size: 13px; font-weight: 600; }
+        .pay-select.paid { background: #e3f1ec; border-color: transparent; color: #23604f; }
+        .pay-memo-preview { font-size: 12px; font-weight: 500; }
+        .trunc-note { font-size: 10px; color: #a3adbf; font-weight: 500; }
+        .family-group-row td { background: #dde6f6; color: var(--navy); }
+        .family-group-row .fam-count { background: #fff; color: var(--navy); }
+        .family-group-row .fam-img-btn { font-size: 12px; color: var(--navy); }
+        .family-member-row, .pay-table tr.pay-bundle { background: #f8fafd; }
+        .family-total-row { background: #eef2f8; }
+        .family-total-row td { border-color: #c5d1e6; border-width: 1px; }
+        .family-member-row td:first-child, .family-total-row td:first-child { box-shadow: inset 4px 0 0 #6b84b0; }
+
+        /* ── 휴대폰 ── */
+        @media (max-width: 1023px) {
+            #notice-edit-section > .side-hint:first-child { display: none; }
+            #notice-edit-section { background: #fff; border-radius: 12px; padding: 16px; }
+            #calendar-area > .grid { gap: 12px; }
+        }
+        @media (max-width: 768px) {
+            .app-bar .bar-row { gap: 4px 8px !important; padding: 6px 0 !important; }
+            .app-bar .bar-nav { width: 100%; overflow-x: auto; order: 9; scrollbar-width: none; }
+            .app-bar .bar-nav::-webkit-scrollbar { display: none; }
+            .app-bar .nav-tab { font-size: 14px; padding: 7px 10px; flex: 1 0 auto; }
+            .app-bar #monthSelector { font-size: 17px; }
+            .app-bar .bar-sub { display: none; }
+            .app-bar .bar-text { font-size: 12px; padding: 7px 8px; }
+            #student-grid { grid-template-columns: 1fr 1fr; gap: 8px !important; }
+            .student-card { padding: 12px; }
+            .student-card h3 { font-size: 16px; padding-right: 44px; }
+            .stu-hours { grid-template-columns: 1fr; gap: 5px; margin-top: 8px; }
+            .stu-hours > div { padding: 4px 9px; }
+            .stu-hours b { font-size: 16px; }
+            .plan-bar { padding: 8px 10px !important; gap: 8px !important; }
+            .plan-bar .grp-tools { margin-left: 0; }
+            .plan-bar .grp-tools, .plan-bar .grp-out { width: 100%; overflow-x: auto; scrollbar-width: none; }
+            .plan-bar .grp-out > .btn { flex: 1; }
+            .plan-bar .btn { font-size: 13px !important; padding: 0 10px !important; }
+            #calendar-area { padding: 6px !important; }
+            #capture-target-apr { padding: 10px 6px !important; }
+            #capture-target-apr h3.cal-title { font-size: 19px; }
+            .cal-head { flex-direction: column; align-items: flex-start !important; gap: 8px; }
+            .hr-list { justify-content: flex-start; }
+            .hr-list > div { padding: 4px 8px; font-size: 12px; } .hr-list b { font-size: 14px; margin-left: 3px; }
+            .calendar-grid { gap: 2px; }
+            .calendar-day { min-height: 66px; border-radius: 6px; }
+            .calendar-day.out-of-session { min-height: 30px; }
+            .day-header-strip { padding: 2px 3px 1px 4px !important; min-height: 18px; }
+            .day-number { font-size: 12px; }
+            .badge-container { padding: 0 2px 2px; gap: 2px; }
+            .badge { padding: 2px 2px 3px 4px; border-radius: 4px; }
+            .badge-label { font-size: 9.5px; line-height: 1.25; letter-spacing: -0.07em; }
+            .makeup-banner { word-break: break-all; letter-spacing: -0.06em; }
+            .time-input-overlay .flex.gap-2 .btn { flex-shrink: 0; min-width: 50px; }
+            .app-bar #cloud-status { font-size: 11px; margin-right: 0; }
+            .badge-time { font-size: 10px; font-weight: 600; letter-spacing: -0.05em; line-height: 1.2; white-space: normal; }
+            .badge-time .bt-dash { display: none; }
+            .badge-time .bt-end { display: block; }
+            .badge[class*="-absent"] .badge-time { font-size: 10px; }
+            .day-note, .important-label { font-size: 10px; padding: 0 2px; line-height: 1.25; }
+            .makeup-banner { font-size: 10px; padding: 3px 3px; } .makeup-banner i { display: none; }
+            .day-add-btn, .day-copy-btn { display: none !important; }
+            .subj-grid .subject-tab { min-width: 0 !important; padding: 10px 2px !important; font-size: 13px !important; }
+            #calendar-area > .grid.pb-40 { padding-bottom: 24px !important; }
+            .calendar-area-open #calendar-area > .grid.pb-40 { padding-bottom: 420px !important; }
+            #director-content .calendar-grid { min-width: 860px; }
+            .master-day { min-height: 80px; } .master-day.quiet { min-height: 34px; }
+            .master-day-header { font-size: 13px; padding: 5px 6px 2px; }
+            .master-group-label { font-size: 11px; } .tiny-name { font-size: 12px; padding: 0; }
+            .student-badge-simple { font-size: 12px; padding: 2px 6px; }
+            .weekly-table { min-width: 560px; }
+            .panel-title { font-size: 18px; }
+        }
+
+        /* ── 저장 이미지(예전 달력 모양): 화면 크기와 상관없이 늘 같은 모양 ── */
+        .exporting .makeup-banner { display: block !important; line-height: 1.5 !important; padding: 3px 7px 6px !important; font-size: 12px !important; }
+        .exporting .calendar-grid { gap: 5px !important; }
+        .exporting .calendar-day { min-height: 96px !important; border-radius: 9px !important; }
+        .exporting .calendar-day.out-of-session { min-height: 40px !important; }
+        .exporting .calendar-day.editing { border-color: #d3dcea !important; box-shadow: none !important; }
+        .exporting .calendar-day.makeup-cell { border-color: #8fa5cc !important; }
+        .exporting .day-header-strip { padding: 3px 5px 3px 8px !important; min-height: 26px !important; }
+        .exporting .day-number { font-size: 14px !important; }
+        .exporting .badge { padding: 3px 7px 7px 9px !important; border-radius: 7px !important; box-shadow: none !important; }
+        .exporting .badge-container { padding: 0 5px 5px !important; gap: 4px !important; }
+        .exporting .badge-label { font-size: 12px !important; line-height: 1.4 !important; }
+        .exporting .badge-time { font-size: 13px !important; line-height: 1.4 !important; margin-top: 0 !important; white-space: nowrap !important; letter-spacing: -0.02em !important; }
+        .exporting .badge-time .bt-dash, .exporting .badge-time .bt-end { display: inline !important; }
+        .exporting .day-note, .exporting .important-label { font-size: 12px !important; padding: 0 4px !important; line-height: 1.4 !important; }
+        .exporting .hr-list > div { font-size: 13px !important; padding: 3px 9px 7px !important; } .exporting .hr-list b { font-size: 16px !important; }
+        .exporting .cal-head { flex-direction: row !important; align-items: center !important; flex-wrap: wrap !important; }
+        .exporting .cal-head #stat-apr { flex: 1 1 100%; } .exporting .hr-list { justify-content: flex-start !important; }
+        .exporting .makeup-pill { display: none !important; }
+        .exporting #notice-preview-card, .exporting#saveimg-export-card #notice-preview-card { order: 0 !important; margin: 0 0 14px !important; }
+        .exporting #session-range-label { padding-left: 0 !important; }
     </style>
 </head>
 <body class="text-slate-700 min-h-screen flex flex-col">
@@ -972,131 +1350,122 @@
         })();
     </script>
 
-    <header class="sticky top-0 z-30">
+    <header class="app-bar sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4">
-            <div class="flex flex-col md:flex-row justify-between items-center py-3 gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
-                        <i class="fa-solid fa-calendar-days text-lg"></i>
-                    </div>
-                    <div>
-                        <select id="monthSelector" onchange="changeMonth(this.value)" class="text-lg font-black leading-tight text-slate-800 bg-transparent outline-none cursor-pointer border-b-2 border-indigo-400 pb-0.5 mb-0.5 hover:text-indigo-600 transition-colors">
-                            <option value="2026-03">2026년 3월 정규반 매니저</option>
-                            <option value="2026-04">2026년 4월 정규반 매니저</option>
-                            <option value="2026-05">2026년 5월 정규반 매니저</option>
-                            <option value="2026-06">2026년 6월 정규반 매니저</option>
-                            <option value="2026-07">2026년 7월 정규반 매니저</option>
-                            <option value="2026-08">2026년 8월 정규반 매니저</option>
-                            <option value="2026-09">2026년 9월 정규반 매니저</option>
-                            <option value="2026-10">2026년 10월 정규반 매니저</option>
-                            <option value="2026-11">2026년 11월 정규반 매니저</option>
-                            <option value="2026-12">2026년 12월 정규반 매니저</option>
-                            <option value="2027-01">2027년 1월 정규반 매니저</option>
-                            <option value="2027-02">2027년 2월 정규반 매니저</option>
-                            <option value="2027-03">2027년 3월 정규반 매니저</option>
-                            <option value="2027-04">2027년 4월 정규반 매니저</option>
-                            <option value="2027-05">2027년 5월 정규반 매니저</option>
-                            <option value="2027-06">2027년 6월 정규반 매니저</option>
-                            <option value="2027-07">2027년 7월 정규반 매니저</option>
-                            <option value="2027-08">2027년 8월 정규반 매니저</option>
-                            <option value="2027-09">2027년 9월 정규반 매니저</option>
-                            <option value="2027-10">2027년 10월 정규반 매니저</option>
-                            <option value="2027-11">2027년 11월 정규반 매니저</option>
-                            <option value="2027-12">2027년 12월 정규반 매니저</option>
+            <div class="bar-row flex flex-wrap items-center py-2.5 gap-x-5 gap-y-2">
+                <div>
+                    <div class="flex items-center">
+                        <button type="button" id="bar-prev" class="bar-btn" onclick="stepMonth(-1)" aria-label="이전 달" title="이전 달"><i class="fa-solid fa-chevron-left"></i></button>
+                        <select id="monthSelector" onchange="changeMonth(this.value)" aria-label="볼 달 고르기">
+                            <option value="2026-03">2026년 3월</option>
+                            <option value="2026-04">2026년 4월</option>
+                            <option value="2026-05">2026년 5월</option>
+                            <option value="2026-06">2026년 6월</option>
+                            <option value="2026-07">2026년 7월</option>
+                            <option value="2026-08">2026년 8월</option>
+                            <option value="2026-09">2026년 9월</option>
+                            <option value="2026-10">2026년 10월</option>
+                            <option value="2026-11">2026년 11월</option>
+                            <option value="2026-12">2026년 12월</option>
+                            <option value="2027-01">2027년 1월</option>
+                            <option value="2027-02">2027년 2월</option>
+                            <option value="2027-03">2027년 3월</option>
+                            <option value="2027-04">2027년 4월</option>
+                            <option value="2027-05">2027년 5월</option>
+                            <option value="2027-06">2027년 6월</option>
+                            <option value="2027-07">2027년 7월</option>
+                            <option value="2027-08">2027년 8월</option>
+                            <option value="2027-09">2027년 9월</option>
+                            <option value="2027-10">2027년 10월</option>
+                            <option value="2027-11">2027년 11월</option>
+                            <option value="2027-12">2027년 12월</option>
                         </select>
-                        <p class="text-[11px] text-slate-400 font-semibold tracking-wide">미래엔영어수학연세학원 · Class &amp; Tuition Manager</p>
+                        <button type="button" id="bar-next" class="bar-btn" onclick="stepMonth(1)" aria-label="다음 달" title="다음 달"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
+                    <p class="bar-sub">미래엔영어수학연세학원</p>
                 </div>
 
-                <div id="cloud-status" class="text-xs px-3 py-1.5 bg-white/80 rounded-full font-bold flex items-center gap-2 border border-slate-200 shadow-sm text-slate-500">
-                    <i class="fa-solid fa-spinner fa-spin"></i> 클라우드 연결 중...
-                </div>
+                <nav class="bar-nav flex gap-1">
+                    <button onclick="switchView('schedule')" id="nav-schedule" class="nav-tab active">시간표</button>
+                    <button onclick="switchView('director')" id="nav-director" class="nav-tab">전체보기</button>
+                    <button onclick="switchView('tuition')" id="nav-tuition" class="nav-tab">수업료</button>
+                    <button onclick="switchView('students')" id="nav-students" class="nav-tab">학생 정보</button>
+                    <button onclick="switchView('audit')" id="nav-audit" class="nav-tab">지도점검</button>
+                </nav>
 
-                <div class="flex bg-slate-100/80 rounded-xl p-1 border border-slate-200/60 shadow-sm">
-                    <button onclick="switchView('schedule')" id="nav-schedule" class="nav-tab rounded-lg active">📅 시간표</button>
-                    <button onclick="switchView('director')" id="nav-director" class="nav-tab rounded-lg">👁️ 전체보기</button>
-                    <button onclick="switchView('tuition')" id="nav-tuition" class="nav-tab rounded-lg">💰 수업료</button>
-                    <button onclick="switchView('students')" id="nav-students" class="nav-tab rounded-lg">👤 학생 정보</button>
-                    <button onclick="switchView('audit')" id="nav-audit" class="nav-tab rounded-lg">🏛️ 지도점검</button>
-                </div>
-
-                <div class="flex gap-2 text-xs">
-                    <button onclick="saveToFile()" class="bg-white/80 border border-slate-200 hover:bg-slate-50 text-slate-600 px-3 py-2 rounded-lg transition font-semibold shadow-sm"><i class="fa-solid fa-download mr-1"></i>백업</button>
-                    <button onclick="document.getElementById('fileInput').click()" class="bg-white/80 border border-slate-200 hover:bg-slate-50 text-slate-600 px-3 py-2 rounded-lg transition font-semibold shadow-sm"><i class="fa-solid fa-upload mr-1"></i>복구</button>
+                <div class="flex items-center gap-1 ml-auto">
+                    <div id="cloud-status" class="mr-2"><i class="fa-solid fa-spinner fa-spin"></i> 클라우드 연결 중...</div>
+                    <button onclick="saveToFile()" class="bar-text">백업</button>
+                    <button onclick="document.getElementById('fileInput').click()" class="bar-text">복구</button>
                     <input type="file" id="fileInput" class="hidden" accept=".json" onchange="loadFromFile(this)">
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow p-4 md:p-8 bg-f1f5f9">
+    <main class="flex-grow p-4 md:p-6">
         <div class="max-w-7xl mx-auto">
             
             <div id="view-schedule" class="view-section active">
-                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
-                    <div class="flex flex-wrap gap-2 bg-white/70 p-1.5 rounded-xl border border-slate-200/80 shadow-sm">
-                        <button onclick="filterGroup('all')" class="filter-btn active bg-slate-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition">전체</button>
-                        <button onclick="filterGroup('Elementary')" class="filter-btn bg-transparent text-slate-500 px-4 py-1.5 rounded-lg text-xs font-bold transition hover:bg-sky-50 hover:text-sky-600">🎒 초등</button>
-                        <button onclick="filterGroup('Middle')" class="filter-btn bg-transparent text-slate-500 px-4 py-1.5 rounded-lg text-xs font-bold transition hover:bg-emerald-50 hover:text-emerald-600">📚 중등</button>
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+                    <div class="flex gap-1">
+                        <button onclick="filterGroup('all')" class="filter-btn active bg-slate-800 text-white px-4 py-1.5 rounded-lg font-semibold transition">전체</button>
+                        <button onclick="filterGroup('Elementary')" class="filter-btn bg-white text-slate-500 px-4 py-1.5 rounded-lg font-semibold transition">초등</button>
+                        <button onclick="filterGroup('Middle')" class="filter-btn bg-white text-slate-500 px-4 py-1.5 rounded-lg font-semibold transition">중등</button>
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="openMonthSettingsModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="공휴일 · 학원 휴무일 · 전체 공지사항 일괄 관리"><i class="fa-solid fa-gear"></i> 월별 설정</button>
-                        <button onclick="openAddStudentModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-indigo-200"><i class="fa-solid fa-plus"></i> 학생 추가</button>
-                        <button onclick="openDeleteStudentModal()" class="bg-white hover:bg-red-50 text-slate-500 hover:text-red-500 border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-user-minus"></i> 퇴원</button>
-                        <button onclick="openLeftStudents()" class="bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-600 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="퇴원한 학생 기록 보기"><i class="fa-solid fa-eye-slash"></i> 퇴원생</button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openLeftStudents()" class="btn btn-quiet" title="퇴원한 학생 기록 보기">퇴원생 보기</button>
+                        <button onclick="openDeleteStudentModal()" class="btn">퇴원 처리</button>
+                        <button onclick="openMonthSettingsModal()" class="btn" title="공휴일 · 학원 휴무일 · 전체 공지사항 일괄 관리"><i class="fa-solid fa-gear"></i>월별 설정</button>
+                        <button onclick="openAddStudentModal()" class="btn btn-main"><i class="fa-solid fa-plus"></i>학생 추가</button>
                     </div>
                 </div>
-                <div id="student-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+                <div id="student-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
             </div>
 
             <div id="view-director" class="view-section">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[85vh]">
-                    <div class="p-4 border-b border-slate-100 flex justify-between items-center shrink-0">
-                        <div class="flex items-center gap-4">
-                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                                <span class="bg-indigo-600 text-white text-xs px-2 py-1 rounded month-label">2026년 4월</span> 전체 시간표
-                            </h2>
-                            <input type="date" id="director-date-picker" class="border rounded px-2 py-1 text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500" onchange="renderDirectorView()">
+                <div class="panel flex flex-col h-[85vh]">
+                    <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <h2 class="panel-title"><span class="month-label">2026년 4월</span> 전체 시간표</h2>
+                            <input type="date" id="director-date-picker" aria-label="볼 날짜" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold outline-none" onchange="renderDirectorView()">
+                            <div class="legend" id="director-legend"><span class="bg-eng">영어</span><span class="bg-spec-eng">특강(영)</span><span class="bg-supp-eng">보강(영)</span><span class="bg-math">수학</span><span class="bg-spec-math">특강(수)</span><span class="bg-supp-math">보강(수)</span><span class="bg-one">1:1</span></div>
                         </div>
-                        <div class="flex gap-1 bg-slate-100 p-1 rounded-full">
-                            <button onclick="setDirectorMode('month')" id="d-btn-month" class="sub-tab active">월별</button>
+                        <div class="seg">
+                            <button onclick="setDirectorMode('month')" id="d-btn-month" class="sub-tab">월별</button>
                             <button onclick="setDirectorMode('week')" id="d-btn-week" class="sub-tab">주별</button>
-                            <button onclick="setDirectorMode('day')" id="d-btn-day" class="sub-tab">일별</button>
+                            <button onclick="setDirectorMode('day')" id="d-btn-day" class="sub-tab active">일별</button>
                         </div>
                     </div>
-                    
-                    <div class="flex-grow overflow-auto p-4 custom-scrollbar bg-slate-50" id="director-content">
+
+                    <div class="flex-grow overflow-auto p-4 custom-scrollbar" id="director-content">
                         </div>
                 </div>
             </div>
 
             <div id="view-tuition" class="view-section">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="panel">
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800"><span class="month-title">4월</span> 수업료 정산 목록</h2>
-                            <p class="text-xs text-slate-500">학생을 클릭하여 상세 내역서 확인 및 작성 (A 기준)</p>
+                            <h2 class="panel-title"><span class="month-title">4월</span> 수업료 정산 목록</h2>
+                            <p class="panel-desc">학생을 클릭하여 상세 내역서 확인 및 작성 (A 기준)</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="openBulkRateModal()" class="text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1"><i class="fa-solid fa-layer-group"></i> 단가 일괄적용</button>
-                            <button onclick="downloadTuitionExcel()" id="btn-excel-download" class="text-xs bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1"><i class="fa-solid fa-file-excel"></i> 엑셀 다운로드</button>
+                            <button onclick="openBulkRateModal()" class="btn"><i class="fa-solid fa-layer-group"></i>단가 일괄적용</button>
+                            <button onclick="downloadTuitionExcel()" id="btn-excel-download" class="btn"><i class="fa-solid fa-file-excel"></i>엑셀 다운로드</button>
                         </div>
                     </div>
 
                     <!-- 필터 + 카운터 + 형제 토글 -->
                     <div class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-3">
-                        <span class="text-xs font-bold text-slate-500 uppercase">필터:</span>
-                        <button onclick="setTuitionFilter('all')" id="tf-all" class="tuition-filter-btn active text-xs px-3 py-1.5 rounded-full font-bold border transition">전체</button>
-                        <button onclick="setTuitionFilter('kakao')" id="tf-kakao" class="tuition-filter-btn text-xs px-3 py-1.5 rounded-full font-bold border transition">📤 카톡 미발송</button>
-                        <button onclick="setTuitionFilter('payapp')" id="tf-payapp" class="tuition-filter-btn text-xs px-3 py-1.5 rounded-full font-bold border transition">💳 결제선생 미입력</button>
-                        <button onclick="setTuitionFilter('unpaid')" id="tf-unpaid" class="tuition-filter-btn text-xs px-3 py-1.5 rounded-full font-bold border transition">💰 미납</button>
-                        <div class="ml-auto flex items-center gap-3 text-[11px]">
-                            <span class="text-slate-600"><span id="cnt-kakao" class="font-black text-rose-600">0</span> 미발송</span>
-                            <span class="text-slate-600"><span id="cnt-payapp" class="font-black text-amber-600">0</span> 결제선생 미입력</span>
-                            <span class="text-slate-600"><span id="cnt-unpaid" class="font-black text-slate-700">0</span> 미납(부분납부 포함)</span>
-                            <label class="flex items-center gap-1.5 cursor-pointer ml-2 pl-3 border-l border-slate-300">
+                        <button onclick="setTuitionFilter('all')" id="tf-all" class="tuition-filter-btn active px-3 py-1.5 border transition">전체</button>
+                        <button onclick="setTuitionFilter('kakao')" id="tf-kakao" class="tuition-filter-btn px-3 py-1.5 border transition">카톡 미발송<b id="cnt-kakao">0</b></button>
+                        <button onclick="setTuitionFilter('payapp')" id="tf-payapp" class="tuition-filter-btn px-3 py-1.5 border transition">결제선생 미입력<b id="cnt-payapp">0</b></button>
+                        <button onclick="setTuitionFilter('unpaid')" id="tf-unpaid" class="tuition-filter-btn px-3 py-1.5 border transition" title="부분납부 포함">미납<b id="cnt-unpaid">0</b></button>
+                        <div class="ml-auto flex items-center text-sm">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
                                 <input type="checkbox" id="sibling-toggle" onchange="renderTuitionList()" class="w-4 h-4 accent-indigo-600">
-                                <span class="font-bold text-slate-700">👨‍👩‍👧 형제 묶음 보기</span>
+                                <span class="font-semibold text-slate-700">형제 묶어 보기</span>
                             </label>
                         </div>
                     </div>
@@ -1116,9 +1485,9 @@
                                     <th class="px-3 py-3 text-right">추가/할인</th>
                                     <th class="px-3 py-3 text-right text-indigo-700 font-bold">총 청구액</th>
                                     <th class="px-3 py-3 text-center" title="수업시간·수업료가 확정된 학생은 O, 특강 신청 미정 등 아직 확정 전이면 클릭해서 X">확정</th>
-                                    <th class="px-3 py-3 text-center">📤 카톡</th>
-                                    <th class="px-3 py-3 text-center">💳 결제선생</th>
-                                    <th class="px-3 py-3 text-center">💰 납부</th>
+                                    <th class="px-3 py-3 text-center">카톡</th>
+                                    <th class="px-3 py-3 text-center">결제선생</th>
+                                    <th class="px-3 py-3 text-center">납부</th>
                                 </tr>
                             </thead>
                             <tbody id="tuition-summary-list-body" class="divide-y divide-slate-100">
@@ -1130,10 +1499,10 @@
             </div>
 
             <div id="view-students" class="view-section">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100">
-                        <h2 class="text-lg font-bold text-slate-800">👤 학생 정보</h2>
-                        <p class="text-xs text-slate-500">재원생·퇴원생 전체 명단입니다. 등록번호·학년·연락처·주소·입원/퇴원일이 지도점검 서류에 그대로 들어갑니다.</p>
+                <div class="panel">
+                    <div class="px-5 py-4 border-b border-slate-100">
+                        <h2 class="panel-title">학생 정보</h2>
+                        <p class="panel-desc">재원생·퇴원생 전체 명단입니다. 등록번호·학년·연락처·주소·입원/퇴원일이 지도점검 서류에 그대로 들어갑니다.</p>
                     </div>
                     <div id="students-toolbar" class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2 text-xs"></div>
                     <div id="students-content" class="p-4 md:p-6 bg-slate-100/60"></div>
@@ -1141,16 +1510,16 @@
             </div>
 
             <div id="view-audit" class="view-section">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
+                <div class="panel">
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row justify-between lg:items-center gap-4">
                         <div>
-                            <h2 class="text-lg font-bold text-slate-800">🏛️ 교육청 지도점검 서류</h2>
-                            <p class="text-xs text-slate-500">👤 학생 정보(퇴원생 포함)와 매달의 시간표·수업료 기록으로 자동 작성됩니다.</p>
+                            <h2 class="panel-title">교육청 지도점검 서류</h2>
+                            <p class="panel-desc">학생 정보(퇴원생 포함)와 매달의 시간표·수업료 기록으로 자동 작성됩니다.</p>
                         </div>
-                        <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-full self-start">
-                            <button onclick="setAuditTab('register')" id="audit-tab-register" class="audit-tab active">📋 수강생 대장</button>
-                            <button onclick="setAuditTab('receipts')" id="audit-tab-receipts" class="audit-tab">🧾 교육비 영수증</button>
-                            <button onclick="setAuditTab('ledger')" id="audit-tab-ledger" class="audit-tab">📒 간편장부</button>
+                        <div class="seg self-start">
+                            <button onclick="setAuditTab('register')" id="audit-tab-register" class="audit-tab active">수강생 대장</button>
+                            <button onclick="setAuditTab('receipts')" id="audit-tab-receipts" class="audit-tab">교육비 영수증</button>
+                            <button onclick="setAuditTab('ledger')" id="audit-tab-ledger" class="audit-tab">간편장부</button>
                         </div>
                     </div>
                     <div id="audit-toolbar" class="px-6 py-3 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2 text-xs"></div>
@@ -1166,52 +1535,47 @@
 
     <div id="plannerModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-2 md:p-4 backdrop-blur-sm opacity-0 transition-opacity duration-200">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[95vh] flex flex-col overflow-hidden relative">
-            <div class="bg-white px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3 shrink-0">
-                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between">
-                    <div class="flex items-center gap-2">
-                        <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition"><i class="fa-solid fa-arrow-left text-slate-400"></i></button>
-                        <div><h2 id="modalName" class="text-xl font-black text-slate-800 leading-none">학생 이름</h2><span id="modalGroup" class="text-xs font-bold text-indigo-500">반 정보</span></div>
-                        <button onclick="openStudentInfoModal(currentStudentId)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition text-slate-400 hover:text-indigo-600" title="학생 정보 (등록번호·생년월일·연락처·주소·입원/퇴원일)"><i class="fa-solid fa-id-card"></i></button>
-                        <button type="button" onclick="openTuitionModal(currentStudentId)" data-html2canvas-ignore class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-xs font-bold text-white whitespace-nowrap transition" title="현재 학생의 청구서 열기">
-                            <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> 청구서
-                        </button>
+            <div class="plan-bar">
+                <div class="grp">
+                    <button onclick="closeModal()" class="sheet-x" aria-label="학생 목록으로" title="학생 목록으로"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h2 id="modalName">학생 이름</h2><span id="modalGroup">반 정보</span>
+                    <button onclick="openStudentInfoModal(currentStudentId)" class="sheet-x" aria-label="학생 정보" title="학생 정보 (등록번호·생년월일·연락처·주소·입원/퇴원일)"><i class="fa-solid fa-id-card"></i></button>
+                </div>
+                <div class="grp">
+                    <div class="seg">
+                        <button onclick="setStudentViewMode('month')" id="s-btn-month" class="option-tab active">월간</button>
+                        <button onclick="setStudentViewMode('week')" id="s-btn-week" class="option-tab inactive">주간</button>
                     </div>
-                    
-                    <div class="flex items-center gap-2 ml-4 flex-wrap">
-                        <div class="flex gap-1 bg-slate-100 p-1 rounded-full border border-slate-200 shadow-sm">
-                            <button onclick="setStudentViewMode('month')" id="s-btn-month" class="option-tab active">월간</button>
-                            <button onclick="setStudentViewMode('week')" id="s-btn-week" class="option-tab inactive">주간</button>
-                        </div>
-                        <div class="flex gap-1 bg-slate-100 p-1 rounded-full border border-slate-200 shadow-sm">
-                            <button onclick="switchOption('A')" id="opt-btn-A" class="option-tab active">A</button>
-                            <button onclick="switchOption('B')" id="opt-btn-B" class="option-tab inactive">B</button>
-                        </div>
+                    <div class="seg" title="시간표 A안 / B안">
+                        <button onclick="switchOption('A')" id="opt-btn-A" class="option-tab active">A</button>
+                        <button onclick="switchOption('B')" id="opt-btn-B" class="option-tab inactive">B</button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-                    <button onclick="importPreviousMonthSchedule()" class="bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm" title="직전 달의 스케줄을 동일 요일에 일괄 적용"><i class="fa-solid fa-clock-rotate-left"></i> <span class="hidden sm:inline">직전 달 불러오기</span></button>
-                    <button onclick="openCopyToModal()" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm"><i class="fa-solid fa-users-viewfinder"></i> 다른 학생 적용</button>
-                    <button onclick="toggleBulkCardMode()" id="bulkCardBtn" class="bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm"><i class="fa-solid fa-square-check"></i> <span class="hidden sm:inline">다중선택</span></button>
-                    <div class="w-px h-6 bg-slate-200 mx-1"></div>
-                    <button onclick="copySchedule()" class="hidden sm:flex bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-bold transition items-center gap-1"><i class="fa-regular fa-copy"></i></button>
-                    <button onclick="pasteSchedule()" class="hidden sm:flex bg-white border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 px-3 py-1.5 rounded-lg text-xs font-bold transition items-center gap-1"><i class="fa-solid fa-paste"></i></button>
-                    <div class="w-px h-6 bg-slate-200 mx-1 hidden sm:block"></div>
-                    <button onclick="openTemplateModal()" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" title="정기 시간표 템플릿"><i class="fa-solid fa-table-list"></i> <span class="hidden sm:inline">정기시간표</span></button>
-                    <button onclick="openKakaoMsgModal(currentStudentId, currentOption)" class="kakao-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" title="학부모 카톡 메시지 만들기"><i class="fa-solid fa-comment"></i> <span class="hidden sm:inline">카톡 메시지</span></button>
-                    <button onclick="openScheduleImageModal()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 transition" id="btn-image-save"><i class="fa-solid fa-camera"></i> <span>이미지</span></button>
+                <div class="grp grp-tools">
+                    <button onclick="importPreviousMonthSchedule()" class="btn btn-quiet" title="직전 달의 스케줄을 동일 요일에 일괄 적용">직전 달 불러오기</button>
+                    <button onclick="openTemplateModal()" class="btn btn-quiet" title="정기 시간표 템플릿">정기시간표</button>
+                    <button onclick="copySchedule()" class="btn btn-quiet" title="이 학생의 시간표 전체 복사">복사</button>
+                    <button onclick="pasteSchedule()" class="btn btn-quiet" title="복사한 시간표 붙여넣기">붙여넣기</button>
+                    <button onclick="openCopyToModal()" class="btn btn-quiet">다른 학생 적용</button>
+                    <button onclick="toggleBulkCardMode()" id="bulkCardBtn" class="btn">여러 개 선택</button>
+                </div>
+                <div class="grp grp-out">
+                    <button type="button" onclick="openTuitionModal(currentStudentId)" data-html2canvas-ignore class="btn" title="현재 학생의 청구서 열기">청구서</button>
+                    <button onclick="openKakaoMsgModal(currentStudentId, currentOption)" class="btn kakao-btn" title="학부모 카톡 메시지 만들기"><i class="fa-solid fa-comment"></i>카톡</button>
+                    <button onclick="openScheduleImageModal()" class="btn btn-main" id="btn-image-save"><i class="fa-solid fa-camera"></i>이미지</button>
                 </div>
             </div>
             <div class="flex-grow overflow-hidden flex flex-col lg:flex-row bg-slate-50 relative">
                 <div class="flex-grow overflow-y-auto p-4 custom-scrollbar" id="calendar-area">
                     <div class="grid grid-cols-1 gap-6 pb-40">
                         <div id="capture-target-apr" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
-                            <div class="flex justify-between items-end mb-3">
+                            <div class="cal-head flex justify-between items-end mb-3 gap-3">
                                 <div class="flex flex-col gap-1 min-w-0">
-                                <h3 class="flex items-center gap-2 font-bold text-lg text-slate-700"><button type="button" id="smn-prev" class="smn-btn" onclick="moveStudentModalMonth(-1)" data-html2canvas-ignore title="이전 달"><i class="fa-solid fa-chevron-left"></i></button><span class="bg-slate-800 text-white text-sm px-2 py-1 rounded year-title">2026</span> <span class="month-title">4월</span><button type="button" id="smn-next" class="smn-btn" onclick="moveStudentModalMonth(1)" data-html2canvas-ignore title="다음 달"><i class="fa-solid fa-chevron-right"></i></button></h3>
+                                <h3 class="cal-title"><button type="button" id="smn-prev" class="smn-btn" onclick="moveStudentModalMonth(-1)" data-html2canvas-ignore title="이전 달"><i class="fa-solid fa-chevron-left"></i></button><span class="year-title">2026</span> <span class="month-title">4월</span><button type="button" id="smn-next" class="smn-btn" onclick="moveStudentModalMonth(1)" data-html2canvas-ignore title="다음 달"><i class="fa-solid fa-chevron-right"></i></button></h3>
                                 <div id="session-range-label" class="session-range-label"></div>
                                 </div>
-                                <div class="print-student-name hidden" style="font-size:1.2rem;font-weight:800;color:#ffffff;background:#4f46e5;background:linear-gradient(135deg,#4338ca,#6366f1);padding:8px 22px;border-radius:9999px;box-shadow:0 4px 12px rgba(67,56,202,0.35);letter-spacing:-0.02em;white-space:nowrap;line-height:1.45;"></div>
-                                <div class="font-bold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg shadow-sm border border-slate-100" id="stat-apr"></div>
+                                <div class="print-student-name hidden" style="font-size:1.2rem;font-weight:800;color:#ffffff;background:#4f46e5;background:#1c2b4a;padding:8px 22px;border-radius:9px;letter-spacing:-0.02em;white-space:nowrap;line-height:1.45;"></div>
+                                <div id="stat-apr"></div>
                             </div>
 
                             <!-- 수업기준일 밖 기록 경고 (시수에는 들어감, 저장 이미지엔 안 찍힘) -->
@@ -1229,92 +1593,86 @@
                             </div>
 
                             <div id="student-month-view">
-                                <div class="calendar-grid text-xs text-slate-400 mb-1 text-center font-bold"><div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div></div>
+                                <div class="calendar-grid cal-week mb-1 text-center"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
                                 <div id="calendar-apr" class="calendar-grid mb-4"></div>
                             </div>
 
                             <div id="student-week-view" class="hidden mb-4 overflow-x-auto">
                                 <div id="student-week-container"></div>
                             </div>
-
-                            <!-- 편집 영역 (저장 이미지에서 제외) -->
-                            <div id="notice-edit-section" class="mt-auto pt-4 border-t border-slate-100">
-                                <div class="text-[11px] font-bold text-slate-400 mb-2 flex items-center gap-1.5 uppercase tracking-wider">
-                                    <i class="fa-solid fa-pen-to-square"></i> 편집 영역 <span class="font-normal normal-case tracking-normal text-slate-300">(이미지 저장 시 자동 제외)</span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-[11px] text-slate-400">
-                                    <span class="font-bold text-slate-500">주요일정 색 구분</span>
-                                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#7c3aed"></span> 이 학생에게 표시 <span class="text-slate-300">(이미지에 포함)</span></span>
-                                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background:#94a3b8"></span> 나만 보기 <span class="text-slate-300">(이미지에서 제외)</span></span>
-                                </div>
-                                <h4 class="text-sm font-bold text-amber-600 mb-2 flex items-center gap-1"><i class="fa-regular fa-comment-dots"></i> Notice (공지사항)</h4>
-                                <textarea id="student-notice" class="notice-textarea w-full text-sm text-slate-700 p-3 rounded-lg border resize-none outline-none transition" rows="3" placeholder="학부모님께 전달할 내용을 입력하세요. (한 줄에 하나씩, '제목 : 내용' 형태 권장)" oninput="saveNotice()"></textarea>
-
-                                <h4 class="text-sm font-bold text-rose-600 mb-2 mt-3 flex items-center gap-1"><i class="fa-solid fa-user-pen"></i> 개인별 안내사항 <span class="text-[11px] font-normal text-slate-400 ml-1">(비워두면 이미지에 표시되지 않음)</span></h4>
-                                <textarea id="student-personal-notice" class="personal-notice-textarea w-full text-sm text-slate-700 p-3 rounded-lg border border-rose-200 bg-rose-50 focus:bg-white focus:border-rose-400 resize-none outline-none transition" rows="2" placeholder="예: 다음 주 시험 대비 보충 진행 예정" oninput="savePersonalNotice()"></textarea>
-                            </div>
+                        </div>
+                        <!-- 공지 편집 (저장 이미지에는 안 들어감). 넓은 화면에서는 날짜를 누르면 이 자리에 시간 입력 칸이 나온다 -->
+                        <div id="notice-edit-section">
+                            <p class="side-hint mb-5">달력에서 날짜를 누르면 이 자리에서 수업 시간을 넣을 수 있습니다.</p>
+                            <h4>공지사항</h4>
+                            <textarea id="student-notice" class="notice-textarea w-full p-3 rounded-lg resize-y outline-none transition" rows="7" placeholder="학부모님께 전달할 내용을 입력하세요. (한 줄에 하나씩, '제목 : 내용' 형태 권장)" oninput="saveNotice()"></textarea>
+                            <h4 class="mt-5">이 학생에게만 전할 말</h4>
+                            <textarea id="student-personal-notice" class="personal-notice-textarea w-full p-3 rounded-lg resize-y outline-none transition" rows="3" placeholder="예: 다음 주 시험 대비 보충 진행 예정" oninput="savePersonalNotice()"></textarea>
+                            <p class="side-hint mt-1" style="font-size:13px">비워 두면 이미지에 나오지 않습니다.</p>
+                            <div class="mt-5 side-hint" style="font-size:13px"><b style="color:#5d4a9c">보라색 일정</b>은 이 학생 이미지에 나오고, <b style="color:#7c879c">회색 일정</b>은 선생님에게만 보입니다.</div>
                         </div>
                     </div>
                 </div>
                 
                 <div id="inputOverlay" class="time-input-overlay flex flex-col gap-0">
-                    <div class="flex justify-between items-center mb-2">
-                        <span id="selectedDateLabel" class="text-sm font-bold text-slate-800">날짜를 선택하세요</span>
-                        <div class="flex gap-2 items-center flex-wrap justify-end">
-                            <button onclick="startMultiSelect(event)" class="text-xs font-bold text-white bg-indigo-500 hover:bg-indigo-600 px-3 py-1.5 rounded transition flex items-center gap-1 shadow-sm" title="이 시간을 같은 학생의 여러 날짜에 복사"><i class="fa-regular fa-copy"></i> 여러 날짜</button>
-                            <button onclick="startDayCopyFromOverlay(event)" class="text-xs font-bold text-white bg-violet-500 hover:bg-violet-600 px-3 py-1.5 rounded transition flex items-center gap-1 shadow-sm" title="이 날짜의 모든 일정을 다른 날짜에 통째로 덮어쓰기"><i class="fa-regular fa-clone"></i> 날짜 통째로</button>
-                            <button onclick="openCopyEntryModal()" class="text-xs font-bold text-white bg-teal-500 hover:bg-teal-600 px-3 py-1.5 rounded transition flex items-center gap-1 shadow-sm" title="이 날짜의 이 시간을 다른 학생들에게 복사"><i class="fa-solid fa-user-group"></i> 다른 학생</button>
-                            <button onclick="closeInputOverlay()" class="text-slate-400 hover:text-slate-600 ml-1"><i class="fa-solid fa-xmark"></i></button>
-                        </div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span id="selectedDateLabel">날짜를 선택하세요</span>
+                        <button onclick="closeInputOverlay()" class="sheet-x" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-                    <div class="flex border-b border-slate-200 mb-4 overflow-x-auto gap-0.5">
+                    <div class="subj-grid">
                         <div class="subject-tab active-eng" id="tab-eng" onclick="setOverlaySubject('eng')">영어</div>
                         <div class="subject-tab" id="tab-math" onclick="setOverlaySubject('math')">수학</div>
-                        <div class="subject-tab" id="tab-supp-eng" onclick="setOverlaySubject('supp_eng')"><span class="text-blue-800">보강(영)</span></div>
-                        <div class="subject-tab" id="tab-supp-math" onclick="setOverlaySubject('supp_math')"><span class="text-orange-700">보강(수)</span></div>
-                        <div class="subject-tab" id="tab-spec-eng" onclick="setOverlaySubject('spec_eng')"><span class="text-purple-600">특강(영)</span></div>
-                        <div class="subject-tab" id="tab-spec-math" onclick="setOverlaySubject('spec_math')"><span class="text-fuchsia-600">특강(수)</span></div>
-                        <div class="subject-tab" id="tab-oneonone" onclick="setOverlaySubject('oneonone')"><span class="text-teal-600">1:1수업</span></div>
-                        <div class="subject-tab border-l border-slate-200 ml-1" id="tab-custom" onclick="setOverlaySubject('custom')"><span><i class="fa-solid fa-pen text-[10px] mr-1"></i>직접입력</span></div>
+                        <div class="subject-tab" id="tab-supp-eng" onclick="setOverlaySubject('supp_eng')">보강(영)</div>
+                        <div class="subject-tab" id="tab-supp-math" onclick="setOverlaySubject('supp_math')">보강(수)</div>
+                        <div class="subject-tab" id="tab-spec-eng" onclick="setOverlaySubject('spec_eng')">특강(영)</div>
+                        <div class="subject-tab" id="tab-spec-math" onclick="setOverlaySubject('spec_math')">특강(수)</div>
+                        <div class="subject-tab" id="tab-oneonone" onclick="setOverlaySubject('oneonone')">1:1수업</div>
+                        <div class="subject-tab" id="tab-custom" onclick="setOverlaySubject('custom')">직접입력</div>
                     </div>
 
                     <div id="subjectSlotBar" class="hidden flex items-center gap-1.5 mb-3 flex-wrap"></div>
 
                     <div id="customInputWrapper" class="hidden mb-3 animate-fade-in">
-                        <label class="text-[10px] font-bold text-red-500 uppercase block mb-1"><i class="fa-solid fa-tag"></i> 달력에 표시될 내용 (예: 중간고사, 휴강)</label>
+                        <label class="field-label" for="customSubjectName">달력에 표시될 내용 (예: 중간고사, 휴강)</label>
                         <input type="text" id="customSubjectName" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="내용을 입력하세요">
                     </div>
 
                     <div id="timeInputWrapper" class="grid grid-cols-2 gap-3 mb-4">
                         <div>
-                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">시작(등원) 시간</label>
+                            <span class="field-label">시작(등원)</span>
                             <div class="flex items-center gap-1">
-                                <select id="inpStart-h" onchange="onTimePartChange('inpStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="inpStart-h" aria-label="시작 시" onchange="onTimePartChange('inpStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
-                                <select id="inpStart-m" onchange="onTimePartChange('inpStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="inpStart-m" aria-label="시작 분" onchange="onTimePartChange('inpStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <input type="hidden" id="inpStart" value="16:00">
                             </div>
                         </div>
                         <div>
-                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">종료(하원) 시간</label>
+                            <span class="field-label">종료(하원)</span>
                             <div class="flex items-center gap-1">
-                                <select id="inpEnd-h" onchange="onTimePartChange('inpEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="inpEnd-h" aria-label="종료 시" onchange="onTimePartChange('inpEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
-                                <select id="inpEnd-m" onchange="onTimePartChange('inpEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="inpEnd-m" aria-label="종료 분" onchange="onTimePartChange('inpEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <input type="hidden" id="inpEnd" value="18:00">
                             </div>
                         </div>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="saveAttendance('present')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-lg text-sm font-bold shadow-md transition">저장</button>
-                        <button onclick="saveAttendance('absent')" class="flex-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 py-3 rounded-lg text-sm font-bold transition">결석</button>
-                        <button onclick="deleteAttendance()" class="px-4 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 rounded-lg transition" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        <button onclick="saveAttendance('present')" class="btn btn-main flex-1" style="min-height:46px;font-size:15px">저장</button>
+                        <button onclick="saveAttendance('absent')" class="btn btn-warn" style="min-height:46px;padding:0 18px;font-size:15px">결석</button>
+                        <button onclick="deleteAttendance()" class="btn" style="min-height:46px" title="삭제" aria-label="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                    </div>
+                    <div class="copy-row mt-5">
+                        <span class="field-label">다른 곳에도 넣기</span>
+                        <button onclick="startMultiSelect(event)" class="btn" title="이 시간을 같은 학생의 여러 날짜에 복사">여러 날짜</button>
+                        <button onclick="startDayCopyFromOverlay(event)" class="btn" title="이 날짜의 모든 일정을 다른 날짜에 통째로 덮어쓰기">날짜 통째로</button>
+                        <button onclick="openCopyEntryModal()" class="btn" title="이 날짜의 이 시간을 다른 학생들에게 복사">다른 학생</button>
                     </div>
                 </div>
                 
-                <div id="multiPasteBar" class="absolute bottom-0 left-0 right-0 bg-white border-t border-indigo-100 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] z-50 transform translate-y-full transition-transform duration-300 flex flex-col gap-3">
+                <div id="multiPasteBar" class="flex flex-col gap-3">
                     <div class="flex justify-between items-center">
-                        <div><span class="text-xs font-bold text-indigo-500 uppercase tracking-wider block mb-0.5">다중 붙여넣기 모드</span><span id="pasteInfo" class="text-sm font-bold text-slate-700"></span></div>
+                        <div><span class="text-xs font-bold text-indigo-500 block mb-0.5">여러 날짜에 넣기</span><span id="pasteInfo" class="text-sm font-bold text-slate-700"></span></div>
                         <button onclick="cancelMultiSelect()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                     </div>
                     <div class="text-xs text-slate-500 bg-indigo-50 p-2 rounded border border-indigo-100 mb-1"><i class="fa-solid fa-circle-info mr-1 text-indigo-400"></i> 달력에서 붙여넣을 날짜들을 클릭하세요.</div>
@@ -1323,30 +1681,30 @@
 
                 <div id="bulkCardBar" class="flex flex-col gap-3">
                     <div class="flex justify-between items-center">
-                        <div><span class="text-xs font-bold text-indigo-500 uppercase tracking-wider block mb-0.5">다중 선택 모드</span><span class="text-sm font-bold text-slate-700"><span id="bulkCount">0</span>개 선택됨</span></div>
+                        <div><span class="text-xs font-bold text-indigo-500 block mb-0.5">여러 개 선택</span><span class="text-sm font-bold text-slate-700"><span id="bulkCount">0</span>개 선택됨</span></div>
                         <button onclick="cancelBulkCardMode()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
                     </div>
                     <div class="text-xs text-slate-500 bg-indigo-50 p-2 rounded border border-indigo-100"><i class="fa-solid fa-circle-info mr-1 text-indigo-400"></i> 달력의 시간 카드를 눌러 선택한 뒤, 시간 변경 또는 삭제하세요.</div>
-                    <div class="flex items-end gap-2">
-                        <div class="flex-1 min-w-0">
-                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">시작</label>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div class="flex-1 min-w-[130px]">
+                            <span class="field-label">시작</span>
                             <div class="flex items-center gap-1">
-                                <select id="bulkStart-h" onchange="onTimePartChange('bulkStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="bulkStart-h" aria-label="시작 시" onchange="onTimePartChange('bulkStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
-                                <select id="bulkStart-m" onchange="onTimePartChange('bulkStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="bulkStart-m" aria-label="시작 분" onchange="onTimePartChange('bulkStart')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <input type="hidden" id="bulkStart" value="16:00">
                             </div>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">종료</label>
+                            <span class="field-label">종료</span>
                             <div class="flex items-center gap-1">
-                                <select id="bulkEnd-h" onchange="onTimePartChange('bulkEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="bulkEnd-h" aria-label="종료 시" onchange="onTimePartChange('bulkEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
-                                <select id="bulkEnd-m" onchange="onTimePartChange('bulkEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
+                                <select id="bulkEnd-m" aria-label="종료 분" onchange="onTimePartChange('bulkEnd')" class="time-select flex-1 min-w-0 border border-slate-300 rounded-lg p-2 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none"></select>
                                 <input type="hidden" id="bulkEnd" value="18:00">
                             </div>
                         </div>
-                        <button onclick="applyBulkEdit()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow transition shrink-0">시간 변경</button>
+                        <button onclick="applyBulkEdit()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 h-11 rounded-lg text-sm font-bold transition grow">시간 변경</button>
                     </div>
                     <button onclick="openBulkCopyToOthersModal()" class="w-full bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 py-3 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2"><i class="fa-solid fa-user-group"></i> 선택 항목을 다른 학생에게 복사</button>
                     <button onclick="applyBulkDelete()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 py-3 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2"><i class="fa-regular fa-trash-can"></i> 선택한 시간 일괄 삭제</button>
@@ -1467,7 +1825,7 @@
                         <div class="flex justify-between"><span class="text-slate-600">영어</span><span class="font-bold text-indigo-600" id="bill-hr-eng">0h</span></div>
                         <div class="flex justify-between"><span class="text-slate-600">수학</span><span class="font-bold text-orange-600" id="bill-hr-math">0h</span></div>
                         <div class="flex justify-between"><span class="text-slate-600">특강(영어)</span><span class="font-bold text-purple-600" id="bill-hr-spec-eng">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">특강(수학)</span><span class="font-bold text-purple-600" id="bill-hr-spec-math">0h</span></div>
+                        <div class="flex justify-between"><span class="text-slate-600">특강(수학)</span><span class="font-bold text-orange-600" id="bill-hr-spec-math">0h</span></div>
                         <div class="flex justify-between"><span class="text-slate-600">1:1 수업</span><span class="font-bold text-teal-600" id="bill-hr-one">0h</span></div>
                         <div class="flex justify-between pt-1 border-t border-slate-200"><span class="text-slate-400">보강</span><span class="font-bold text-amber-600" id="bill-hr-supp">0h</span></div>
                     </div>
@@ -3011,12 +3369,21 @@
             updateStudentMonthNav();
         }
 
+        // 맨 위 달 이름 옆 ◀ ▶
+        function stepMonth(offset) {
+            const keys = Object.keys(window.MONTHS_CONFIG).sort();
+            const next = keys[keys.indexOf(currentMonthKey()) + offset];
+            if (!next) return;
+            document.getElementById('monthSelector').value = next;
+            changeMonth(next);
+        }
+
         // 학생 창 달력 제목 옆 ◀ ▶ — 처음/마지막 달이면 막고, 툴팁에 갈 달 이름
         function updateStudentMonthNav() {
             const keys = Object.keys(window.MONTHS_CONFIG).sort();
             const i = keys.indexOf(currentMonthKey());
             const label = (k) => `${k.slice(0, 4)}년 ${Number(k.slice(5, 7))}월`;
-            [['smn-prev', -1, '이전 달'], ['smn-next', 1, '다음 달']].forEach(([id, off, word]) => {
+            [['smn-prev', -1, '이전 달'], ['smn-next', 1, '다음 달'], ['bar-prev', -1, '이전 달'], ['bar-next', 1, '다음 달']].forEach(([id, off, word]) => {
                 const btn = document.getElementById(id);
                 if (!btn) return;
                 const k = i >= 0 ? keys[i + off] : null;
@@ -3116,6 +3483,7 @@
         function renderDirectorView() {
             const container = document.getElementById('director-content');
             container.innerHTML = '';
+            document.getElementById('director-legend').classList.toggle('hidden', currentDirectorMode === 'month'); // 월별은 이름만 보여 과목 색이 없다
             
             const pickerVal = document.getElementById('director-date-picker').value;
             const date = new Date(pickerVal);
@@ -3241,7 +3609,7 @@
                 if (maxHour < minHour) maxHour = minHour + 1; 
             }
 
-            let tableHtml = `<table class="weekly-table"><thead><tr><th class="weekly-time-cell">Time</th>`;
+            let tableHtml = `<table class="weekly-table"><thead><tr><th class="weekly-time-cell">시간</th>`;
             days.forEach(d => {
                 tableHtml += `<th>${d.name} (${d.dateObj.getMonth()+1}/${d.dateObj.getDate()})</th>`;
             });
@@ -3284,6 +3652,7 @@
         function renderMonthlyDirector(container) {
             const grid = document.createElement('div');
             grid.className = "calendar-grid";
+            grid.innerHTML = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => `<div class="cal-week text-center"><span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</span></div>`).join('');
             
             const allDisplayDates = getMonthDisplayDates();
 
@@ -3304,23 +3673,15 @@
                 const uniqueMid = [...new Set(midStudents.map(e => e.student))];
 
                 const cell = document.createElement('div');
-                cell.className = "calendar-day master-day";
-                
-                let elemHtml = uniqueElem.map(name => `<span class="tiny-name">${name}</span>`).join('');
-                let midHtml = uniqueMid.map(name => `<span class="tiny-name">${name}</span>`).join('');
-
+                // 휴일·휴무 이름은 날짜 옆에, 수업이 없는 날은 낮게
+                const offName = HOLIDAYS.includes(dStr) ? ((HOLIDAY_LABELS[dStr] || '').trim() || '휴일')
+                    : (CLOSURE_DAYS.includes(dStr) ? ((CLOSURE_LABELS[dStr] || '').trim() || '학원 휴무') : '');
+                cell.className = `calendar-day master-day${uniqueElem.length + uniqueMid.length ? '' : ' quiet'}`;
+                const section = (label, cls, names) => names.length
+                    ? `<div class="master-group-section ${cls}"><span class="master-group-label">${label} ${names.length}</span>${names.map(name => `<span class="tiny-name">${name}</span>`).join('')}</div>` : '';
                 cell.innerHTML = `
-                    <div class="master-day-header">${dayDisplay}</div>
-                    <div class="master-split-container">
-                        <div class="master-group-section bg-elem-section">
-                            <span class="master-group-label">초등</span>
-                            ${elemHtml}
-                        </div>
-                        <div class="master-group-section bg-mid-section">
-                            <span class="master-group-label">중등</span>
-                            ${midHtml}
-                        </div>
-                    </div>
+                    <div class="master-day-header${offName || dateObj.getDay() === 0 ? ' off' : ''}">${dayDisplay}<span>${_escapeHtml(offName)}</span></div>
+                    <div class="master-split-container">${section('초등', 'bg-elem-section', uniqueElem)}${section('중등', 'bg-mid-section', uniqueMid)}</div>
                 `;
                 grid.appendChild(cell);
             });
@@ -3343,8 +3704,16 @@
                 }
             });
             
+            let lastGroup = null;
             studentList.forEach(s => {
                 if (currentFilter !== 'all' && groupOf(s) !== currentFilter) return;
+                if (groupOf(s) !== lastGroup) { // 초등 / 중등 제목
+                    lastGroup = groupOf(s);
+                    const head = document.createElement('h2');
+                    head.className = 'stu-head';
+                    head.innerHTML = `${lastGroup === 'Elementary' ? '초등' : '중등'} <span>${studentList.filter(x => groupOf(x) === lastGroup).length}명</span>`;
+                    grid.appendChild(head);
+                }
                 
                 if (!attendanceData[s.id]) attendanceData[s.id] = { 'A': {}, 'B': {} };
                 
@@ -3369,20 +3738,14 @@
                 engHours += engSupp;
                 mathHours += mathSupp;
                 
-                let groupColor = groupOf(s) === 'Elementary' ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700';
-                let groupName = groupOf(s) === 'Elementary' ? '초등' : '중등';
-                
                 const card = document.createElement('div');
-                card.className = "p-5 cursor-pointer flex flex-col gap-3 group relative student-card";
+                card.className = "group student-card";
                 card.onclick = (e) => {
                     if (!e.target.closest('.btn-delete-student')) openModal(s.id);
                 };
 
-                const engPct = Math.min(100, (engHours / 20) * 100);
-                const mathPct = Math.min(100, (mathHours / 20) * 100);
-
-                const familyBadge = s.familyId ? `<span class="ml-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-full" title="형제 연결됨">👨‍👩‍👧 형제</span>` : '';
-                const leaveBadge = s.leaveDate ? `<span class="ml-1 text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-full" title="다음 달부터 숨겨집니다">퇴원 ${Number(s.leaveDate.slice(5,7))}/${Number(s.leaveDate.slice(8,10))}</span>` : '';
+                const familyBadge = s.familyId ? `<span class="stu-tag" title="형제 연결됨">형제</span>` : '';
+                const leaveBadge = s.leaveDate ? `<span class="stu-tag leave" title="다음 달부터 숨겨집니다">퇴원 ${Number(s.leaveDate.slice(5,7))}/${Number(s.leaveDate.slice(8,10))}</span>` : '';
                 card.innerHTML = `
                     <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
                         <button onclick="event.stopPropagation(); openFamilyModal(${s.id})" class="btn-family-link text-slate-300 hover:text-indigo-500 transition w-6 h-6 flex items-center justify-center rounded-full hover:bg-indigo-50" title="형제 연결">
@@ -3392,28 +3755,11 @@
                             <i class="fa-solid fa-xmark text-xs"></i>
                         </button>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl ${groupOf(s) === 'Elementary' ? 'bg-sky-100' : 'bg-emerald-100'} flex items-center justify-center text-base font-black ${groupOf(s) === 'Elementary' ? 'text-sky-600' : 'text-emerald-600'} flex-shrink-0">
-                            ${s.name.charAt(0)}
-                        </div>
-                        <div>
-                            <h3 class="text-base font-black text-slate-800 leading-tight">${_nameHtml(s)}${familyBadge}${leaveBadge}</h3>
-                            <span class="text-[10px] font-bold ${groupColor} px-1.5 py-0.5 rounded-full">${groupName}</span>
-                        </div>
+                    <h3>${_nameHtml(s)}${familyBadge}${leaveBadge}</h3>
+                    <div class="stu-hours">
+                        <div class="e${engHours ? '' : ' zero'}"${engTip}>영어 <span><b>${_h1(engHours)}</b><small>시간</small></span></div>
+                        <div class="m${mathHours ? '' : ' zero'}"${mathTip}>수학 <span><b>${_h1(mathHours)}</b><small>시간</small></span></div>
                     </div>
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-2 text-xs">
-                            <span class="w-8 text-indigo-500 font-bold">영어</span>
-                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-400 rounded-full transition-all" style="width:${engPct}%"></div></div>
-                            <span class="font-bold text-indigo-600 w-8 text-right"${engTip}>${parseFloat(engHours.toFixed(1))}h</span>
-                        </div>
-                        <div class="flex items-center gap-2 text-xs">
-                            <span class="w-8 text-orange-500 font-bold">수학</span>
-                            <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-orange-400 rounded-full transition-all" style="width:${mathPct}%"></div></div>
-                            <span class="font-bold text-orange-600 w-8 text-right"${mathTip}>${parseFloat(mathHours.toFixed(1))}h</span>
-                        </div>
-                    </div>
-                    <div class="text-[10px] text-slate-400 font-medium">클릭하여 시간표 보기 →</div>
                 `;
                 grid.appendChild(card);
             });
@@ -3942,7 +4288,7 @@
                         const trT = document.createElement('tr');
                         trT.className = 'family-total-row';
                         trT.innerHTML = `
-                            <td colspan="4" class="text-indigo-700">💰 가족 합계</td>
+                            <td colspan="4" class="text-indigo-700">가족 합계</td>
                             <td colspan="3" class="text-center text-slate-700">총 ${parseFloat(famHours.toFixed(1))}h</td>
                             <td colspan="2"></td>
                             <td class="text-right text-lg text-indigo-700">${formatNumber(famTotal)}원</td>
@@ -4028,7 +4374,7 @@
             const addDiscStr = (add > 0 || disc > 0)
                 ? `${add > 0 ? `<span class="text-indigo-500">+${formatNumber(add)}</span>` : ''}${(add>0&&disc>0)?'<br>':''}${disc > 0 ? `<span class="text-red-500">-${formatNumber(disc)}</span>` : ''}`
                 : '-';
-            const familyIcon = s.familyId ? '<span class="text-indigo-500 ml-1" title="형제 있음">👨‍👩‍👧</span>' : '';
+            const familyIcon = s.familyId ? '<span class="stu-tag ml-1.5" title="형제 있음">형제</span>' : '';
             // 수업료 확정 여부 — 클릭해서 직접 O/X 전환 (특강 신청 미정 등은 X)
             const confirmPill = _statusPillHtml(t.is_confirmed !== false, 'O', 'X', 'toggleConfirmed', s.id, !hasRates);
             const kakaoPill = _statusPillHtml(t.is_sent_kakao, '✓', '✕', 'toggleSentKakao', s.id, !hasRates);
@@ -5003,9 +5349,11 @@
                 if (isSelected) cellClass += ' multi-selected';
                 const isDayCopySource = isDayPasteMode && dayClipboard && dayClipboard.date === dateStr;
                 if (isDayCopySource) cellClass += ' day-copy-source';
+                if (selectedDate === dateStr) cellClass += ' editing'; // 지금 시간을 넣고 있는 날
                 cell.className = cellClass;
+                cell.dataset.date = dateStr;
 
-                const dayNumColorClass = isHoliday || dayOfWeek===0 ? 'text-holiday' : (dayOfWeek===6 ? 'text-blue-400' : '');
+                const dayNumColorClass = isHoliday || dayOfWeek===0 ? 'text-holiday' : (dayOfWeek===6 ? 'sat' : '');
                 let content = `<div class="day-header-strip w-full flex justify-between items-start p-1"><span class="day-number ${dayNumColorClass}">${dayDisplay}</span><span class="day-head-right">`;
                 if (isMakeupDay) {
                     content += `<span class="makeup-pill">보강일</span>`;
@@ -5023,10 +5371,10 @@
 
                 if (isHoliday) {
                     const holidayLabel = (HOLIDAY_LABELS[dateStr] && HOLIDAY_LABELS[dateStr].trim()) || '휴일';
-                    content += `<span class="text-[10px] text-red-400 font-bold mt-1 text-center break-keep">${_escapeHtml(holidayLabel)}</span>`;
+                    content += `<span class="day-note holiday">${_escapeHtml(holidayLabel)}</span>`;
                 } else if (isClosure) {
                     const closureLabel = (CLOSURE_LABELS[dateStr] && CLOSURE_LABELS[dateStr].trim()) || '학원 휴무';
-                    content += `<span class="text-[10px] text-slate-400 font-bold mt-1 text-center break-keep">${_escapeHtml(closureLabel)}</span>`;
+                    content += `<span class="day-note">${_escapeHtml(closureLabel)}</span>`;
                 }
                 if (isMakeupDay) {
                     const makeupLabel = (MAKEUP_LABELS[dateStr] && MAKEUP_LABELS[dateStr].trim()) || '학원보강일 (사전신청)';
@@ -5077,7 +5425,7 @@
 
                     let timeText = '';
                     if (entry.status === 'present' && baseSubject(entry.type) !== 'custom') {
-                        timeText = `${entry.start}–${entry.end}`;
+                        timeText = `${entry.start}<span class="bt-dash">–</span><span class="bt-end">${entry.end}</span>`; // 휴대폰에서는 두 줄
                     } else if (entry.status === 'absent') {
                         timeText = '결석' + _absentHoursTag(entry);
                     }
@@ -5158,11 +5506,22 @@
             
             setOverlaySubject(defaultSubj);
             document.getElementById('inputOverlay').classList.add('open');
+            _markEditingDay();
+        }
+
+        // 시간을 넣고 있는 날짜 칸에 굵은 테두리
+        function _markEditingDay() {
+            document.getElementById('plannerModal').classList.toggle('calendar-area-open', !!selectedDate);
+            document.querySelectorAll('#calendar-apr .calendar-day').forEach(c => c.classList.toggle('editing', !!selectedDate && c.dataset.date === selectedDate));
+            // 휴대폰: 아래에서 올라온 입력 칸에 날짜가 가리지 않게 달력을 올린다
+            const cell = selectedDate && window.innerWidth < 1024 && document.querySelector('#calendar-apr .calendar-day.editing');
+            if (cell) { const area = document.getElementById('calendar-area'); area.scrollTop += cell.getBoundingClientRect().top - area.getBoundingClientRect().top - 12; }
         }
 
         function closeInputOverlay() {
             document.getElementById('inputOverlay').classList.remove('open');
             selectedDate = null;
+            _markEditingDay();
         }
 
         function setOverlaySubject(subj) {
@@ -5378,29 +5737,19 @@
             
             const apr = calcMonth();
 
-            // 결석이 있으면 시수 뒤에 '(결석2h)' — 예) 수학:14h(결석2h)
-            const ab = (b) => {
-                const h = parseFloat((absent[b] || 0).toFixed(1));
-                return h > 0 ? `<span class="text-rose-500 text-xs md:text-sm font-bold">(결석${h}h)</span>` : '';
+            // 결석이 있으면 시수 뒤에 '결석 2h'
+            const chip = (b, label, cls) => {
+                const ab = parseFloat((absent[b] || 0).toFixed(1));
+                return `<div class="${cls}">${label}<b>${apr[b]}h</b>${ab > 0 ? `<small>결석 ${ab}h</small>` : ''}</div>`;
             };
             // 결석만 있는 과목(출석 0h)도 보이게
             const shown = (b) => apr[b] > 0 || (absent[b] || 0) > 0;
+            apr.supp = apr.supp_other; apr.spec = apr.spec_other;
 
-            let html = `<div class="flex flex-wrap gap-x-3 gap-y-1 justify-end items-center text-sm md:text-base font-extrabold tracking-tight">`;
-            html += `<span class="text-indigo-600">영어:${apr.eng}h${ab('eng')}</span>`;
-            html += `<span class="text-slate-300">|</span>`;
-            html += `<span class="text-orange-600">수학:${apr.math}h${ab('math')}</span>`;
-
-            if(shown('supp_eng')) html += `<span class="text-slate-300">|</span><span class="text-blue-800">보강(영):${apr.supp_eng}h${ab('supp_eng')}</span>`;
-            if(shown('supp_math')) html += `<span class="text-slate-300">|</span><span class="text-orange-700">보강(수):${apr.supp_math}h${ab('supp_math')}</span>`;
-            if(apr.supp_other > 0 || (absent.supp || 0) > 0) html += `<span class="text-slate-300">|</span><span class="text-amber-600">보강:${apr.supp_other}h${ab('supp')}</span>`;
-
-            if(shown('spec_eng')) html += `<span class="text-slate-300">|</span><span class="text-purple-600">특강(영):${apr.spec_eng}h${ab('spec_eng')}</span>`;
-            if(shown('spec_math')) html += `<span class="text-slate-300">|</span><span class="text-fuchsia-600">특강(수):${apr.spec_math}h${ab('spec_math')}</span>`;
-            if(apr.spec_other > 0 || (absent.spec || 0) > 0) html += `<span class="text-slate-300">|</span><span class="text-purple-500">특강:${apr.spec_other}h${ab('spec')}</span>`;
-
-            if(shown('oneonone')) html += `<span class="text-slate-300">|</span><span class="text-teal-600">1:1:${apr.oneonone}h${ab('oneonone')}</span>`;
-
+            let html = `<div class="hr-list">` + chip('eng', '영어', 'hr-e') + chip('math', '수학', 'hr-m');
+            [['spec_eng', '특강(영)', 'hr-e sp'], ['spec_math', '특강(수)', 'hr-m sp'], ['spec', '특강', 'hr-o sp'],
+             ['supp_eng', '보강(영)', 'hr-e su'], ['supp_math', '보강(수)', 'hr-m su'], ['supp', '보강', 'hr-o su'],
+             ['oneonone', '1:1', 'hr-o']].forEach(([b, label, cls]) => { if (shown(b)) html += chip(b, label, cls); });
             html += `</div>`;
             document.getElementById('stat-apr').innerHTML = html;
         }
@@ -5706,7 +6055,7 @@
                 btn.innerHTML = '<i class="fa-solid fa-xmark"></i> <span class="hidden sm:inline">선택 종료</span>';
             } else {
                 btn.classList.remove('bulk-on');
-                btn.innerHTML = '<i class="fa-solid fa-square-check"></i> <span class="hidden sm:inline">다중선택</span>';
+                btn.innerHTML = '여러 개 선택';
             }
         }
 
@@ -8261,8 +8610,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 
             const monthTitle = window.APP_CONFIG.monthTitle;
             let total = 0;
-            let html = `<div style="background:#1e293b; color:white; padding:14px 18px; border-radius:10px 10px 0 0;">
-                <div style="font-size:18px; font-weight:900;">👨‍👩‍👧 형제 통합 수업료 정산서</div>
+            let html = `<div style="background:#1c2b4a; color:white; padding:14px 18px; border-radius:10px 10px 0 0;">
+                <div style="font-size:18px; font-weight:900;">형제 통합 수업료 정산서</div>
                 <div style="font-size:12px; opacity:0.7; margin-top:2px;">${monthTitle} · ${members.length}명</div>
             </div>
             <div style="border:1px solid #e2e8f0; border-top:none; border-radius:0 0 10px 10px; overflow:hidden;">`;
@@ -8274,10 +8623,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 <div style="padding:14px 18px; ${idx > 0 ? 'border-top:1px solid #f1f5f9;' : ''} background:white;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <div>
-                            <span style="font-size:15px; font-weight:900; color:#1e293b;">${s.name}</span>
+                            <span style="font-size:15px; font-weight:900; color:#1c2b4a;">${s.name}</span>
                             <span style="font-size:10px; font-weight:700; color:${groupOf(s) === 'Elementary' ? '#0369a1' : '#047857'}; background:${groupOf(s) === 'Elementary' ? '#e0f2fe' : '#d1fae5'}; padding:2px 6px; border-radius:9999px; margin-left:6px;">${groupOf(s) === 'Elementary' ? '초등' : '중등'}</span>
                         </div>
-                        <span style="font-size:18px; font-weight:900; color:#1e293b;">${formatNumber(calc.grandTotal)}원</span>
+                        <span style="font-size:18px; font-weight:900; color:#1c2b4a;">${formatNumber(calc.grandTotal)}원</span>
                     </div>
                     <div style="font-size:11px; color:#64748b; line-height:1.6;">
                         총 ${parseFloat(calc.totalHours.toFixed(1))}h · 기본 ${formatNumber(calc.baseTuition)}원
@@ -8291,10 +8640,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             });
 
             html += `
-                <div style="background:#eef2ff; padding:16px 18px; border-top:2px solid #c7d2fe;">
+                <div style="background:#e8eef9; padding:16px 18px; border-top:2px solid #c8d7f3;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:14px; font-weight:900; color:#3730a3;">💰 가족 합계</span>
-                        <span style="font-size:24px; font-weight:900; color:#3730a3;">${formatNumber(total)}원</span>
+                        <span style="font-size:14px; font-weight:900; color:#1c2b4a;">가족 합계</span>
+                        <span style="font-size:24px; font-weight:900; color:#1c2b4a;">${formatNumber(total)}원</span>
                     </div>
                 </div>
             </div>`;
@@ -8374,7 +8723,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
     <style>
         .ps-opt { border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:700; text-align:left; transition:background .15s; }
         .ps-opt:hover { background:#f8fafc; }
-        .ps-opt.on { background:#4f46e5; border-color:#4f46e5; color:#fff; }
+        .ps-opt.on { background:#1c2b4a; border-color:#1c2b4a; color:#fff; }
         .ps-opt small { display:block; font-size:11px; font-weight:500; opacity:.85; margin-top:1px; }
         #ps-preview { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; align-items:flex-start; }
         #ps-preview figure { width:min(100%, 350px); }
