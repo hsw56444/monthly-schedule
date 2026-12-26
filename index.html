@@ -996,13 +996,21 @@
         .student-card h3 { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.35; padding-right: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
         .stu-tag { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--soft); color: var(--sub); white-space: nowrap; }
         .stu-tag.leave { background: #fdf1ef; color: #b3372a; }
-        .stu-hours { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .stu-hours { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 12px; }
         .stu-hours > div { display: flex; align-items: baseline; justify-content: space-between; border-radius: 8px; padding: 7px 11px; font-size: 13px; font-weight: 600; }
         .stu-hours b { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
         .stu-hours small { font-size: 12px; font-weight: 500; margin-left: 1px; color: var(--sub); }
         .stu-hours .e { background: var(--eb); color: var(--e); }
         .stu-hours .m { background: var(--mb); color: var(--m); }
+        .stu-hours .x { padding: 4px 11px; border: 1px solid transparent; }
+        .stu-hours .x b { font-size: 16px; }
+        .stu-hours .o { grid-column: 1 / -1; background: var(--ob); color: var(--o); }
+        .stu-hours .e.sp { background: var(--es); color: #213a6b; } .stu-hours .m.sp { background: var(--ms); color: #6d3b1b; } .stu-hours .o.sp { background: var(--os); color: #1f4d43; }
+        .stu-hours .su { background: #fff; } .stu-hours .e.su { border-color: #9db5e0; } .stu-hours .m.su { border-color: #dfb08c; } .stu-hours .o.su { border-color: #93c4b4; }
         .stu-hours .zero { background: #f4f6fa; color: #8a94a8; }
+        .stu-hours .zero small { color: inherit; }
+        .stu-hours .x.zero { background: none; color: #a3abbb; border-color: #eef1f6; font-weight: 500; }
+        .stu-hours .x.zero b { font-weight: 500; color: #a3abbb; }
         .stu-hours .zero b { color: #8a94a8; }
 
         /* ── 학생 창: 위 도구줄 ── */
@@ -1234,6 +1242,8 @@
             .student-card h3 { font-size: 16px; padding-right: 44px; }
             .stu-hours { grid-template-columns: 1fr; gap: 5px; margin-top: 8px; }
             .stu-hours > div { padding: 4px 9px; }
+            .stu-hours .x { padding: 2px 9px; }
+            .stu-hours .x.zero { display: none; }
             .stu-hours b { font-size: 16px; }
             .plan-bar { padding: 8px 10px !important; gap: 8px !important; }
             .plan-bar .grp-tools { margin-left: 0; }
@@ -3704,6 +3714,22 @@
                 }
             });
             
+            // 카드에 보여 줄 출석 시수 — 정규·특강·보강을 따로 센다 (학생 창 위 시수 칸과 같은 기준, 1:1은 카드에 안 보임)
+            const hoursOf = {};
+            studentList.forEach(s => {
+                const sum = { eng: 0, math: 0, spec_eng: 0, spec_math: 0, spec: 0, supp_eng: 0, supp_math: 0, supp: 0 };
+                Object.entries(attendanceData[s.id]?.['A'] || {}).forEach(([d, day]) => {
+                    if (d.startsWith('__') || typeof day !== 'object' || day === null) return;
+                    Object.keys(sum).forEach(base => subjectSlotKeys(base).forEach(k => {
+                        if (day[k] && day[k].status === 'present') sum[base] += day[k].hours || 0;
+                    }));
+                });
+                hoursOf[s.id] = sum;
+            });
+            // 특강·보강 줄은 그 달에 한 명이라도 있으면 모든 카드에 넣어 칸 위치를 맞춘다
+            const hasHours = (kind) => Object.values(hoursOf).some(h => h[`${kind}_eng`] || h[`${kind}_math`]);
+            const showRow = { spec: hasHours('spec'), supp: hasHours('supp') };
+
             let lastGroup = null;
             studentList.forEach(s => {
                 if (currentFilter !== 'all' && groupOf(s) !== currentFilter) return;
@@ -3717,27 +3743,12 @@
                 
                 if (!attendanceData[s.id]) attendanceData[s.id] = { 'A': {}, 'B': {} };
                 
-                // 영어·수학 시수 = 정규 수업 출석 + 그 과목 보강 출석
-                // (결석으로 빠진 시간을 보강으로 채운 만큼 전체 화면에 다시 보이게)
-                let engHours = 0, mathHours = 0, engSupp = 0, mathSupp = 0;
-                const logs = attendanceData[s.id]['A'] || {};
-                const sumPresent = (day, base) => subjectSlotKeys(base).reduce((t, k) =>
-                    t + ((day[k] && day[k].status === 'present') ? (day[k].hours || 0) : 0), 0);
+                const h = hoursOf[s.id];
+                const cell = (cls, label, v) => `<div class="${cls}${v ? '' : ' zero'}">${label} <span>${v || !cls.includes('x ') ? `<b>${parseFloat(v.toFixed(1))}</b><small>시간</small>` : '<b>–</b>'}</span></div>`;
+                // 과목이 정해지지 않은 예전 특강·보강은 있는 학생에게만 한 줄로
+                const row = (kind, label, cls) => (showRow[kind] ? cell(`e ${cls}`, `${label}(영)`, h[`${kind}_eng`]) + cell(`m ${cls}`, `${label}(수)`, h[`${kind}_math`]) : '')
+                    + (h[kind] ? cell(`o ${cls}`, label, h[kind]) : '');
 
-                Object.keys(logs).forEach(d => {
-                    if (d.startsWith('__')) return;
-                    if (typeof logs[d] !== 'object' || logs[d] === null) return;
-                    engHours += sumPresent(logs[d], 'eng');
-                    mathHours += sumPresent(logs[d], 'math');
-                    engSupp += sumPresent(logs[d], 'supp_eng');
-                    mathSupp += sumPresent(logs[d], 'supp_math');
-                });
-                const _h1 = (v) => parseFloat(v.toFixed(1));
-                const engTip = engSupp > 0 ? ` title="영어 ${_h1(engHours)}h + 보강 ${_h1(engSupp)}h"` : '';
-                const mathTip = mathSupp > 0 ? ` title="수학 ${_h1(mathHours)}h + 보강 ${_h1(mathSupp)}h"` : '';
-                engHours += engSupp;
-                mathHours += mathSupp;
-                
                 const card = document.createElement('div');
                 card.className = "group student-card";
                 card.onclick = (e) => {
@@ -3757,8 +3768,8 @@
                     </div>
                     <h3>${_nameHtml(s)}${familyBadge}${leaveBadge}</h3>
                     <div class="stu-hours">
-                        <div class="e${engHours ? '' : ' zero'}"${engTip}>영어 <span><b>${_h1(engHours)}</b><small>시간</small></span></div>
-                        <div class="m${mathHours ? '' : ' zero'}"${mathTip}>수학 <span><b>${_h1(mathHours)}</b><small>시간</small></span></div>
+                        ${cell('e', '영어', h.eng)}${cell('m', '수학', h.math)}
+                        ${row('spec', '특강', 'x sp')}${row('supp', '보강', 'x su')}
                     </div>
                 `;
                 grid.appendChild(card);
