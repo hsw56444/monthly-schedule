@@ -1991,6 +1991,7 @@
                             <b id="bill-sum-supp">0원</b>
                             <small id="bill-cal-supp" class="cal hidden"></small>
                         </div>
+                        <p id="bill-makeup-note" class="text-sm text-slate-600 pt-2 hidden"></p>
                     </div>
 
                     <div class="bill-extra">
@@ -4285,6 +4286,7 @@
 
             _updateSortArrowActive();
             _renderTuitionFoot();
+            _mkRefreshBills();
 
             // 카운터 집계 (필터와 무관하게 전체 기준)
             let cntKakao = 0, cntPayapp = 0, cntUnpaid = 0;
@@ -4603,6 +4605,7 @@
             document.getElementById('billStudentName').textContent = s.name;
             
             const bh = getBillableHours(id);
+            _mkRefreshBills();
 
             // 정산 기준 시간표(A/B) 버튼 상태
             _syncBillOptionUI(id);
@@ -4728,6 +4731,9 @@
                 edited = edited || diff;
             });
             document.getElementById('btn-bill-reset').classList.toggle('hidden', !edited);
+            const mkNote = document.getElementById('bill-makeup-note');
+            mkNote.innerHTML = [cal.made ? `결석을 보강한 ${cal.made}시간은 원래 과목 시간에 들어 있습니다.` : '', cal.prior ? `지난달 결석을 보강한 ${cal.prior}시간은 지난달 수업료에 들어 있어 뺐습니다.` : ''].filter(Boolean).join('<br>');
+            mkNote.classList.toggle('hidden', !mkNote.innerHTML);
 
             // 총 납부 금액은 10원 미만 절사 (절사된 자투리는 작은 마커로만 표시 · 이미지엔 미포함)
             const rawTotal = Math.round(hEng * rEng + hMath * rMath + hSpecEng * rSpecEng + hSpecMath * rSpecMath + hOne * rOne + hSupp * rSupp + add - disc);
@@ -4763,6 +4769,12 @@
             _billPreviewSoon();
         }
 
+        // 정산 시수 칸을 지금 값으로 다시 채운다 (직접 고친 시수는 그대로)
+        function _fillBillHours(id) {
+            const h = getBillableHours(id);
+            [['eng', h.eng], ['math', h.math], ['spec-eng', h.spec_eng], ['spec-math', h.spec_math], ['one', h.oneonone], ['supp', h.supp]].forEach(([k, v]) => { document.getElementById(`bill-hr-input-${k}`).value = v; });
+            calcBillTotal();
+        }
         // 정산 시수를 달력 입력 시수로 초기화
         function resetBillHours() {
             const cal = getBillableHours(currentStudentId).cal;
@@ -4917,19 +4929,38 @@
             return [of(t && t.rate_spec_eng), of(t && t.rate_spec_math)];
         }
 
-        function getHoursFromLogs(logs) {
+        // ctx { sid, mk, opt } 를 주면 결석과 이어진 보강은 '보강'이 아니라 결석한 과목의 시수로, 결석한 달에 센다.
+        //  · 결석: 보강을 잡아 둔 만큼(다음 달에 잡은 것도) 원래 과목에 더한다 → 수업료가 줄지 않는다
+        //  · 보강: 결석분만큼은 세지 않는다(두 번 받지 않게). 결석보다 길게 잡은 시간만 '보강'으로 남는다
+        function getHoursFromLogs(logs, ctx) {
             let h = { eng: 0, math: 0, supp: 0, spec_eng: 0, spec_math: 0, oneonone: 0 };
+            let made = 0, prior = 0;   // 원래 과목에 더한 시간 / 지난달 결석분이라 뺀 시간
             for(let d in logs) {
                 if (d.startsWith('__')) continue; // __notice 등 메타키 제외
                 if (typeof logs[d] !== 'object' || logs[d] === null) continue;
                 ALL_SUBJECT_KEYS.forEach(key => {
                     const e = logs[d][key];
-                    if (!e || e.status !== 'present') return;
+                    if (!e) return;
                     const bucket = _billBucketOf(key);
-                    if (bucket) h[bucket] += (e.hours || 0);
+                    if (!bucket) return;
+                    if (ctx && e.status === 'absent' && e.aid && !e.of) {
+                        const got = _mkSum(_mkLinks(ctx.sid, ctx.opt, ctx.mk, e.aid)), miss = _absentHours(e);
+                        const add = miss > 0 ? Math.min(miss, got) : got;
+                        h[bucket] += add; made += add;
+                        return;
+                    }
+                    if (e.status !== 'present') return;
+                    let hr = e.hours || 0;
+                    if (ctx && e.of) {
+                        const own = _mkCovered(logs, ctx, d, key, e);
+                        hr -= own;
+                        if (e.of.m !== ctx.mk) prior += own;
+                    }
+                    h[bucket] += hr;
                 });
             }
             return {
+                made: parseFloat(made.toFixed(1)), prior: parseFloat(prior.toFixed(1)),
                 eng: parseFloat(h.eng.toFixed(1)),
                 math: parseFloat(h.math.toFixed(1)),
                 supp: parseFloat(h.supp.toFixed(1)),
@@ -4949,7 +4980,7 @@
         function getBillableHours(id) {
             const opt = getBillOption(id);
             const logs = (attendanceData[id] && attendanceData[id][opt]) ? attendanceData[id][opt] : {};
-            const cal = getHoursFromLogs(logs);
+            const cal = getHoursFromLogs(logs, { sid: id, mk: _calcMonthKey || currentMonthKey(), opt });
             const ov = (tuitionData[id] && tuitionData[id].hours) || {};
             // 방학특강 청구서가 있는 달이면 특강은 그쪽에서 받는다 → 정규 청구서의 특강은 0시간 (이중 청구 방지)
             let special = null;
@@ -5820,7 +5851,8 @@
         const _mkMonthName = mk => `${Number(mk.slice(5))}월`;
 
         function _mkAtt(mk) {
-            if (mk === currentMonthKey()) return attendanceData;
+            if (_calcMonthKey && mk === _calcMonthKey) return attendanceData;   // _withMonthData 로 바꿔 끼운 달
+            if (mk === currentMonthKey()) return _calcLive || attendanceData;
             if (!_mkCache[mk]) {
                 let a = null;
                 try { a = JSON.parse(localStorage.getItem(`regularClassData_${window.MONTHS_CONFIG[mk].dbName}`)); } catch (e) {}
@@ -5845,6 +5877,47 @@
             return out;
         }
         const _mkSum = L => L.reduce((a, x) => a + x.h, 0);
+        // 이 보강 가운데 결석분(원래 수업료에 이미 들어 있는 시간). 먼저 잡은 보강부터 채운다
+        function _mkCovered(logs, ctx, d, key, e) {
+            const hr = e.hours || 0;
+            let miss = e.of.h || 0;
+            if (e.of.m === ctx.mk) {   // 같은 달 결석이면 지금 카드로 확인 — 결석이 없어졌으면 그냥 보강
+                const day = logs[e.of.d] || {}, a = Object.keys(day).map(k => day[k]).find(x => x && x.status === 'absent' && x.aid === e.of.id && !x.of);
+                if (!a) return 0;
+                miss = _absentHours(a);
+            }
+            if (!(miss > 0)) return hr;   // 빠진 시간을 모르는 예전 결석
+            const L = _mkLinks(ctx.sid, ctx.opt, e.of.m, e.of.id), i = L.findIndex(x => x.d === d && x.k === key);
+            return Math.max(0, Math.min(hr, miss - _mkSum(i > 0 ? L.slice(0, i) : [])));
+        }
+        // 보강을 다 못 찾은 결석이 있으면 뒤 두 달을 받아 둔다 — 다른 기기에서 다음 달에 잡았을 수 있다. 새로 받았으면 true
+        async function _mkFetchLater(mk, att) {
+            const keys = Object.keys(window.MONTHS_CONFIG).sort(), i = keys.indexOf(mk);
+            if (i < 0 || !window.isCloudOnline || !window.fetchMonthDataOnce) return false;
+            const open = Object.keys(att || {}).some(sid => ['A', 'B'].some(o => {
+                const logs = (att[sid] || {})[o] || {};
+                return Object.keys(logs).some(d => !d.startsWith('__') && logs[d] && ALL_SUBJECT_KEYS.some(k => {
+                    const e = logs[d][k];
+                    return e && e.status === 'absent' && e.aid && !e.of && _mkSum(_mkLinks(Number(sid), o, mk, e.aid)) < (_absentHours(e) || 0.1) - 0.01;
+                }));
+            }));
+            const want = open ? keys.slice(i + 1, i + 3).filter(k => k !== currentMonthKey() && Date.now() - (_mkFetched[k] || 0) > 60000) : [];
+            want.forEach(k => { _mkFetched[k] = Date.now(); });
+            const got = await Promise.all(want.map(async k => {
+                const data = await window.fetchMonthDataOnce(window.MONTHS_CONFIG[k].dbName);
+                if (data) _mkCache[k] = data.attendance || {};
+                return !!data;
+            }));
+            return got.some(Boolean);
+        }
+        // 수업료 화면을 열었을 때: 다음 달 보강까지 받아 와서 금액을 맞춘다
+        async function _mkRefreshBills() {
+            const mk = currentMonthKey();
+            if (!await _mkFetchLater(mk, attendanceData) || currentMonthKey() !== mk) return;
+            renderTuitionList();
+            const m = document.getElementById('tuitionModal');
+            if (m && !m.classList.contains('hidden') && currentStudentId != null) _fillBillHours(currentStudentId);
+        }
 
         // 달력 카드에 붙는 글 — 결석: '보강 1/8 · 1시간 남음', 보강: '12/16 결석분'
         function _mkCardText(e) {
@@ -8817,6 +8890,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         var specialBills = {};          // { '2027-01_12': 청구서 }
         var _specialMonths = {};        // 목록 계산용으로 불러온 달 (보던 달이 바뀌면 새로 읽는다)
         var _specialMonthsFor = '';
+        var _calcLive = null;           // 그동안 비켜 둔 지금 달 출결
         var _calcMonthKey = null;       // _withMonthData 로 다른 달을 계산하는 동안 그 달
         var tuitionMode = 'regular';    // 수업료 화면: 'regular' | 'special'
         var _specialSeq = 0, _specialOpen = null, _specialShot = null;
@@ -8874,7 +8948,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const md = _specialMd(mk);
                 if (!md) return null;
                 const t = md.tuition[sid], opt = (t && t.bill_option === 'B') ? 'B' : 'A';
-                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][opt]) || {});
+                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][opt]) || {}, { sid, mk, opt });
                 per.push({ mk, eng: h.spec_eng, math: h.spec_math });
             }
             const sum = (k) => parseFloat(per.reduce((a, x) => a + x[k], 0).toFixed(1));
@@ -8926,7 +9000,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 const md = _specialMd(mk), t = md && md.tuition[sid];
                 if (!t || !t.is_paid) return false;
                 if (t.confirmed) return (Number(t.confirmed.h_spec_eng) || 0) + (Number(t.confirmed.h_spec_math) || 0) > 0;
-                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][t.bill_option === 'B' ? 'B' : 'A']) || {});
+                const opt = t.bill_option === 'B' ? 'B' : 'A';
+                const h = getHoursFromLogs((md.attendance[sid] && md.attendance[sid][opt]) || {}, { sid, mk, opt });
                 return h.spec_eng + h.spec_math > 0;
             });
         }
@@ -9285,6 +9360,8 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     Object.assign(_specialMonths, got);
                 }
             }
+            await _mkFetchLater(mk, attendanceData);
+            if (_so !== so || currentMonthKey() !== mk) return;
             so.homes = _soHomes();
             pickSendOut('unsent');
             const first = so.homes.find(h => so.on.has(h.key)) || so.homes[0];
@@ -9979,21 +10056,25 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 if (!window.MONTHS_CONFIG[mk]) { out[mk] = { mk, attendance: {}, tuition: {} }; return; }   // 앱을 쓰기 전 달
                 const dbName = window.MONTHS_CONFIG[mk].dbName;
                 let data = window.fetchMonthDataOnce ? await window.fetchMonthDataOnce(dbName) : null;
-                if (!data) {
+                if (data) _mkCache[mk] = data.attendance || {};
+                else {
                     data = {};
                     try { data.attendance = JSON.parse(localStorage.getItem(`regularClassData_${dbName}`) || '{}'); } catch(e) {}
                     try { data.tuition = JSON.parse(localStorage.getItem(`regularClassTuition_${dbName}`) || '{}'); } catch(e) {}
                 }
                 out[mk] = { mk, attendance: data.attendance || {}, tuition: data.tuition || {} };
             }));
+            const last = keys.slice().sort().pop();
+            if (last) await _mkFetchLater(last, out[last].attendance);   // 마지막 달 결석의 보강은 그다음 달에 있을 수 있다
             return out;
         }
 
         // 수업료 계산 함수들은 지금 달 데이터(전역)를 보므로, 다른 달 계산 동안만 잠깐 바꿔 끼운다
         function _withMonthData(md, fn) {
-            const keepA = attendanceData, keepT = tuitionData, keepM = _calcMonthKey;
+            const keepA = attendanceData, keepT = tuitionData, keepM = _calcMonthKey, keepL = _calcLive;
+            if (!_calcLive) _calcLive = attendanceData;
             attendanceData = md.attendance; tuitionData = md.tuition; _calcMonthKey = md.mk || null;
-            try { return fn(); } finally { attendanceData = keepA; tuitionData = keepT; _calcMonthKey = keepM; }
+            try { return fn(); } finally { attendanceData = keepA; tuitionData = keepT; _calcMonthKey = keepM; _calcLive = keepL; }
         }
 
         function _hadClassInMonth(id, md) {
