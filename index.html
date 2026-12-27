@@ -1042,6 +1042,10 @@
         .smn-btn { width: 30px; height: 30px; border-radius: 8px; box-shadow: none; border-color: #d3dae6; }
         .session-range-label { font-size: 13px; padding-left: 2px; color: var(--sub); font-weight: 500; }
         .session-range-label .srl-dates { color: var(--ink); font-weight: 600; }
+        .session-range-label { font-size: 15px; white-space: normal; word-break: keep-all; }
+        .session-range-label .srl-end { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+        .calendar-day.session-last.session-last { border: 2px solid var(--navy); }
+        .session-end { background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.35; padding: 4px 7px; border-radius: 6px; text-align: left; word-break: keep-all; }
         #stat-apr { background: none; border: 0; box-shadow: none; padding: 0; }
         .hr-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
         .hr-list > div { font-size: 13px; font-weight: 600; line-height: 1.3; padding: 6px 10px; border-radius: 7px; white-space: nowrap; border: 1px solid transparent; }
@@ -1227,6 +1231,9 @@
         .bill-side .ps-msg { padding: 80px 0; text-align: center; font-size: 14px; color: var(--sub); }
         .bill-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
         .bill-head .field-label { margin: 0; }
+        .bill-dead { flex-wrap: wrap; margin: 10px 0 12px; }
+        .bill-dead .tuition-input { width: 154px; text-align: left; font-size: 15px; padding: 6px 9px; border-color: #d3dae6; border-radius: 8px; color: var(--ink); }
+        .bill-dead small { font-size: 13px; color: var(--sub); }
         #bill-special-note { font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--soft); border-radius: 9px; padding: 10px 12px; margin: 10px 0 4px; }
         .bill-line { display: grid; grid-template-columns: 82px 92px auto auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub); }
         .bill-line .hr { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -1332,6 +1339,7 @@
             .badge-time .bt-dash { display: none; }
             .badge-time .bt-end { display: block; }
             .badge[class*="-absent"] .badge-time { font-size: 10px; }
+            .session-end { font-size: 10px; padding: 3px 3px; letter-spacing: -0.04em; }
             .day-note, .important-label { font-size: 10px; padding: 0 2px; line-height: 1.25; }
             .makeup-banner { font-size: 10px; padding: 3px 3px; } .makeup-banner i { display: none; }
             .day-add-btn, .day-copy-btn { display: none !important; }
@@ -1893,6 +1901,13 @@
                             <button type="button" onclick="switchBillOption('B')" id="bill-opt-btn-B" class="option-tab inactive">B</button>
                         </div>
                         <button type="button" onclick="resetBillHours()" id="btn-bill-reset" class="btn ml-auto" title="정산 시수를 달력 값으로 되돌립니다">달력값으로 초기화</button>
+                    </div>
+
+                    <div class="bill-head bill-dead">
+                        <label class="field-label" for="bill-deadline">등록마감일</label>
+                        <input type="date" id="bill-deadline" class="tuition-input" onchange="setRegDeadline(this.value)" onclick="try { this.showPicker() } catch (e) {}">
+                        <button type="button" id="bill-deadline-clear" onclick="setRegDeadline('')" class="bill-disc-del hidden" aria-label="등록마감일 지우기" title="등록마감일 지우기"><i class="fa-solid fa-xmark"></i></button>
+                        <small><span class="month-title">4월</span> 모든 학생 청구서에 같이 들어갑니다</small>
                     </div>
 
                     <div id="bill-special-note" class="hidden"></div>
@@ -2608,6 +2623,8 @@
                         window.IMPORTANT_DAYS = _normalizeImportantEntries(data.global.importantDays, data.global.importantLabels, data.global.importantVisible);
                         window.customStartDate = typeof data.global.customStartDate === 'string' ? data.global.customStartDate : '';
                         window.customEndDate = typeof data.global.customEndDate === 'string' ? data.global.customEndDate : '';
+                        window.regDeadline = typeof data.global.regDeadline === 'string' ? data.global.regDeadline : '';
+                        window._syncRegDeadlineUI && window._syncRegDeadlineUI();
                         window.globalNotice = typeof data.global.globalNotice === 'string' ? data.global.globalNotice : '';
                         window.NOTICE_GROUPS = _normalizeNoticeGroups(data.global.noticeGroups);
                         NOTICE_GROUPS = window.NOTICE_GROUPS;
@@ -2622,6 +2639,7 @@
                                 importantDays: window.IMPORTANT_DAYS,
                                 customStartDate: window.customStartDate,
                                 customEndDate: window.customEndDate,
+                                regDeadline: window.regDeadline,
                                 globalNotice: window.globalNotice
                             }));
                         } catch(e) {}
@@ -2674,6 +2692,7 @@
                         importantDays: window.IMPORTANT_DAYS || [],
                         customStartDate: window.customStartDate || '',
                         customEndDate: window.customEndDate || '',
+                        regDeadline: window.regDeadline || '',
                         globalNotice: window.globalNotice || '',
                         noticeGroups: window.NOTICE_GROUPS || []
                     },
@@ -2845,17 +2864,17 @@
         }
 
         // ── 공지 첫 줄 = 수업기준일 안내 (자동) ──────────────────────────────
-        // 'N월 수업 기준일 : 11/30(월) ~ 12/24(목)' 줄을 늘 맨 위에 둔다. 날짜는 월별 설정의 수업기준일에서 만들고,
+        // 'N월 수업 기준일 : 11/30(월)부터 12/24(목)까지' 줄을 늘 맨 위에 둔다. 날짜는 월별 설정의 수업기준일에서 만들고,
         // 공지에 이미 그런 줄이 있으면(어느 줄이든) 날짜만 새로 바꿔 맨 위로 올린다. 날짜 뒤에 덧붙인 말은 그대로 둔다.
         //   예) '12월 수업 기준일 : 11/30(월) ~ 12/24(목) (12/28일은 1월 수업 시작일입니다)' → 괄호 부분 유지
         var _SESSION_LINE_RE = /^\s*(?:\d{1,2}월\s*)?수업\s*기준일\s*[:：]/;
-        var _SESSION_RANGE_HEAD_RE = /^\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?\s*[~\-–]\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?/;
+        var _SESSION_RANGE_HEAD_RE = /^\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?\s*(?:[~\-–]|부터)\s*\d{1,2}\/\d{1,2}\s*(?:\(\s*[일월화수목금토]\s*\))?(?:\s*까지)?/;
         function _sessionNoticeLine(start, end, monthTitle) {
             const s = start || window.APP_CONFIG.startDate, e = end || window.APP_CONFIG.endDate;
             if (!s || !e) return '';
             const W = ['일', '월', '화', '수', '목', '금', '토'];
             const f = (ds) => { const [y, m, d] = ds.split('-').map(Number); return `${m}/${d}(${W[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`; };
-            return `${monthTitle || window.APP_CONFIG.monthTitle} 수업 기준일 : ${f(s)} ~ ${f(e)}`;
+            return `${monthTitle || window.APP_CONFIG.monthTitle} 수업 기준일 : ${f(s)}부터 ${f(e)}까지`;
         }
         function _noticeWithSession(text, start, end) {
             const line = _sessionNoticeLine(start, end);
@@ -3316,6 +3335,7 @@
 
             let customStartDate = '';
             let customEndDate = '';
+            window.regDeadline = '';
             const savedGlobal = localStorage.getItem(`regularClassGlobal_${window.APP_CONFIG.dbName}`);
             if (savedGlobal) {
                 try {
@@ -3329,6 +3349,7 @@
                     IMPORTANT_DAYS = _normalizeImportantEntries(g.importantDays, g.importantLabels, g.importantVisible);
                     customStartDate = typeof g.customStartDate === 'string' ? g.customStartDate : '';
                     customEndDate = typeof g.customEndDate === 'string' ? g.customEndDate : '';
+                    window.regDeadline = typeof g.regDeadline === 'string' ? g.regDeadline : '';
                     globalNotice = typeof g.globalNotice === 'string' ? g.globalNotice : '';
                     NOTICE_GROUPS = _normalizeNoticeGroups(g.noticeGroups);
                 } catch(e) {
@@ -4551,6 +4572,8 @@
             // 정산 기준 시간표(A/B) 버튼 상태
             _syncBillOptionUI(id);
             _syncBillSpecialUI(bh.special);
+            document.getElementById('bill-deadline').value = window.regDeadline || '';
+            _syncRegDeadlineUI();
 
             // 각 항목의 정산 시수 입력칸 = 정산 시수(override 우선, 없으면 달력값)
             document.getElementById('bill-hr-input-eng').value = bh.eng;
@@ -4733,7 +4756,10 @@
         }
 
         // ─── 학부모용 청구서 이미지 — 시간표·방학특강 청구서와 같은 틀(PS_CSS)에 그린다 ───
-        const _billRange = () => { const f = x => `${_psMd(x)}(${PS_WD[_psD(x).getDay()]})`; return `${f(SESSION_DATES[0])} – ${f(SESSION_DATES[SESSION_DATES.length - 1])}`; };
+        // 수업 기간 문장 — 끝나는 날을 굵게 (시간표·청구서 이미지 공용)
+        const _psTerm = (month, from, to) => { const f = x => `${_psMd(x)}(${PS_WD[_psD(x).getDay()]})`; return `${_escapeHtml(month)} 수업은 ${f(from)}부터 <b>${f(to)}까지</b>입니다`; };
+        const _regDeadlineHtml = () => window.regDeadline ? `<section class="card sbd"><span>등록마감일</span><b>${_psMd(window.regDeadline)}(${PS_WD[_psD(window.regDeadline).getDay()]})까지</b></section>` : '';
+        const _billRange = () => _psTerm(window.APP_CONFIG.monthTitle, SESSION_DATES[0], SESSION_DATES[SESSION_DATES.length - 1]);
         // 0시간인 과목은 빼고, 추가·할인은 금액이 있는 것만
         function _billRowsHtml(c) {
             const num = h => parseFloat(Number(h).toFixed(2));
@@ -4750,6 +4776,7 @@
                 <header><div class="nm">${_escapeHtml(s.name)}</div><h1>${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업료 청구서</h1><div class="rg">${_billRange()}</div></header>
                 <section class="card">${_billRowsHtml(c) || '<p style="font-size:19px">청구할 내용이 없습니다.</p>'}</section>
                 <section class="card sbt"><span>총 납부 금액</span><b>${formatNumber(c.grandTotal)}원</b></section>
+                ${_regDeadlineHtml()}
                 <footer>${PS_ACADEMY}</footer></div>`;
         }
         // 형제 통합 — 아이마다 한 장, 맨 아래 가족 합계
@@ -4759,7 +4786,24 @@
                 <header><div class="nm">${members.map(s => _escapeHtml(s.name)).join(' · ')}</div><h1>${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업료 청구서</h1><div class="rg">${_billRange()}</div></header>
                 ${list.map(({ s, c }) => `<section class="card fam"><div class="pt"><b>${_escapeHtml(s.name)}</b><b>${formatNumber(c.grandTotal)}원</b></div><div class="fb">${_billRowsHtml(c) || '<p style="font-size:18px">청구할 내용이 없습니다.</p>'}</div></section>`).join('')}
                 <section class="card sbt"><span>가족 합계</span><b>${formatNumber(list.reduce((a, x) => a + x.c.grandTotal, 0))}원</b></section>
+                ${_regDeadlineHtml()}
                 <footer>${PS_ACADEMY}</footer></div>`;
+        }
+
+        // 등록마감일 — 달마다 하나(모든 학생 공통). 고르면 바로 저장
+        function _syncRegDeadlineUI() {
+            const el = document.getElementById('bill-deadline');
+            if (!el) return;
+            if (document.activeElement !== el || !el.value) el.value = window.regDeadline || '';
+            document.getElementById('bill-deadline-clear').classList.toggle('hidden', !window.regDeadline);
+        }
+        function setRegDeadline(v) {
+            if (v && !/^20\d\d-/.test(v)) return;   // 연도를 치는 중(0002년 등)에는 저장하지 않는다
+            window.regDeadline = v || '';
+            document.getElementById('bill-deadline').value = window.regDeadline;
+            _syncRegDeadlineUI();
+            saveLocal();
+            _billPreviewSoon();
         }
 
         // 청구서 창 오른쪽 미리보기 — 고치면 잠깐 뒤에 다시 그린다
@@ -5148,7 +5192,7 @@
             return cls;
         }
 
-        // 달력 제목 아래 '수업기준일 : 11/30(월) ~ 12/24(목)' — 월별 설정의 시작/종료일 그대로
+        // 달력 제목 아래 '12월 수업은 11/30(월)부터 12/24(목)까지입니다' — 월별 설정의 시작/종료일 그대로
         function updateSessionRangeLabel() {
             const el = document.getElementById('session-range-label');
             if (!el) return;
@@ -5156,8 +5200,8 @@
             if (!s || !e) { el.innerHTML = ''; return; }
             const W = ['일', '월', '화', '수', '목', '금', '토'];
             const f = (ds) => { const [y, m, d] = ds.split('-').map(Number); return `${m}/${d}(${W[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`; };
-            el.innerHTML = `<span class="srl-swatch"></span><span>수업기준일 : <span class="srl-dates">${f(s)} ~ ${f(e)}</span></span>`;
-            el.title = '달력의 파란 칸이 수업기준일이에요 (월별 설정에서 바꿀 수 있어요)';
+            el.innerHTML = `<span>${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업은 <span class="srl-dates">${f(s)}</span>부터 <b class="srl-end">${f(e)}까지</b>입니다</span>`;
+            el.title = '월별 설정의 수업 기준일에서 바꿀 수 있어요';
         }
 
         // 수업기준일 밖에 있는 기록 경고 — 시수(오른쪽 위 영어/수학 h)는 그달 데이터의 모든 날짜를 더하므로,
@@ -5370,6 +5414,8 @@
                 const isWeekendDay = dayOfWeek === 0 || dayOfWeek === 6;
                 if (isInSession && !isHoliday && !isWeekendDay) cellClass += ' in-session';
                 if (!isInSession) cellClass += ' out-of-session'; // 수업 기준 범위 밖(인접 달 채움일) → 흐리게
+                const isSessionLast = dateStr === window.APP_CONFIG.endDate;
+                if (isSessionLast) cellClass += ' session-last';
                 if (isMakeupDay) cellClass += ' makeup-cell';
                 if (isSelected) cellClass += ' multi-selected';
                 const isDayCopySource = isDayPasteMode && dayClipboard && dayClipboard.date === dateStr;
@@ -5393,6 +5439,7 @@
                 content += `</span></div>`;
 
                 content += `<div class="badge-container px-1 pb-1">`;
+                if (isSessionLast) content += `<div class="session-end">${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업 끝</div>`;
 
                 if (isHoliday) {
                     const holidayLabel = (HOLIDAY_LABELS[dateStr] && HOLIDAY_LABELS[dateStr].trim()) || '휴일';
@@ -6576,6 +6623,7 @@
                 importantDays: IMPORTANT_DAYS,
                 customStartDate: window.customStartDate || '',
                 customEndDate: window.customEndDate || '',
+                regDeadline: window.regDeadline || '',
                 globalNotice: globalNotice,
                 noticeGroups: NOTICE_GROUPS
             }));
@@ -6611,7 +6659,7 @@
                 students: allStudents,
                 attendance: attendanceData,
                 tuition: tuitionData,
-                global: { holidays: HOLIDAYS, closureDays: CLOSURE_DAYS, holidayLabels: HOLIDAY_LABELS, closureLabels: CLOSURE_LABELS, makeupDays: MAKEUP_DAYS, makeupLabels: MAKEUP_LABELS, importantDays: IMPORTANT_DAYS, customStartDate: window.customStartDate || '', customEndDate: window.customEndDate || '', globalNotice: globalNotice, noticeGroups: NOTICE_GROUPS }
+                global: { holidays: HOLIDAYS, closureDays: CLOSURE_DAYS, holidayLabels: HOLIDAY_LABELS, closureLabels: CLOSURE_LABELS, makeupDays: MAKEUP_DAYS, makeupLabels: MAKEUP_LABELS, importantDays: IMPORTANT_DAYS, customStartDate: window.customStartDate || '', customEndDate: window.customEndDate || '', regDeadline: window.regDeadline || '', globalNotice: globalNotice, noticeGroups: NOTICE_GROUPS }
             };
             const dataStr = JSON.stringify(exportData, null, 2);
             const blob = new Blob([dataStr], { type: "application/json" });
@@ -6646,6 +6694,7 @@
                         IMPORTANT_DAYS = _normalizeImportantEntries(loaded.global.importantDays, loaded.global.importantLabels, loaded.global.importantVisible);
                         window.customStartDate = typeof loaded.global.customStartDate === 'string' ? loaded.global.customStartDate : '';
                         window.customEndDate = typeof loaded.global.customEndDate === 'string' ? loaded.global.customEndDate : '';
+                        window.regDeadline = typeof loaded.global.regDeadline === 'string' ? loaded.global.regDeadline : '';
                         globalNotice = typeof loaded.global.globalNotice === 'string' ? loaded.global.globalNotice : '';
                         NOTICE_GROUPS = _normalizeNoticeGroups(loaded.global.noticeGroups);
                         window.NOTICE_GROUPS = NOTICE_GROUPS;
@@ -6788,7 +6837,7 @@
             return G.map(g => `<div class="ex${g.R.length > 1 ? ' many' : ''}"><div class="exd">${g.R.map(r => `<span>${day(r)}</span>`).join(' ')}</div><div class="exb">${g.text ? `<div>${g.text}</div>` : ''}${g.L.length ? _psBlocks(g.L) : ''}</div></div>`).join('');
         }
 
-        function _psCalendar(D, P, detail) {
+        function _psCalendar(D, P, detail, last) {
             const W = [1, 2, 3, 4, 5];
             if (D.some(x => x.w === 6)) W.push(6);
             if (D.some(x => x.w === 0)) W.unshift(0);
@@ -6799,9 +6848,10 @@
                 const dn = `<span class="dn">${x === D[0] || Number(x.d.slice(8)) === 1 ? _psMd(x.d) : Number(x.d.slice(8))}</span>`;
                 const names = [x.off, ...x.plans, ...x.notes].filter(Boolean);
                 const tag = (detail ? names : names.slice(0, 1).map(t => t.endsWith(' 결석') ? '결석' : t)).map(t => `<span class="nt">${_escapeHtml(t)}</span>`);
+                const lc = x.d === last ? ' last' : '', lt = lc ? `<span class="lt">${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업 끝</span>` : '';
                 const per = P.length > 1 ? P.findIndex(p => D.indexOf(x) <= p.j) % 2 : 1;
-                if (!detail) return x.L.length ? `<div class="cd p${per}">${dn}<b class="cb">${_psT(x.L[0].s)}</b></div>` : `<div class="cd no">${dn}${tag[0] || ''}</div>`;
-                return `<div class="cd${x.L.length ? '' : ' no'}">${dn}${tag.join('')}${x.L.map(l => `<div class="ls ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}"><span>${PS_SUBJ[l.b][0]}</span><b>${_psT(l.s)}–${_psT(l.e)}</b></div>`).join('')}</div>`;
+                if (!detail) return x.L.length ? `<div class="cd p${per}${lc}">${dn}<b class="cb">${_psT(x.L[0].s)}</b>${lt}</div>` : `<div class="cd no${lc}">${dn}${tag[0] || ''}${lt}</div>`;
+                return `<div class="cd${x.L.length ? '' : ' no'}${lc}">${dn}${lt}${tag.join('')}${x.L.map(l => `<div class="ls ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}"><span>${PS_SUBJ[l.b][0]}</span><b>${_psT(l.s)}–${_psT(l.e)}</b></div>`).join('')}</div>`;
             };
             return `<div class="cal${detail ? ' det' : W.length > 5 ? ' tall' : ''}" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w => `<div class="cw">${PS_WD[w]}</div>`).join('')}${Object.keys(weeks).sort().map(k => W.map(w => cell(weeks[k][w])).join('')).join('')}</div>`;
         }
@@ -6814,7 +6864,7 @@
             new Set([...getMonthDisplayDates(), ...data.all.map(x => x.d)]).forEach(d => {
                 const x = by[d] || { d, w: _psD(d).getDay(), off: _psOff(d), notes: [], H: {} };
                 x.inMonth = Number(d.slice(5, 7)) === month;
-                if (!x.inMonth && !Object.keys(x.H).length && !x.notes.length) return;
+                if (!x.inMonth && d !== data.to && !Object.keys(x.H).length && !x.notes.length) return;
                 const m = _psD(d); m.setDate(m.getDate() - m.getDay());
                 (weeks[_psKey(m)] = weeks[_psKey(m)] || {})[x.w] = x;
             });
@@ -6823,10 +6873,10 @@
             const cell = (x, w) => {
                 if (!x) return '<div class="hd none"></div>';
                 const tags = (x.off ? `<div class="ht">${_escapeHtml(x.off)}</div>` : '') + x.notes.map(t => `<div class="ht nt">${_escapeHtml(t)}</div>`).join('');
-                return `<div class="hd${w ? '' : ' sun'}"><div class="hn">${x.inMonth ? Number(x.d.slice(8)) : _psMd(x.d)}</div>${keys.filter(k => x.H[k]).map(k => `<div class="hc ${PS_HOUR[k][1]}${String(num(x.H[k])).length > 3 ? ' lg' : ''}"><span>${PS_HOUR[k][0]}</span><b>${num(x.H[k])}</b></div>`).join('')}${tags}</div>`;
+                return `<div class="hd${w ? '' : ' sun'}${x.d === data.to ? ' last' : ''}"><div class="hn">${x.inMonth ? Number(x.d.slice(8)) : _psMd(x.d)}</div>${x.d === data.to ? `<div class="lt">${month}월 수업 끝</div>` : ''}${keys.filter(k => x.H[k]).map(k => `<div class="hc ${PS_HOUR[k][1]}${String(num(x.H[k])).length > 3 ? ' lg' : ''}"><span>${PS_HOUR[k][0]}</span><b>${num(x.H[k])}</b></div>`).join('')}${tags}</div>`;
             };
             return `<div class="pg hours" style="width:900px">
-                <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간</h1></header>
+                <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간</h1><div class="rg">${_psTerm(`${month}월`, data.from, data.to)}</div></header>
                 <div class="hs">${keys.map(k => `<div class="${PS_HOUR[k][1]}">${PS_HOUR[k][0]} <b>${num(tot[k])}시간</b></div>`).join('') || '<div class="ho su">등록된 수업이 없습니다</div>'}</div>
                 <div class="hg" style="grid-template-columns:${sunday ? '' : '58px '}repeat(${sunday ? 7 : 6},minmax(0,1fr))">${[...PS_WD].map((t, w) => `<div class="hw w${w}">${t}</div>`).join('')}${Object.keys(weeks).sort().map(k => [0, 1, 2, 3, 4, 5, 6].map(w => cell(weeks[k][w], w)).join('')).join('')}</div>
                 <footer>날짜 칸의 숫자는 수업 시간입니다 · ${PS_ACADEMY}</footer></div>`;
@@ -6847,10 +6897,10 @@
                 <div class="pt"><b>${_psDow(D[p.i])} – ${_psDow(D[p.j])}</b>${i ? '<em>시간이 바뀌어요</em>' : ''}</div>
                 ${Object.entries(p.rows).sort((a, b) => a[1][0] - b[1][0]).map(([sig, ws]) => `<div class="rw"><div class="dy n${ws.length}">${ws.map(x => `<span>${PS_WD[x]}</span>`).join('')}</div><div class="rb">${_psBlocks(D.find(x => x.sig === sig).L)}</div></div>`).join('') || '<div class="rw">정해진 수업이 없습니다.</div>'}
                 ${p.ex.length ? `<div class="exs"><h2>이 날은 달라요</h2>${_psExceptions(p.ex, D)}</div>` : ''}</section>`).join('');
-            const main = detail ? `<section class="card cc">${_psCalendar(D, P, true)}</section>`
-                : `${periods}<section class="card cs"><h2>등원 시각</h2>${_psCalendar(D, P, false)}</section>`;
+            const main = detail ? `<section class="card cc">${_psCalendar(D, P, true, data.to)}</section>`
+                : `${periods}<section class="card cs"><h2>등원 시각</h2>${_psCalendar(D, P, false, data.to)}</section>`;
             return `<div class="pg ${kind}" style="width:${w}px">
-                <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간표</h1><div class="rg">${range(data.from)} – ${range(data.to)}</div></header>
+                <header><div class="nm">${_escapeHtml(data.name)}</div><h1>${month}월 수업 시간표</h1><div class="rg">${_psTerm(`${month}월`, data.from, data.to)}</div></header>
                 ${main}
                 ${order.length ? `<section class="card sum"><h2>이번 달 수업 시간</h2><div class="sr${order.length > 3 ? ' q' : ''}">${order.map(k => `<div><span class="${PS_SUBJ[k][1]}">${PS_SUBJ[k][0]}</span> <b>${+tot[k].toFixed(2)}</b>시간</div>`).join('')}</div></section>` : ''}
                 ${notes('학원 안내', data.notice)}${notes(`${_escapeHtml(data.name)} 학부모님께`, data.personal)}
@@ -6862,7 +6912,7 @@
 *{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff;overflow:hidden}
 .pg{position:relative;padding:36px 22px 26px;font-family:'SUIT Variable','Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;color:var(--ink);background:var(--bg);letter-spacing:-.01em;word-break:keep-all;line-height:1.35;font-weight:500}
 .pg{--bg:#1c2b4a;--head:#fff;--name:#c3d0e8;--ink:#1b2842;--sub:#5c6880;--key:#1c2b4a;--keyt:#fff;--soft:#e4eaf4;--gray:#f1f3f7;--line:#e6e9f0;--dash:#c3cad8;--e:#2f5191;--eb:#e8eef9;--es:#c8d7f3;--m:#97552b;--mb:#f9ede3;--ms:#f4d2b6;--o:#2c6a5c;--ob:#e3f1ec;--os:#bcdfd3;--st:#1b2842;--ex:#fbf7ec;--ext:#7c6126;--hot:#cf4f2e}
-header{padding:0 6px;margin-bottom:24px;color:var(--head)}.nm{font-size:24px;font-weight:600;color:var(--name)}h1{font-size:42px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin-top:2px}.rg{font-size:19px;font-weight:500;margin-top:6px;color:var(--name)}
+header{padding:0 6px;margin-bottom:24px;color:var(--head)}.nm{font-size:24px;font-weight:600;color:var(--name)}h1{font-size:42px;font-weight:700;letter-spacing:-.025em;line-height:1.25;margin-top:2px}.rg{font-size:20px;font-weight:500;margin-top:8px;color:var(--name)}.rg b{font-weight:700;color:var(--head)}
 h2{font-size:18px;font-weight:700;margin-bottom:12px}.card{position:relative;background:#fff;border-radius:14px;padding:20px;margin-bottom:12px}
 .per{padding:0;overflow:hidden}.pt{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;font-size:21px}.pt b{font-weight:700}.pt em{font-style:normal;font-size:19px;font-weight:700;color:#fff;background:var(--hot);padding:6px 13px;border-radius:8px}
 .rw{display:flex;gap:16px;align-items:center;padding:18px 20px;font-size:19px}.rw+.rw{border-top:1px solid var(--line)}
@@ -6890,7 +6940,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 .he.su,.hm.su,.ho.su{background:#fff;border:1.5px solid}.he.su{color:#1b478c}.hm.su{color:#135c3e}.ho.su{color:#46367d}
 .sbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}.sbl+.sbl{border-top:1px solid var(--line)}.sbl:first-child{padding-top:2px}.sbl:last-child{padding-bottom:2px}
 .sbl h3{font-size:23px;font-weight:700}.sbl p{font-size:17px;color:var(--sub);margin-top:3px}.sbl b{font-size:25px;font-weight:700;white-space:nowrap}.sbl>div,.sbl>h3{min-width:0;overflow-wrap:anywhere}.sbl.ds h3,.sbl.ad h3{font-size:20px}.sbl.ad b{font-size:22px}.fam{padding:0;overflow:hidden}.fam .pt{background:var(--soft)}.fam .fb{padding:18px 20px}.fam .sbl{padding:12px 0}.fam .sbl:first-child{padding-top:0}.fam .sbl:last-child{padding-bottom:0}.fam .sbl h3{font-size:20px}.fam .sbl p{font-size:16px}.fam .sbl b{font-size:21px}.sbl.ds b{font-size:22px;color:#b3372a}
-.sbt{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:18px 20px}.sbt span{font-size:21px;font-weight:700}.sbt b{font-size:36px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}`;
+.sbt{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:18px 20px}.sbt span{font-size:21px;font-weight:700}.sbt b{font-size:36px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.sbd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}.sbd span{font-size:21px;font-weight:700}.sbd b{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.cd.last,.det .cd.last{border:2px solid var(--key)}.lt{display:block;font-size:14px;font-weight:700;line-height:1.3;letter-spacing:-.03em;color:#fff;background:var(--key);border-radius:5px;padding:4px 7px;margin-bottom:4px}.cs .cd.last{flex-wrap:wrap}.cs .lt{width:100%;margin:4px 0 0;padding:3px 4px;font-size:13px;text-align:center}
+.hours .lt{font-size:15px;padding:4px 7px;border-radius:7px}.hd.last{border:2px solid var(--key);padding:5px 4px 4px}`;
 
         // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
         async function _psCanvas(html) {
@@ -7967,6 +8020,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 importantDays: sv.important.days,
                 customStartDate: sv.session.customStartDate,
                 customEndDate: sv.session.customEndDate,
+                regDeadline: window.regDeadline || '',
                 globalNotice: sv.notice.text,
                 noticeGroups: sv.noticeGroups.groups
             };
@@ -8402,7 +8456,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             const month = window.APP_CONFIG.monthTitle;
             const reg = _parseRegistrationFromNotice(_studentNoticeText(studentId, opt));
             const session = SESSION_DATES.length ? `${_fmtMDDow(SESSION_DATES[0])} ~ ${_fmtMDDow(SESSION_DATES[SESSION_DATES.length - 1])}` : '[수업 기간]';
-            const regLine = reg
+            const dl = window.regDeadline ? _fmtMDDow(window.regDeadline) : '';   // 청구서에 고른 등록마감일이 먼저
+            const regLine = dl
+                ? (reg ? `* ${month} 등록기간은 ${reg.range}이며, 등록 마감일은 ${dl}까지 입니다.` : `* ${month} 등록 마감일은 ${dl}까지 입니다.`)
+                : reg
                 ? `* ${month} 등록기간은 ${reg.range}이며, 등록 마감일은 ${reg.deadline || '[마감일]'}까지 입니다.`
                 : `* ${month} 등록기간은 [등록기간]이며, 등록 마감일은 [마감일]까지 입니다.`;
             const text = [
@@ -8416,7 +8473,9 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 '첨부한 이미지의 시간표와 공지사항을 꼼꼼히 확인해주시고, 문의사항이나 변동사항이 있으시면 알려주세요.',
                 '감사합니다!'
             ].join('\n');
-            const warn = !reg
+            const warn = dl
+                ? (reg && reg.deadline && reg.deadline !== dl ? `공지사항의 등록 마감일은 ${reg.deadline}, 청구서의 등록마감일은 ${dl}입니다. 날짜를 확인해주세요.` : '')
+                : !reg
                 ? `공지사항에서 '${month} 등록 기간 : …' 줄을 찾지 못했습니다. [등록기간] 부분을 직접 고쳐주세요.`
                 : (!reg.deadline ? '등록 마감일을 찾지 못했습니다. [마감일] 부분을 직접 고쳐주세요.' : '');
             return { text, warn };
