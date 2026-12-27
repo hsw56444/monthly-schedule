@@ -1137,6 +1137,28 @@
         .subj-grid .active-custom { background: #eceef3; color: var(--ink); }
         .time-select { height: 44px; font-size: 17px !important; border-color: #c3cad8 !important; color: var(--ink) !important; background-color: #fff; padding-left: 12px !important; }
         .slot-chip { font-size: 13px; padding: 6px 11px; border-radius: 8px; }
+        /* 결석 → 보강 잡기 */
+        .mk-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+        .mk-row > div { flex: 1; min-width: 0; line-height: 1.4; }
+        .mk-row b { color: var(--ink); font-weight: 700; }
+        .mk-row select { font-size: 13px; padding: 4px 6px; border: 1px solid #d3dae6; border-radius: 6px; margin-top: 4px; background: #fff; }
+        .mk-step { display: flex; align-items: center; flex: none !important; }
+        .mk-step button { width: 34px; height: 34px; border: 1px solid #d3dae6; border-radius: 8px; font-size: 17px; color: var(--ink); background: #fff; }
+        .mk-step button:disabled { opacity: .3; }
+        .mk-step b { min-width: 64px; text-align: center; font-size: 15px; }
+        .mk-more { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .mk-guide { margin: 16px 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.45; word-break: keep-all; }
+        .mk-day { margin: 16px 0 2px; font-size: 17px; font-weight: 700; color: var(--ink); }
+        .mk-sub { font-size: 13px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+        .mk-warn { font-size: 13px; font-weight: 600; color: #b3372a; margin-top: 8px; line-height: 1.45; }
+        .mk-time { display: flex; align-items: center; gap: 6px; margin: 12px 0 10px; }
+        .mk-time select { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; font-weight: 700; padding: 8px 10px; border: 1px solid #cbd3e0; border-radius: 8px; background: #fff; color: var(--ink); }
+        .mk-plan { background: var(--soft); border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.7; }
+        .mk-log { margin-top: 14px; font-size: 14px; color: var(--ink); line-height: 1.7; }
+        .mk-acts { display: flex; gap: 8px; margin-top: 14px; }
+        .mk-acts .btn { min-height: 46px; font-size: 15px; }
+        #absentMakeupRow { margin-bottom: 14px; }
+        .badge-of { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--sub); word-break: keep-all; }
         .slot-chip.active { background: var(--navy); border-color: var(--navy); box-shadow: none; }
         .slot-chip.empty.active { background: var(--soft); border-color: #6b84b0; color: var(--navy); }
         #subjectSlotBar > span { font-size: 13px !important; color: var(--sub) !important; }
@@ -1340,6 +1362,7 @@
             .badge-time .bt-end { display: block; }
             .badge[class*="-absent"] .badge-time { font-size: 10px; }
             .session-end { font-size: 10px; padding: 3px 3px; letter-spacing: -0.04em; }
+            .badge-of { font-size: 9.5px; letter-spacing: -0.05em; }
             .day-note, .important-label { font-size: 10px; padding: 0 2px; line-height: 1.25; }
             .makeup-banner { font-size: 10px; padding: 3px 3px; } .makeup-banner i { display: none; }
             .day-add-btn, .day-copy-btn { display: none !important; }
@@ -1707,6 +1730,9 @@
                         <span id="selectedDateLabel">날짜를 선택하세요</span>
                         <button onclick="closeInputOverlay()" class="sheet-x" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
                     </div>
+                    <!-- 결석 → 보강 이어서 넣기 (JS가 채움) -->
+                    <div id="ovMakeup" class="hidden"></div>
+                    <div id="ovMain">
                     <div class="subj-grid">
                         <div class="subject-tab active-eng" id="tab-eng" onclick="setOverlaySubject('eng')">영어</div>
                         <div class="subject-tab" id="tab-math" onclick="setOverlaySubject('math')">수학</div>
@@ -1719,6 +1745,8 @@
                     </div>
 
                     <div id="subjectSlotBar" class="hidden flex items-center gap-1.5 mb-3 flex-wrap"></div>
+
+                    <div id="absentMakeupRow" class="hidden"></div>
 
                     <div id="customInputWrapper" class="hidden mb-3 animate-fade-in">
                         <label class="field-label" for="customSubjectName">달력에 표시될 내용 (예: 중간고사, 휴강)</label>
@@ -1755,6 +1783,7 @@
                         <button onclick="startMultiSelect(event)" class="btn" title="이 시간을 같은 학생의 여러 날짜에 복사">여러 날짜</button>
                         <button onclick="startDayCopyFromOverlay(event)" class="btn" title="이 날짜의 모든 일정을 다른 날짜에 통째로 덮어쓰기">날짜 통째로</button>
                         <button onclick="openCopyEntryModal()" class="btn" title="이 날짜의 이 시간을 다른 학생들에게 복사">다른 학생</button>
+                    </div>
                     </div>
                 </div>
                 
@@ -2597,11 +2626,13 @@
             }
 
             const docRef = monthDocRef(dbName);
+            window.__monthLoaded = '';   // 이 달의 최신 자료가 도착했는지 (보강 저장 전에 확인)
 
             document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 월 데이터 로드 중...';
 
             currentMonthUnsubscribe = onSnapshot(docRef, (docSnap) => {
                 if (docSnap.exists()) {
+                    window.__monthLoaded = dbName;
                     const data = docSnap.data();
                     // students는 더 이상 월별 doc에서 읽지 않음 (roster 전용)
                     if (data.attendance) {
@@ -2650,6 +2681,7 @@
                     }
                     window.refreshUI && window.refreshUI();
                 } else if (isFirstLoadMonth) {
+                    window.__monthLoaded = dbName;
                     // 클라우드에 해당 월 데이터가 없으면 현재 로컬 attendance/tuition 업로드
                     window.triggerCloudSave && window.triggerCloudSave();
                 }
@@ -3291,6 +3323,7 @@
 
             // 로컬 스토리지에서 해당 월 데이터 불러오기
             loadLocalDataForCurrentMonth();
+            _mkCache = {};
             
             // 파이어베이스 구독 변경 (함수가 존재할 경우)
             if (window.switchCloudSubscription) {
@@ -3483,6 +3516,7 @@
 
         // 통합 UI 새로고침
         function refreshUI() {
+            if (_mk && !_mk.done) _mkRender();   // 보강을 잡는 중에 최신 자료가 도착하면 '이날 수업'도 새로
             renderStudentList(currentFilter);
             if (document.getElementById('view-director').classList.contains('active')) renderDirectorView();
             if (document.getElementById('view-tuition').classList.contains('active')) renderTuitionList();
@@ -5042,6 +5076,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            _mkRefreshNext();
         }
 
         function closeModal() {
@@ -5165,6 +5200,7 @@
                 return;
             }
 
+            const keepMk = _mk;   // 보강을 잡는 중이면 달을 넘겨도 이어 간다
             closeInputOverlay();
             cancelMultiSelect();
             if (isBulkCardMode) cancelBulkCardMode();
@@ -5179,6 +5215,8 @@
             switchOption(opt); // 달력 + 안내사항 칸을 새 달 데이터로
             const area = document.getElementById('calendar-area');
             if (area) area.scrollTop = 0;
+            if (keepMk && !(keepMk.done && target === keepMk.m)) { _mk = keepMk; _mk.pick = ''; _mkShow(); }
+            _mkRefreshNext();
         }
 
         // 직접입력 라벨이 셀을 넘지 않도록 글자 길이별 축소 클래스 결정
@@ -5506,13 +5544,14 @@
                         ? ` title="${entry.start}–${entry.end} 결석"` : '';
                     const timeHtml = timeText ? `<div class="badge-time"${absentTip}>${timeText}</div>` : '';
                     const labelCls = baseSubject(entry.type) === 'custom' ? customLabelClass(entry.label) : 'badge-label';
+                    const ofText = _mkCardText(entry);
                     const cardKey = dateStr + '|' + entry.type;
                     const isCardSel = selectedCards.has(cardKey);
                     const dragAttr = (isBulkCardMode || isDayPasteMode) ? '' : ' draggable="true"';
                     content += `<div class="badge ${style}${soloCls}${isCardSel ? ' card-selected' : ''}"${dragAttr}`
                         + ` onclick="onBadgeClick(event,'${dateStr}','${entry.type}')"`
                         + ` ondragstart="onBadgeDragStart(event,'${dateStr}','${entry.type}')" ondragend="onBadgeDragEnd(event)">`
-                        + `<div class="${labelCls}">${entry.label}</div>${timeHtml}`
+                        + `<div class="${labelCls}">${entry.label}</div>${timeHtml}${ofText ? `<div class="badge-of">${ofText}</div>` : ''}`
                         + `<button class="badge-del" onclick="onBadgeDelete(event,'${dateStr}','${entry.type}')" title="삭제" tabindex="-1">&times;</button>`
                         + `<span class="badge-check"><input type="checkbox" ${isCardSel ? 'checked' : ''} onclick="onBadgeCheck(event,'${dateStr}','${entry.type}')"></span>`
                         + `</div>`;
@@ -5550,6 +5589,8 @@
         }
 
         function openInputOverlay(dateStr) {
+            if (_mk && !_mk.done) { _mkPick(dateStr); return; }   // 보강 날짜를 고르는 중
+            _mkEnd();
             // [상호배제] 다중-붙여넣기 모드가 남아있지 않게 무조건 강제 정리
             isMultiSelectMode = false;
             selectedDates.clear();
@@ -5591,6 +5632,7 @@
         }
 
         function closeInputOverlay() {
+            _mkEnd();
             document.getElementById('inputOverlay').classList.remove('open');
             selectedDate = null;
             _markEditingDay();
@@ -5636,6 +5678,7 @@
             // 기존 데이터가 있다면 입력창에 값 세팅
             _fillOverlayInputsFor(subj);
             renderSubjectSlotBar();
+            _mkRenderRow();
         }
 
         // 선택된 슬롯(1교시/2교시)의 저장값을 입력창에 반영
@@ -5699,6 +5742,7 @@
             currentSubject = key;
             _fillOverlayInputsFor(key);
             renderSubjectSlotBar();
+            _mkRenderRow();
         }
 
         function saveAttendance(status) {
@@ -5708,6 +5752,7 @@
             if (!attendanceData[currentStudentId][currentOption][selectedDate]) attendanceData[currentStudentId][currentOption][selectedDate] = {};
             
             const dayEntry = attendanceData[currentStudentId][currentOption][selectedDate];
+            const before = dayEntry[currentSubject];
             if (status === 'absent') {
                 // 원래 수업 시간(입력창 값 = 기존 카드 시간)을 남겨 '몇 시간 빠졌는지' 카드에 보여준다.
                 // 시수·청구 합계는 status === 'present' 만 세므로 결석 시간은 들어가지 않는다.
@@ -5734,14 +5779,23 @@
                     dayEntry[currentSubject] = { status: 'present', start: start, end: end, hours: _calcHours(start, end) };
                 }
             }
+            // 결석↔보강 연결은 시간을 고쳐도 남긴다
+            const after = dayEntry[currentSubject];
+            if (before && before.aid) after.aid = before.aid;
+            if (before && before.of) after.of = before.of;
+            const date = selectedDate, key = currentSubject, toMakeup = status === 'absent' && baseSubject(key) !== 'custom';
+            if (toMakeup && !after.aid) after.aid = _mkId();
             saveLocal();
             renderCalendars();
             closeInputOverlay();
+            if (toMakeup) startMakeup(date, key);
+            else if (before && before.status === 'absent') _mkWarnLinked(before);
         }
 
         function deleteAttendance() {
             if (!currentStudentId || !selectedDate) return;
             const optionData = attendanceData[currentStudentId][currentOption];
+            const gone = optionData && optionData[selectedDate] && optionData[selectedDate][currentSubject];
             if (optionData && optionData[selectedDate]) {
                 delete optionData[selectedDate][currentSubject];
                 if(Object.keys(optionData[selectedDate]).length === 0) delete optionData[selectedDate];
@@ -5749,6 +5803,239 @@
             saveLocal();
             renderCalendars();
             closeInputOverlay();
+            _mkWarnLinked(gone);
+        }
+
+        // ═══════════════════ 결석 → 보강 이어서 넣기 ═══════════════════
+        // 결석에는 고유번호 aid, 보강에는 of = { id: 결석 aid, m: 결석한 달, d: 날짜, k: 과목 키, h: 빠진 시간(모르면 0) } 를 붙여 잇는다.
+        // 남은 시간은 저장하지 않고 보강 카드를 세어 구한다. 다음 달 보강은 그 달 달력으로 넘어가서 저장하므로
+        // 화면에 없는 달의 문서를 건드리지 않는다.
+        var _mk = null;        // 진행 상태 { sid, m, o, date, items, pick, start, log, done }
+        var _mkCache = {};     // 다른 달 출결 (이 기기 저장본)
+        var _mkFetched = {};   // 다음 달을 마지막으로 받아온 시각
+        const _mkId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const _mkH = h => { const m = Math.round(h * 60); return m > 0 ? _fmtDuration(m) : '0시간'; };
+        const _mkMd = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
+        const _mkMonthName = mk => `${Number(mk.slice(5))}월`;
+
+        function _mkAtt(mk) {
+            if (mk === currentMonthKey()) return attendanceData;
+            if (!_mkCache[mk]) {
+                let a = null;
+                try { a = JSON.parse(localStorage.getItem(`regularClassData_${window.MONTHS_CONFIG[mk].dbName}`)); } catch (e) {}
+                _mkCache[mk] = a || {};
+            }
+            return _mkCache[mk];
+        }
+        // 이 결석에 잡힌 보강 [{ d, h, s, e, k }] — 결석한 달부터 석 달
+        function _mkLinks(sid, opt, m, aid) {
+            const keys = Object.keys(window.MONTHS_CONFIG).sort(), i = keys.indexOf(m), out = [];
+            if (!aid || i < 0) return out;
+            keys.slice(i, i + 3).forEach(mk => {
+                for (const o of [opt, opt === 'A' ? 'B' : 'A']) {   // A/B는 같은 수업의 두 안이라 한쪽만 센다
+                    const logs = (_mkAtt(mk)[sid] || {})[o] || {}, found = [];
+                    Object.keys(logs).sort().forEach(d => {
+                        if (d.startsWith('__') || !logs[d]) return;
+                        ALL_SUBJECT_KEYS.forEach(k => { const e = logs[d][k]; if (e && e.status === 'present' && e.of && e.of.id === aid) found.push({ d, h: e.hours || 0, s: e.start, e: e.end, k }); });
+                    });
+                    if (found.length) { out.push(...found); break; }
+                }
+            });
+            return out;
+        }
+        const _mkSum = L => L.reduce((a, x) => a + x.h, 0);
+
+        // 달력 카드에 붙는 글 — 결석: '보강 1/8 · 1시간 남음', 보강: '12/16 결석분'
+        function _mkCardText(e) {
+            if (e.status === 'present') return e.of && e.of.d ? `${_mkMd(e.of.d)} 결석분` : '';
+            if (e.status !== 'absent' || !e.aid) return '';
+            const L = _mkLinks(currentStudentId, currentOption, currentMonthKey(), e.aid);
+            if (!L.length) return '';
+            const left = _absentHours(e) - _mkSum(L);
+            return `보강 ${[...new Set(L.map(x => _mkMd(x.d)))].join(', ')}${left > 0.01 ? ` · ${_mkH(left)} 남음` : ''}`;
+        }
+
+        // 다음 달에 잡힌 보강이 다른 기기에서 바뀌었을 수 있어, 연결할 결석이 있으면 다음 달을 한 번 받아 둔다
+        async function _mkRefreshNext() {
+            const mk = currentMonthKey(), sid = currentStudentId, keys = Object.keys(window.MONTHS_CONFIG).sort(), next = keys[keys.indexOf(mk) + 1];
+            const logs = (attendanceData[sid] || {})[currentOption] || {};
+            if (!next || !window.fetchMonthDataOnce || Date.now() - (_mkFetched[next] || 0) < 60000) return;
+            if (!Object.keys(logs).some(d => !d.startsWith('__') && logs[d] && ALL_SUBJECT_KEYS.some(k => logs[d][k] && logs[d][k].status === 'absent' && logs[d][k].aid))) return;
+            _mkFetched[next] = Date.now();
+            const data = await window.fetchMonthDataOnce(window.MONTHS_CONFIG[next].dbName);
+            if (!data || currentMonthKey() !== mk) return;
+            _mkCache[next] = data.attendance || {};
+            if (currentStudentId === sid && !document.getElementById('plannerModal').classList.contains('hidden')) renderCalendars();
+        }
+
+        // 결석을 지우거나 출석으로 되돌릴 때 이미 잡은 보강이 있으면 알려 준다
+        function _mkWarnLinked(e) {
+            if (!e || e.status !== 'absent' || !e.aid || currentStudentId == null) return;
+            const L = _mkLinks(currentStudentId, currentOption, currentMonthKey(), e.aid);
+            if (L.length) alert(`이 결석에 잡아 둔 보강(${L.map(x => _mkMd(x.d)).join(', ')})은 달력에 그대로 있어요.\n필요 없으면 그 날짜에서 지워 주세요.`);
+        }
+
+        // 결석 카드를 눌렀을 때 과목 칸 아래에 나오는 [보강 잡기]
+        function _mkRenderRow() {
+            const box = document.getElementById('absentMakeupRow');
+            const e = selectedDate && attendanceData[currentStudentId]?.[currentOption]?.[selectedDate]?.[currentSubject];
+            const on = !!e && e.status === 'absent' && baseSubject(currentSubject) !== 'custom';
+            box.classList.toggle('hidden', !on);
+            box.innerHTML = on ? `<button type="button" class="btn w-full" style="min-height:44px;font-size:15px" onclick="startMakeup(selectedDate, currentSubject)"><i class="fa-solid fa-calendar-plus"></i>보강 잡기</button>${_mkCardText(e) ? `<p class="mk-sub mt-2">${_mkCardText(e)}</p>` : ''}` : '';
+        }
+
+        // 그날의 결석들을 보강할 항목으로 정리
+        function _mkItems(clickedKey, prev) {
+            const day = attendanceData[_mk.sid]?.[_mk.o]?.[_mk.date] || {};
+            let touched = false;
+            const items = [];
+            ALL_SUBJECT_KEYS.forEach(k => {
+                const e = day[k], b = baseSubject(k);
+                if (!e || e.status !== 'absent' || b === 'custom') return;
+                if (!e.aid) { e.aid = _mkId(); touched = true; }
+                // 보강을 또 빠졌으면 처음 결석에 다시 잇는다
+                const of = e.of || { id: e.aid, m: _mk.m, d: _mk.date, k, h: _absentHours(e) };
+                const old = (prev || []).find(x => x.of.id === of.id);
+                const left = of.h ? of.h - _mkSum(_mkLinks(_mk.sid, _mk.o, of.m, of.id)) : 0;
+                const it = { of, label: subjectLabelOf(k), b, start: e.start || '', known: of.h > 0, key: /eng/.test(b) ? 'supp_eng' : 'supp_math', saved: false };
+                it.h = old ? old.h : it.known ? Math.max(0, left) : k === clickedKey ? 1 : 0;   // 시간 기록이 없는 옛 결석은 누른 과목만
+                if (old) { it.key = old.key; it.saved = old.saved; }
+                items.push(it);
+            });
+            items.sort((a, b) => (a.start || '99').localeCompare(b.start || '99'));
+            _mk.items = items;
+            return touched;
+        }
+        const _mkLeft = it => it.known ? Math.max(0, it.of.h - _mkSum(_mkLinks(_mk.sid, _mk.o, it.of.m, it.of.id))) : (it.saved ? 0 : 4);
+
+        function startMakeup(date, key) {
+            closeInputOverlay();
+            cancelMultiSelect();
+            _mk = { sid: currentStudentId, m: currentMonthKey(), o: currentOption, date, items: [], pick: '', start: '', log: [], done: false };
+            if (_mkItems(key)) saveLocal();
+            if (_mk.items.every(it => it.known && _mkLeft(it) < 0.01)) {   // 이미 다 잡아 둔 결석
+                _mk.done = true;
+                _mk.items.forEach(it => _mkLinks(_mk.sid, _mk.o, it.of.m, it.of.id).forEach(x => _mk.log.push(`${fmtDayLabel(x.d)} ${subjectLabelOf(x.k)} ${x.s}–${x.e}`)));
+            }
+            _mkShow();
+        }
+        function _mkShow() {
+            document.getElementById('ovMain').classList.add('hidden');
+            document.getElementById('ovMakeup').classList.remove('hidden');
+            document.getElementById('selectedDateLabel').textContent = `${fmtDayLabel(_mk.date)} 결석 보강`;
+            document.getElementById('inputOverlay').classList.add('open');
+            document.getElementById('inputOverlay').scrollTop = 0;
+            selectedDate = _mk.pick || null;
+            _markEditingDay();
+            document.getElementById('plannerModal').classList.add('calendar-area-open');
+            _mkRender();
+        }
+        function _mkEnd() {
+            if (!_mk) return;
+            _mk = null;
+            document.getElementById('ovMakeup').classList.add('hidden');
+            document.getElementById('ovMain').classList.remove('hidden');
+        }
+
+        const _mkDay = d => (attendanceData[_mk.sid]?.[currentOption]?.[d]) || {};
+        const _mkClasses = d => SUBJECT_KEYS_NO_CUSTOM.map(k => ({ k, ..._mkDay(d)[k] })).filter(e => e.status === 'present' && e.start && e.end).sort((a, b) => a.start.localeCompare(b.start));
+        // 고른 시작 시각부터 과목을 차례로 이어 붙인다
+        function _mkPlan() {
+            let t = _mk.start;
+            return _mk.items.filter(it => it.h > 0 && _mkLeft(it) > 0).map(it => { const s = t; t = _addMin(t, Math.round(it.h * 60)); return { it, s, e: t }; });
+        }
+
+        function _mkPick(date) {
+            _mk.pick = date;
+            const c = _mkClasses(date), first = _mk.items.find(it => it.start);
+            // 그날 수업이 있으면 끝나는 시각부터, 없으면 원래 수업 시각
+            _mk.start = c.length ? c.reduce((m, x) => x.end > m ? x.end : m, '') : (first ? first.start : '16:00');
+            _mkShow();
+        }
+        function _mkStep(i, d) {
+            const it = _mk.items[i];
+            it.h = Math.min(_mkLeft(it), Math.max(0, it.h + d));
+            _mkRender();
+        }
+        function _mkSwap() { _mk.items.reverse(); _mkRender(); }
+        function _mkTime() { onTimePartChange('mkStart'); _mk.start = document.getElementById('mkStart').value; _mkRender(); }
+        // 같은 날 다른 수업도 결석으로
+        function _mkAlso(k) {
+            const e = attendanceData[_mk.sid]?.[_mk.o]?.[_mk.date]?.[k];
+            if (!e || currentMonthKey() !== _mk.m) return;
+            e.status = 'absent';
+            if (!e.aid) e.aid = _mkId();
+            _mkItems(k, _mk.items);
+            saveLocal();
+            renderCalendars();
+            _mkRender();
+        }
+
+        function _mkRender() {
+            const box = document.getElementById('ovMakeup'), here = currentMonthKey(), keys = Object.keys(window.MONTHS_CONFIG).sort(), next = keys[keys.indexOf(here) + 1];
+            const tag = it => `<span class="bill-tag ${/eng/.test(it.b) ? 'e' : /math/.test(it.b) ? 'm' : 'o'}">${it.label}</span>`;
+            const log = _mk.log.length ? `<div class="mk-log"><b>저장한 보강</b>${_mk.log.map(x => `<div>${_escapeHtml(x)}</div>`).join('')}</div>` : '';
+            const back = here !== _mk.m ? `<button type="button" class="btn flex-1" onclick="moveStudentModalMonth(${keys.indexOf(_mk.m) - keys.indexOf(here)})">${_mkMonthName(_mk.m)} 달력으로</button>` : '';
+            if (_mk.done) {
+                box.innerHTML = `<p class="mk-guide">보강을 모두 잡았습니다.</p>${log}<div class="mk-acts">${back}<button type="button" class="btn btn-main flex-1" onclick="closeInputOverlay()">닫기</button></div>`;
+                return;
+            }
+            const rows = _mk.items.map((it, i) => {
+                const left = _mkLeft(it);
+                if (left < 0.01) return `<div class="mk-row">${tag(it)}<div>보강 다 잡음</div></div>`;
+                const pickSubj = /^(eng|math|spec_eng|spec_math|supp_eng|supp_math)$/.test(it.b) ? '' : `<br><select aria-label="보강 과목" onchange="_mk.items[${i}].key=this.value;_mkRender()"><option value="supp_eng"${it.key === 'supp_eng' ? ' selected' : ''}>영어 보강</option><option value="supp_math"${it.key === 'supp_math' ? ' selected' : ''}>수학 보강</option></select>`;
+                return `<div class="mk-row">${tag(it)}<div>${it.known ? (left < it.of.h ? `<b>${_mkH(left)}</b> 남음` : `결석 <b>${_mkH(it.of.h)}</b>`) : '결석 시간 기록 없음'}${pickSubj}</div>
+                    <div class="mk-step"><button type="button" aria-label="${it.label} 30분 줄이기" onclick="_mkStep(${i},-0.5)"${it.h <= 0 ? ' disabled' : ''}>−</button><b>${it.h > 0 ? _mkH(it.h) : '안 함'}</b><button type="button" aria-label="${it.label} 30분 늘리기" onclick="_mkStep(${i},0.5)"${it.h >= left ? ' disabled' : ''}>+</button></div></div>`;
+            }).join('');
+            const others = here === _mk.m ? SUBJECT_KEYS_NO_CUSTOM.map(k => [k, attendanceData[_mk.sid]?.[_mk.o]?.[_mk.date]?.[k]]).filter(([, e]) => e && e.status === 'present') : [];
+            const more = others.length ? `<div class="mk-more">${others.map(([k, e]) => `<button type="button" class="btn btn-warn" onclick="_mkAlso('${k}')">${subjectLabelOf(k)} ${e.start}–${e.end}도 결석</button>`).join('')}</div>` : '';
+            const go = `<div class="mk-more">${next ? `<button type="button" class="btn" onclick="moveStudentModalMonth(1)">${_mkMonthName(next)} 달력으로 <i class="fa-solid fa-chevron-right"></i></button>` : ''}${back.replace(' flex-1', '')}</div>`;
+            let body;
+            if (!_mk.pick) {
+                body = `<p class="mk-guide">달력에서 보강할 날짜를 누르세요.</p>${go}${log}<div class="mk-acts"><button type="button" class="btn flex-1" onclick="closeInputOverlay()">${_mk.log.length ? '나머지는 나중에' : '보강은 나중에'}</button></div>`;
+            } else {
+                const plan = _mkPlan(), cls = _mkClasses(_mk.pick), off = _psOff(_mk.pick);
+                const hit = [...new Set(plan.flatMap(p => cls.filter(c => c.start < p.e && p.s < c.end).map(c => `${subjectLabelOf(c.k)} ${c.start}–${c.end}`)))];
+                const late = plan.length && plan[plan.length - 1].e > '23:30';
+                body = `<div class="mk-day">${fmtDayLabel(_mk.pick)} 보강</div>
+                    <div class="mk-sub">${off ? `<b>${_escapeHtml(off)}</b>입니다. ` : ''}${cls.length ? `이날 수업: ${cls.map(c => `${subjectLabelOf(c.k)} ${c.start}–${c.end}`).join(', ')}` : '이날은 다른 수업이 없습니다.'}</div>
+                    <div class="mk-time"><span class="field-label" style="margin:0">시작</span><select id="mkStart-h" aria-label="보강 시작 시" onchange="_mkTime()"></select>:<select id="mkStart-m" aria-label="보강 시작 분" onchange="_mkTime()"></select><input type="hidden" id="mkStart"></div>
+                    <div class="mk-plan">${plan.map(p => `<div>${subjectLabelOf(p.it.key)} ${p.s}–${p.e}</div>`).join('') || '보강할 시간을 위에서 정해 주세요.'}</div>
+                    ${hit.length ? `<p class="mk-warn">${hit.join(', ')} 수업과 시간이 겹칩니다.</p>` : ''}${late ? '<p class="mk-warn">끝나는 시각이 너무 늦습니다. 시작 시각을 바꿔 주세요.</p>' : ''}
+                    ${plan.length > 1 ? '<div class="mk-more"><button type="button" class="btn" onclick="_mkSwap()">과목 순서 바꾸기</button></div>' : ''}
+                    <div class="mk-acts"><button type="button" class="btn btn-main flex-1" onclick="_mkSave(this)"${plan.length && !late ? '' : ' disabled style="opacity:.4"'}>보강 저장</button><button type="button" class="btn" onclick="closeInputOverlay()">나중에</button></div>${go}${log}`;
+            }
+            box.innerHTML = rows + more + body;
+            if (_mk.pick) setTimePickerValue('mkStart', _mk.start);
+        }
+
+        async function _mkSave(btn) {
+            const st = _mk, dbName = window.APP_CONFIG.dbName;
+            // 막 넘어온 달이면 최신 자료가 올 때까지 기다린다 — 이 기기의 옛 자료로 그 달을 덮지 않게
+            if (window.isCloudOnline && window.__monthLoaded !== dbName) {
+                btn.disabled = true; btn.textContent = '자료 받는 중…';
+                for (let i = 0; i < 40 && window.__monthLoaded !== dbName; i++) await new Promise(r => setTimeout(r, 250));
+                if (_mk !== st || window.APP_CONFIG.dbName !== dbName) return;
+                if (window.__monthLoaded !== dbName) { alert('이 달 자료를 아직 받지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.'); _mkRender(); return; }
+            }
+            const plan = _mkPlan(), date = st.pick;
+            if (!plan.length || !date) return;
+            if (!attendanceData[st.sid]) attendanceData[st.sid] = { 'A': {}, 'B': {} };
+            const logs = attendanceData[st.sid][currentOption] = attendanceData[st.sid][currentOption] || {};
+            const day = { ...(logs[date] || {}) };
+            for (const p of plan) {
+                const key = findFreeSlotKey(day, p.it.key);
+                if (!key) { alert(`${fmtDayLabel(date)}에는 이미 ${subjectLabelOf(p.it.key)}이 ${SUBJECT_SLOT_MAX}개 있어요. 다른 날짜를 골라 주세요.`); return; }
+                day[key] = { status: 'present', start: p.s, end: p.e, hours: _calcHours(p.s, p.e), of: { ...p.it.of } };
+            }
+            logs[date] = day;
+            saveLocal();
+            plan.forEach(p => { p.it.saved = true; st.log.push(`${fmtDayLabel(date)} ${subjectLabelOf(p.it.key)} ${p.s}–${p.e}`); });
+            st.items.forEach(it => { it.h = it.known ? _mkLeft(it) : 0; });
+            st.pick = '';
+            st.done = !st.items.some(it => it.known ? _mkLeft(it) > 0.01 : false);
+            renderCalendars();
+            _mkShow();
         }
 
         function updateStats() {
@@ -5938,7 +6225,7 @@
 
             const snapshot = {};
             ALL_SUBJECT_KEYS.forEach(k => {
-                if (dayData[k]) snapshot[k] = JSON.parse(JSON.stringify(dayData[k]));
+                if (dayData[k]) { snapshot[k] = JSON.parse(JSON.stringify(dayData[k])); delete snapshot[k].aid; delete snapshot[k].of; }   // 결석↔보강 연결은 복사하지 않는다
             });
             dayClipboard = { date: dateStr, data: snapshot, count: Object.keys(snapshot).length };
 
@@ -6014,7 +6301,7 @@
             if (isMultiSelectMode) { handleDateClick(dateStr); return; }
             // 해당 카드의 과목 탭을 연 상태로 입력창 표시 (수정)
             openInputOverlay(dateStr);
-            setOverlaySubject(subj);
+            if (!_mk) setOverlaySubject(subj);
         }
 
         function onBadgeCheck(e, dateStr, subj) {
@@ -6034,12 +6321,14 @@
             e.stopPropagation();
             const opt = attendanceData[currentStudentId]?.[currentOption];
             if (!opt || !opt[dateStr]) return;
+            const gone = opt[dateStr][subj];
             delete opt[dateStr][subj];
             if (Object.keys(opt[dateStr]).length === 0) delete opt[dateStr];
             selectedCards.delete(dateStr + '|' + subj);
             saveLocal();
             renderCalendars();
             updateBulkBar();
+            _mkWarnLinked(gone);
         }
 
         function onBadgeDragStart(e, dateStr, subj) {
@@ -6376,7 +6665,9 @@
                 const subj = key.slice(sep + 1);
                 const src = opt[date] && opt[date][subj];
                 if (!src) return;
-                entries.push({ date, subject: subj, data: JSON.parse(JSON.stringify(src)) });
+                const data = JSON.parse(JSON.stringify(src));
+                delete data.aid; delete data.of;   // 결석↔보강 연결은 이 학생 것
+                entries.push({ date, subject: subj, data });
             });
             if (entries.length === 0) return alert('복사할 수 있는 항목이 없습니다.');
             bulkCopyPayload = { option: currentOption, entries };
@@ -6774,7 +7065,7 @@
                     if (b === 'custom') { if (v.status === 'present') notes.push((v.label || '').trim() || '기타 일정'); return; }
                     if (v.status === 'absent') { notes.push(`${PS_SUBJ[b][0]} 결석`); return; }
                     if (v.status === 'present' && v.hours > 0) H[b] = (H[b] || 0) + v.hours; // 시수형용 — 청구서 시수와 같은 기준
-                    if (v.status === 'present' && v.start && v.end) L.push({ b, s: v.start, e: v.end, h: v.hours || 0 });
+                    if (v.status === 'present' && v.start && v.end) L.push({ b, s: v.start, e: v.end, h: v.hours || 0, of: v.of && v.of.d });
                 });
                 L.sort((a, b) => _psMin(a.s) - _psMin(b.s));
                 D.push({ d, w, off, notes, plans, L, H, sig: L.map(x => x.b + x.s + x.e).join('|') || '-' });
@@ -6851,7 +7142,7 @@
                 const lc = x.d === last ? ' last' : '', lt = lc ? `<span class="lt">${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업 끝</span>` : '';
                 const per = P.length > 1 ? P.findIndex(p => D.indexOf(x) <= p.j) % 2 : 1;
                 if (!detail) return x.L.length ? `<div class="cd p${per}${lc}">${dn}<b class="cb">${_psT(x.L[0].s)}</b>${lt}</div>` : `<div class="cd no${lc}">${dn}${tag[0] || ''}${lt}</div>`;
-                return `<div class="cd${x.L.length ? '' : ' no'}${lc}">${dn}${lt}${tag.join('')}${x.L.map(l => `<div class="ls ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}"><span>${PS_SUBJ[l.b][0]}</span><b>${_psT(l.s)}–${_psT(l.e)}</b></div>`).join('')}</div>`;
+                return `<div class="cd${x.L.length ? '' : ' no'}${lc}">${dn}${lt}${tag.join('')}${x.L.map(l => `<div class="ls ${PS_SUBJ[l.b][1]}${PS_SUBJ[l.b][2] ? ' sp' : ''}"><span>${PS_SUBJ[l.b][0]}</span><b>${_psT(l.s)}–${_psT(l.e)}</b>${l.of ? `<i>${_psMd(l.of)} 결석분</i>` : ''}</div>`).join('')}</div>`;
             };
             return `<div class="cal${detail ? ' det' : W.length > 5 ? ' tall' : ''}" style="grid-template-columns:repeat(${W.length},minmax(0,1fr))">${W.map(w => `<div class="cw">${PS_WD[w]}</div>`).join('')}${Object.keys(weeks).sort().map(k => W.map(w => cell(weeks[k][w])).join('')).join('')}</div>`;
         }
@@ -6926,7 +7217,7 @@ h2{font-size:18px;font-weight:700;margin-bottom:12px}.card{position:relative;bac
 .dn{font-size:14px;font-weight:500;color:var(--sub)}.cb{font-size:18px;font-weight:700;letter-spacing:-.02em}.nt{font-size:14px;font-weight:500;color:var(--sub)}
 .cs{padding:0 13px 14px;overflow:hidden}.cs h2{font-size:25px;margin:0 -13px 12px;padding:13px 20px;background:var(--soft)}.cs .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px;letter-spacing:-.03em}.cs .dn{letter-spacing:-.03em}.tall .cd{display:block;min-height:54px}.tall .cd .cb,.tall .cd .nt{display:block;margin-left:0;line-height:1.25}
 .cc{padding:16px 12px 12px}.det{gap:6px}.det .cw{font-size:18px;padding-bottom:4px}.det .cd{display:block;min-height:112px;padding:7px 5px 5px;border:1px solid var(--line);background:#fff}.det .cd.no{border-style:dashed;border-color:var(--dash)}.det .cd.none{border:0;background:none}.det .dn{display:block;font-size:17px;font-weight:600;color:var(--ink);padding:0 4px;margin-bottom:5px}.det .nt{display:block;font-size:15px;padding:0 4px;margin-bottom:4px;line-height:1.3}
-.ls{border-radius:6px;padding:6px 4px 6px 7px}.ls+.ls{margin-top:4px}.ls span{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.ls b{display:block;font-size:16px;font-weight:700;letter-spacing:-.035em;line-height:1.3;white-space:nowrap;color:var(--ink)}.ls.sp b{color:var(--st)}
+.ls{border-radius:6px;padding:6px 4px 6px 7px}.ls+.ls{margin-top:4px}.ls span{display:block;font-size:14.5px;font-weight:600;line-height:1.3}.ls b{display:block;font-size:16px;font-weight:700;letter-spacing:-.035em;line-height:1.3;white-space:nowrap;color:var(--ink)}.ls.sp b{color:var(--st)}.ls i{display:block;font-style:normal;font-size:14px;font-weight:600;line-height:1.3;color:var(--sub)}
 .sr{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:18px}.summary .sr.q{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.sr span{font-weight:600}.sr b{font-size:23px;font-weight:700;margin-left:4px}
 .note p{font-size:17px;line-height:1.6}.note p+p{margin-top:6px}.note p b{font-weight:700;margin-right:6px}
 footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:var(--name)}
