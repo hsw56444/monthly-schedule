@@ -557,10 +557,8 @@
         #sp-preview img { width: 100%; max-width: 400px; border-radius: 10px; box-shadow: 0 2px 10px rgba(28,43,74,.18); }
         /* 청구서 할인 항목 여러 줄 */
         .bill-disc-row { display: flex; gap: 8px; align-items: center; width: 100%; }
-        .bill-disc-del { flex-shrink: 0; width: 24px; height: 28px; border-radius: 6px; color: #75819a; font-size: 13px; }
-        .bill-disc-del:hover { color: #dc2626; background: #fef2f2; }
-        .bill-disc-add { font-size: 12px; font-weight: 700; color: #dc2626; padding: 4px 8px; border-radius: 6px; border: 1px dashed #fca5a5; }
-        .bill-disc-add:hover { background: #fef2f2; }
+        .bill-disc-del { flex-shrink: 0; width: 28px; height: 34px; border-radius: 7px; color: #75819a; font-size: 14px; }
+        button.bill-disc-del:hover { color: #b3372a; background: #fdf1ef; }
 
         /* Family group row */
         /* ─── 형제 묶음: 진한 헤더 띠 + 왼쪽 굵은 바 + 들여쓴 형제 행 + 앞뒤 여백으로 카드처럼 분리 ─── */
@@ -625,8 +623,6 @@
             letter-spacing: -0.3px; font-variant-numeric: tabular-nums;
             white-space: nowrap; cursor: help;
         }
-        .mode-edit .input-group { display: flex; } .mode-edit .static-group { display: none; }
-        .mode-view .input-group { display: none; } .mode-view .static-group { display: flex; }
         .view-section { display: none; } .view-section.active { display: block; }
 
         /* Daily View */
@@ -1220,6 +1216,58 @@
         .status-pill:hover { transform: none; box-shadow: none; filter: brightness(.96); }
         .status-pill.on { background: #e3f1ec; border-color: transparent; color: #23604f; }
         .status-pill.off { background: #fff; border-color: #e0a79f; color: #b3372a; }
+        /* ── 청구서 창: 왼쪽 입력, 오른쪽 학부모용 이미지 ── */
+        #billStudentName { font-size: 20px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+        .bill-title { font-size: 15px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+        .bill-bar .grp-end { margin-left: auto; }
+        .bill-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr) 372px; }
+        .bill-form { padding: 18px 20px 24px; }
+        .bill-side { padding: 18px 20px 24px; background: var(--page); border-left: 1px solid var(--line); }
+        .bill-side img { width: 100%; border-radius: 12px; display: block; }
+        .bill-side .ps-msg { padding: 80px 0; text-align: center; font-size: 14px; color: var(--sub); }
+        .bill-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .bill-head .field-label { margin: 0; }
+        #bill-special-note { font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--soft); border-radius: 9px; padding: 10px 12px; margin: 10px 0 4px; }
+        .bill-line { display: grid; grid-template-columns: 82px 92px auto auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+        .bill-line .hr { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .bill-line b { text-align: right; font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .bill-line .cal { grid-column: 2 / -1; font-size: 13px; font-weight: 600; color: #8a6518; }
+        .bill-line.zero b { color: #a3adbf; font-weight: 500; }
+        .bill-line.zero .bill-tag { opacity: .55; }
+        .bill-line .tuition-input, .bill-extra .tuition-input { font-size: 15px; padding: 6px 9px; border-color: #d3dae6; border-radius: 8px; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .bill-line .bill-hr-input { width: 54px; font-size: 15px; font-weight: 600; padding: 6px 4px; border-color: #d3dae6; border-radius: 8px; color: var(--ink); }
+        .bill-line .bill-hr-input.edited { border-color: #c79d43; background: #fdf8ec; }
+        .bill-tag { justify-self: start; font-size: 13px; font-weight: 700; line-height: 1.3; padding: 4px 9px; border-radius: 6px; white-space: nowrap; border: 1px solid transparent; }
+        .bill-tag.e { background: var(--eb); color: var(--e); } .bill-tag.m { background: var(--mb); color: var(--m); } .bill-tag.o { background: var(--ob); color: var(--o); }
+        .bill-tag.e.sp { background: var(--es); color: var(--ink); } .bill-tag.m.sp { background: var(--ms); color: var(--ink); }
+        .bill-tag.su { background: #fff; border-color: #b9c4d8; color: var(--sub); }
+        .bill-extra { margin-top: 16px; }
+        .bill-extra .bill-amt, .bill-extra .disc-amt { width: 112px; flex: none; }
+        .bill-extra .disc-amt { color: #b3372a; }
+        .bill-disc-add { margin-top: 8px; }
+        #bill-footer { flex-shrink: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 12px 20px; border-top: 1px solid var(--line); background: #fff; }
+        .bill-total { display: flex; align-items: baseline; gap: 12px; }
+        .bill-total > span { font-size: 14px; font-weight: 600; color: var(--sub); }
+        .bill-total b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .bill-acts { display: flex; gap: 8px; margin-left: auto; }
+        .bill-acts .btn { min-height: 42px; padding: 0 16px; font-size: 14px; }
+        @media (max-width: 860px) {
+            .bill-body { grid-template-columns: minmax(0, 1fr); }
+            .bill-side { border-left: 0; border-top: 1px solid var(--line); }
+            .bill-side img { max-width: 420px; margin: 0 auto; }
+        }
+        @media (max-width: 640px) {
+            .bill-bar { flex-wrap: nowrap !important; }
+            .bill-bar .btn i { display: none; }
+            .bill-form, .bill-side { padding: 14px; }
+            .bill-line { grid-template-columns: 74px 72px auto auto minmax(0, 1fr); gap: 4px 5px; font-size: 13px; }
+            .bill-line .bill-hr-input { width: 42px; }
+            .bill-line b { font-size: 15px; }
+            #bill-footer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+            .bill-total { width: 100%; justify-content: space-between; }
+            .bill-acts { width: 100%; }
+            .bill-acts .btn { flex: 1 1 auto; padding: 0 8px; }
+        }
         .bill-opt-toggle { border-radius: 8px; border: 0; background: var(--soft); }
         .bill-opt-toggle button { border-radius: 6px; font-size: 12px; font-weight: 700; color: #7c879c; }
         .bill-opt-toggle button.sel { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(28,43,74,.16); }
@@ -1807,203 +1855,122 @@
         </div>
     </div>
 
-    <div id="tuitionModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-4 backdrop-blur-sm mode-edit">
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[95vh] overflow-hidden flex flex-col" id="tuitionBillContent">
-            <div class="bg-slate-800 p-4 flex justify-between items-center text-white flex-shrink-0">
-                <div>
-                    <h3 class="font-bold text-lg" id="billStudentName">학생 이름</h3>
-                    <div id="bill-title-badge" style="display:inline-block;margin-top:6px;background:#fbbf24;color:#0f172a;padding:5px 12px 6px;border-radius:999px;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;">
-                        <i class="fa-solid fa-file-invoice" style="font-size:10px;margin-right:5px;"></i><span class="month-title">4월</span> 수업료 정산서
-                    </div>
+    <div id="tuitionModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-hidden flex flex-col relative" id="tuitionBillContent">
+            <!-- 머리줄은 달력 창(plan-bar)과 같은 모양 -->
+            <div class="plan-bar bill-bar">
+                <div class="grp min-w-0">
+                    <h2 id="billStudentName">학생 이름</h2><span class="bill-title"><span class="month-title">4월</span> 수업료 청구서</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="goBillToCalendar()" id="btn-bill-calendar" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 whitespace-nowrap" title="이 학생의 달력 열기 (달력의 [청구서] 버튼으로 다시 돌아옵니다)">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <span>달력</span>
-                    </button>
-                    <button onclick="togglePrevBillPopover()" id="btn-prev-bill" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 hidden" title="이전 달 청구서 조회">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        <span>이전 달</span>
-                    </button>
-                    <button onclick="closeTuitionModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <div class="grp grp-end">
+                    <button type="button" onclick="goBillToCalendar()" id="btn-bill-calendar" class="btn" title="이 학생의 달력 열기 (달력의 [청구서] 버튼으로 다시 돌아옵니다)"><i class="fa-solid fa-calendar-days"></i>달력</button>
+                    <button type="button" onclick="togglePrevBillPopover()" id="btn-prev-bill" class="btn hidden" title="이전 달 청구서 조회"><i class="fa-solid fa-clock-rotate-left"></i>이전 달</button>
+                    <button type="button" onclick="closeTuitionModal()" class="sheet-x" aria-label="닫기" title="닫기"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
 
             <!-- 이전 달 단가 자동 승계 안내 -->
-            <div id="prev-rate-notice" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800 flex items-center gap-2">
-                <i class="fa-solid fa-circle-info text-amber-500"></i>
+            <div id="prev-rate-notice" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-[13px] text-amber-800 flex items-center gap-2">
                 <span>이전 달(<span id="prev-month-label">3월</span>) 청구 내용이 자동 적용되었습니다.<b id="prev-rate-detail" class="ml-1"></b> 변경 시 직접 수정해주세요.</span>
-                <button onclick="dismissPrevRateNotice()" class="ml-auto text-amber-600 hover:text-amber-800"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="dismissPrevRateNotice()" aria-label="안내 닫기" class="ml-auto text-amber-600 hover:text-amber-800"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <!-- 이전 달 청구서 팝오버 -->
-            <div id="prev-bill-popover" class="hidden absolute top-20 right-4 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl z-[60] overflow-hidden">
+            <div id="prev-bill-popover" class="hidden absolute top-14 right-4 w-72 max-w-[calc(100%-2rem)] bg-white border border-slate-200 rounded-xl shadow-2xl z-[60] overflow-hidden">
                 <div class="bg-slate-100 px-3 py-2 border-b border-slate-200 flex justify-between items-center">
-                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-clock-rotate-left mr-1"></i> 이전 달(<span class="prev-month-label-pop">3월</span>) 청구서</span>
-                    <button onclick="togglePrevBillPopover()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xs"></i></button>
+                    <span class="text-xs font-bold text-slate-700">이전 달(<span class="prev-month-label-pop">3월</span>) 청구서</span>
+                    <button type="button" onclick="togglePrevBillPopover()" aria-label="닫기" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xs"></i></button>
                 </div>
                 <div id="prev-bill-popover-content" class="p-3 text-xs text-slate-600 max-h-80 overflow-y-auto"></div>
             </div>
 
-            <div class="p-5 bg-white overflow-y-auto relative flex-1 min-h-0">
-                <div class="mb-4 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <div class="flex justify-between items-center mb-2 border-b border-slate-200 pb-1 gap-2 flex-wrap">
-                        <div class="flex items-center gap-2">
-                            <h4 class="text-xs font-bold text-slate-500 uppercase" id="bill-hr-title">수업 시수 (A)</h4>
-                            <div class="input-group flex gap-1 bg-slate-100 p-0.5 rounded-full border border-slate-200" title="정산 기준 시간표 선택 (언제든 변경 가능)">
-                                <button onclick="switchBillOption('A')" id="bill-opt-btn-A" class="option-tab active">A</button>
-                                <button onclick="switchBillOption('B')" id="bill-opt-btn-B" class="option-tab inactive">B</button>
-                            </div>
+            <div class="bill-body" id="bill-body">
+                <div class="bill-form">
+                    <div class="bill-head">
+                        <span class="field-label" id="bill-hr-title">정산 기준 시간표</span>
+                        <div class="seg" title="정산 기준 시간표 선택 (언제든 변경 가능)">
+                            <button type="button" onclick="switchBillOption('A')" id="bill-opt-btn-A" class="option-tab active">A</button>
+                            <button type="button" onclick="switchBillOption('B')" id="bill-opt-btn-B" class="option-tab inactive">B</button>
                         </div>
-                        <button onclick="resetBillHours()" class="input-group text-[11px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded transition" title="정산 시수를 달력 값으로 되돌립니다"><i class="fa-solid fa-rotate-left mr-1"></i>달력값으로 초기화</button>
+                        <button type="button" onclick="resetBillHours()" id="btn-bill-reset" class="btn ml-auto" title="정산 시수를 달력 값으로 되돌립니다">달력값으로 초기화</button>
                     </div>
-                    <div class="space-y-1 text-sm">
-                        <div class="flex justify-between"><span class="text-slate-600">영어</span><span class="font-bold text-indigo-600" id="bill-hr-eng">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">수학</span><span class="font-bold text-orange-600" id="bill-hr-math">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">특강(영어)</span><span class="font-bold text-purple-600" id="bill-hr-spec-eng">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">특강(수학)</span><span class="font-bold text-orange-600" id="bill-hr-spec-math">0h</span></div>
-                        <div class="flex justify-between"><span class="text-slate-600">1:1 수업</span><span class="font-bold text-teal-600" id="bill-hr-one">0h</span></div>
-                        <div class="flex justify-between pt-1 border-t border-slate-200"><span class="text-slate-400">보강</span><span class="font-bold text-amber-600" id="bill-hr-supp">0h</span></div>
-                    </div>
-                    <p class="input-group text-[11px] text-slate-400 mt-2 leading-snug"><i class="fa-solid fa-circle-info mr-1 text-indigo-400"></i>정산 시수는 아래 각 항목에서 직접 수정할 수 있습니다. (기본값: 달력 시수)</p>
-                </div>
 
-                <div id="bill-special-note" class="hidden mb-3 text-xs text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2 leading-relaxed"></div>
+                    <div id="bill-special-note" class="hidden"></div>
 
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">영어 수업료</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-eng" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-eng" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-eng" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-eng">0</span>h
-                            </div>
+                    <div class="bill-lines">
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag e">영어</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-eng" class="tuition-input" aria-label="영어 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-eng" class="bill-hr-input" aria-label="영어 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-eng">0원</b>
+                            <small id="bill-cal-eng" class="cal hidden"></small>
                         </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-eng">0원</span>
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag m">수학</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-math" class="tuition-input" aria-label="수학 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-math" class="bill-hr-input" aria-label="수학 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-math">0원</b>
+                            <small id="bill-cal-math" class="cal hidden"></small>
                         </div>
-                    </div>
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">수학 수업료</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-math" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-math" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-math" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-math">0</span>h
-                            </div>
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag e sp">영어 특강</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-spec-eng" class="tuition-input" aria-label="영어 특강 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-spec-eng" class="bill-hr-input" aria-label="영어 특강 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-spec-eng">0원</b>
+                            <small id="bill-cal-spec-eng" class="cal hidden"></small>
                         </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-math">0원</span>
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag m sp">수학 특강</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-spec-math" class="tuition-input" aria-label="수학 특강 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-spec-math" class="bill-hr-input" aria-label="수학 특강 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-spec-math">0원</b>
+                            <small id="bill-cal-spec-math" class="cal hidden"></small>
                         </div>
-                    </div>
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">특강비(영어)</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-spec-eng" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-spec-eng" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-spec-eng" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-spec-eng">0</span>h
-                            </div>
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag o">1:1 수업</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-one" class="tuition-input" aria-label="1:1 수업 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-one" class="bill-hr-input" aria-label="1:1 수업 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-one">0원</b>
+                            <small id="bill-cal-one" class="cal hidden"></small>
                         </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-spec-eng">0원</span>
-                        </div>
-                    </div>
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">특강비(수학)</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-spec-math" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-spec-math" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-spec-math" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-spec-math">0</span>h
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-spec-math">0원</span>
+                        <div class="bill-line tuition-row">
+                            <span class="bill-tag su">보강</span>
+                            <input type="text" inputmode="numeric" id="bill-rate-supp" class="tuition-input" aria-label="보강 시간당 금액" onkeyup="calcBillTotal()" onfocus="this.select()">
+                            <span class="x">원 ×</span>
+                            <span class="hr"><input type="text" inputmode="decimal" id="bill-hr-input-supp" class="bill-hr-input" aria-label="보강 시간" oninput="calcBillTotal()" onfocus="this.select()">시간</span>
+                            <b id="bill-sum-supp">0원</b>
+                            <small id="bill-cal-supp" class="cal hidden"></small>
                         </div>
                     </div>
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">1:1 수업료</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-one" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-one" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-one" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-one">0</span>h
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-one">0원</span>
-                        </div>
+
+                    <div class="bill-extra">
+                        <span class="field-label">추가</span>
+                        <div class="bill-disc-row"><input type="text" id="bill-add-name" class="tuition-input flex-1 text-left" placeholder="추가 항목 (예: 교재비)" onkeyup="calcBillTotal()"><input type="text" inputmode="numeric" id="bill-add-amt" class="tuition-input bill-amt" placeholder="금액" aria-label="추가 금액" onkeyup="calcBillTotal()" onfocus="this.select()"><span class="bill-disc-del" aria-hidden="true"></span></div>
                     </div>
-                    <div class="flex justify-between items-center tuition-row">
-                        <div>
-                            <span class="text-sm font-bold text-slate-700 block">보강 수업료</span>
-                            <div class="input-group flex items-center gap-1 mt-0.5">
-                                <input type="text" id="bill-rate-supp" class="tuition-input w-24 text-xs py-1 px-2" placeholder="시급 입력" onkeyup="calcBillTotal()">
-                                <span class="text-[11px] text-slate-400">원/h × <input type="text" inputmode="decimal" id="bill-hr-input-supp" class="bill-hr-input" onkeyup="calcBillTotal()" oninput="calcBillTotal()">h</span>
-                            </div>
-                            <div class="static-group text-[11px] text-slate-500 mt-0.5">
-                                <span id="static-rate-supp" class="font-bold text-slate-600">0</span> 원/h × <span id="static-calc-hr-supp">0</span>h
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="font-bold text-lg text-slate-800" id="bill-sum-supp">0원</span>
-                        </div>
-                    </div>
-                    
-                    <div class="pt-3 border-t border-slate-200 space-y-2">
-                        <div class="flex gap-2 justify-between items-center">
-                            <div class="input-group flex gap-2 w-full"><input type="text" id="bill-add-name" class="tuition-input flex-1 text-left" placeholder="추가 항목 (예: 교재비)" onkeyup="calcBillTotal()"><input type="text" id="bill-add-amt" class="tuition-input w-24" placeholder="금액" onkeyup="calcBillTotal()"></div>
-                            <div class="static-group w-full justify-between"><span id="static-add-name" class="text-sm"></span><span id="static-add-amt" class="static-val"></span></div>
-                        </div>
+                    <div class="bill-extra">
+                        <span class="field-label">할인</span>
                         <!-- 할인 항목 (여러 줄) — 줄은 renderDiscRows 가 그린다 -->
-                        <div class="input-group flex-col gap-2 w-full items-start">
-                            <div id="bill-disc-rows" class="w-full space-y-2"></div>
-                            <button type="button" class="bill-disc-add" onclick="addDiscRow()"><i class="fa-solid fa-plus mr-1"></i>할인 추가</button>
-                        </div>
-                        <div id="static-disc-rows" class="static-group flex-col gap-1 w-full text-red-500"></div>
+                        <div id="bill-disc-rows" class="space-y-2"></div>
+                        <button type="button" class="btn bill-disc-add" onclick="addDiscRow()"><i class="fa-solid fa-plus"></i>할인 추가</button>
                     </div>
+                </div>
+                <div class="bill-side">
+                    <p class="field-label">학부모님께 가는 이미지</p>
+                    <div id="bill-preview"></div>
                 </div>
             </div>
-            
-            <div id="bill-footer" class="bg-slate-50 py-3 px-4 border-t border-slate-200 flex-shrink-0">
-                <div class="flex justify-between items-end mb-3">
-                    <span class="text-sm font-bold text-slate-500">총 납부 금액</span>
-                    <span class="text-2xl font-black text-slate-800" id="bill-grand-total">0원</span>
-                </div>
-                <div class="input-group w-full">
-                    <button onclick="toggleTuitionMode(false)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold shadow-md transition">
-                        <i class="fa-solid fa-check"></i> 작성 완료 (이미지 저장 준비)
-                    </button>
-                </div>
-                <div class="static-group w-full flex gap-2">
-                    <button onclick="toggleTuitionMode(true)" class="flex-1 bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 py-2.5 rounded-xl font-bold transition">
-                        <i class="fa-solid fa-pen"></i> 수정
-                    </button>
-                    <button onclick="saveBillImage()" class="flex-[2] bg-slate-800 hover:bg-slate-700 text-white py-2.5 rounded-xl font-bold shadow-lg transition flex justify-center items-center gap-2" id="btn-bill-save">
-                        <i class="fa-solid fa-file-invoice"></i> 청구서 이미지 저장
-                    </button>
-                </div>
-                <div class="static-group w-full mt-2">
-                    <button onclick="saveBillAndSchedule()" id="btn-bill-save-both" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-xl font-bold shadow-lg transition flex justify-center items-center gap-2">
-                        <i class="fa-solid fa-download"></i> 청구서 + 시간표 한번에 저장
-                    </button>
-                </div>
-                <div class="static-group w-full mt-2">
-                    <button onclick="openKakaoMsgModal(currentStudentId, getBillOption(currentStudentId))" class="kakao-btn w-full py-2.5 rounded-xl font-bold shadow-sm transition flex justify-center items-center gap-2">
-                        <i class="fa-solid fa-comment"></i> 카톡 메시지 만들기
-                    </button>
+
+            <div id="bill-footer">
+                <div class="bill-total"><span>총 납부 금액</span><b id="bill-grand-total">0원</b></div>
+                <div class="bill-acts">
+                    <button type="button" onclick="openKakaoMsgModal(currentStudentId, getBillOption(currentStudentId))" class="btn kakao-btn" title="학부모 카톡 메시지 만들기"><i class="fa-solid fa-comment"></i>카톡</button>
+                    <button type="button" onclick="saveBillAndSchedule()" id="btn-bill-save-both" class="btn" title="청구서와 시간표 이미지를 한 번에 저장">청구서+시간표 저장</button>
+                    <button type="button" onclick="saveBillImage()" id="btn-bill-save" class="btn btn-main">청구서 저장</button>
                 </div>
             </div>
         </div>
@@ -3903,8 +3870,6 @@
                 btn.classList.toggle('active', o === cur);
                 btn.classList.toggle('inactive', o !== cur);
             });
-            const label = document.getElementById('bill-hr-title');
-            if (label) label.textContent = `수업 시수 (${cur})`;
         }
 
         // 선택된 시간표의 달력 시수를 정산 시수 입력칸에 반영
@@ -4024,8 +3989,8 @@
         // 청구서 창의 할인 줄
         function _discRowHtml(d) {
             return `<div class="bill-disc-row">
-                <input type="text" class="tuition-input flex-1 text-left text-red-500 disc-name" value="${_escapeHtml(d.name)}" placeholder="할인 항목 (예: 형제할인)" oninput="calcBillTotal()">
-                <input type="text" inputmode="numeric" class="tuition-input w-24 text-red-500 disc-amt" value="${formatNumber(d.amount || 0)}" placeholder="금액" oninput="calcBillTotal()" onfocus="this.select()" onblur="this.value = formatNumber(parseNumber(this.value))">
+                <input type="text" class="tuition-input flex-1 text-left disc-name" value="${_escapeHtml(d.name)}" placeholder="할인 항목 (예: 형제할인)" oninput="calcBillTotal()">
+                <input type="text" inputmode="numeric" class="tuition-input disc-amt" value="${formatNumber(d.amount || 0)}" placeholder="금액" aria-label="할인 금액" oninput="calcBillTotal()" onfocus="this.select()" onblur="this.value = formatNumber(parseNumber(this.value))">
                 <button type="button" class="bill-disc-del" onclick="removeDiscRow(this)" title="이 할인 지우기" aria-label="이 할인 지우기"><i class="fa-solid fa-xmark"></i></button>
             </div>`;
         }
@@ -4587,14 +4552,6 @@
             _syncBillOptionUI(id);
             _syncBillSpecialUI(bh.special);
 
-            // 상단 요약 박스: 실제 정산 시수(override 우선, 없으면 달력값) 표시
-            document.getElementById('bill-hr-eng').textContent = bh.eng + 'h';
-            document.getElementById('bill-hr-math').textContent = bh.math + 'h';
-            document.getElementById('bill-hr-spec-eng').textContent = bh.spec_eng + 'h';
-            document.getElementById('bill-hr-spec-math').textContent = bh.spec_math + 'h';
-            document.getElementById('bill-hr-one').textContent = bh.oneonone + 'h';
-            document.getElementById('bill-hr-supp').textContent = bh.supp + 'h';
-
             // 각 항목의 정산 시수 입력칸 = 정산 시수(override 우선, 없으면 달력값)
             document.getElementById('bill-hr-input-eng').value = bh.eng;
             document.getElementById('bill-hr-input-math').value = bh.math;
@@ -4603,13 +4560,6 @@
             document.getElementById('bill-hr-input-one').value = bh.oneonone;
             document.getElementById('bill-hr-input-supp').value = bh.supp;
 
-            document.getElementById('static-calc-hr-eng').textContent = bh.eng;
-            document.getElementById('static-calc-hr-math').textContent = bh.math;
-            document.getElementById('static-calc-hr-spec-eng').textContent = bh.spec_eng;
-            document.getElementById('static-calc-hr-spec-math').textContent = bh.spec_math;
-            document.getElementById('static-calc-hr-one').textContent = bh.oneonone;
-            document.getElementById('static-calc-hr-supp').textContent = bh.supp;
-            
             let t = tuitionData[id] || {};
 
             // 안내/팝오버 상태 초기화
@@ -4651,15 +4601,18 @@
 
             renderDiscRows(t);
             
-            toggleTuitionMode(true);
+            document.getElementById('bill-preview').innerHTML = '<p class="ps-msg">미리보기를 만드는 중…</p>';
             calcBillTotal();
             
             const modal = document.getElementById('tuitionModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.getElementById('bill-body').scrollTop = 0;
         }
 
         function closeTuitionModal() {
+            _billSeq++;   // 그리던 미리보기는 버린다
+            clearTimeout(_billTimer);
             document.getElementById('tuitionModal').classList.add('hidden');
             document.getElementById('tuitionModal').classList.remove('flex');
             renderTuitionList();
@@ -4673,41 +4626,6 @@
             closeTuitionModal();
             if (document.getElementById('plannerModal').classList.contains('hidden')) openModal(id);
             if (currentOption !== opt) switchOption(opt);
-        }
-
-        function toggleTuitionMode(isEdit) {
-            const modal = document.getElementById('tuitionModal');
-            if (isEdit) {
-                modal.classList.remove('mode-view');
-                modal.classList.add('mode-edit');
-                document.getElementById('static-add-name').parentNode.style.display = '';
-            } else {
-                const getVal = (id) => document.getElementById(id).value;
-                document.getElementById('static-rate-eng').textContent = getVal('bill-rate-eng');
-                document.getElementById('static-rate-math').textContent = getVal('bill-rate-math');
-                document.getElementById('static-rate-spec-eng').textContent = getVal('bill-rate-spec-eng');
-                document.getElementById('static-rate-spec-math').textContent = getVal('bill-rate-spec-math');
-                document.getElementById('static-rate-one').textContent = getVal('bill-rate-one');
-                document.getElementById('static-rate-supp').textContent = getVal('bill-rate-supp');
-                
-                const addName = getVal('bill-add-name').trim();
-                const addAmt = getVal('bill-add-amt').trim();
-                if(addName && addAmt && addAmt !== "0") {
-                    document.getElementById('static-add-name').textContent = addName;
-                    document.getElementById('static-add-amt').textContent = `+ ${addAmt}`;
-                    document.getElementById('static-add-name').parentNode.style.setProperty('display', 'flex', 'important');
-                } else {
-                    document.getElementById('static-add-name').textContent = '';
-                    document.getElementById('static-add-amt').textContent = '';
-                    document.getElementById('static-add-name').parentNode.style.setProperty('display', 'none', 'important');
-                }
-                
-                document.getElementById('static-disc-rows').innerHTML = _readDiscRows().filter(d => d.amount).map(d =>
-                    `<div class="w-full flex justify-between"><span class="text-sm">${_escapeHtml(d.name || '할인')}</span><span class="static-val">- ${formatNumber(d.amount)}</span></div>`).join('');
-
-                modal.classList.remove('mode-edit');
-                modal.classList.add('mode-view');
-            }
         }
 
         function calcBillTotal() {
@@ -4741,21 +4659,17 @@
             document.getElementById('bill-sum-one').textContent = formatNumber(Math.round(hOne * rOne)) + "원";
             document.getElementById('bill-sum-supp').textContent = formatNumber(Math.round(hSupp * rSupp)) + "원";
 
-            // 보기 모드 시수 표시 동기화
-            document.getElementById('static-calc-hr-eng').textContent = hEng;
-            document.getElementById('static-calc-hr-math').textContent = hMath;
-            document.getElementById('static-calc-hr-spec-eng').textContent = hSpecEng;
-            document.getElementById('static-calc-hr-spec-math').textContent = hSpecMath;
-            document.getElementById('static-calc-hr-one').textContent = hOne;
-            document.getElementById('static-calc-hr-supp').textContent = hSupp;
-
-            // 상단 요약 박스도 동기화
-            document.getElementById('bill-hr-eng').textContent = hEng + 'h';
-            document.getElementById('bill-hr-math').textContent = hMath + 'h';
-            document.getElementById('bill-hr-spec-eng').textContent = hSpecEng + 'h';
-            document.getElementById('bill-hr-spec-math').textContent = hSpecMath + 'h';
-            document.getElementById('bill-hr-one').textContent = hOne + 'h';
-            document.getElementById('bill-hr-supp').textContent = hSupp + 'h';
+            // 0시간인 줄은 흐리게, 달력과 다르게 고친 시수는 노랗게 + 달력 시수를 같이
+            let edited = false;
+            [['eng', hEng, cal.eng], ['math', hMath, cal.math], ['spec-eng', hSpecEng, cal.spec_eng], ['spec-math', hSpecMath, cal.spec_math], ['one', hOne, cal.oneonone], ['supp', hSupp, cal.supp]].forEach(([k, h, c]) => {
+                const input = document.getElementById(`bill-hr-input-${k}`), note = document.getElementById(`bill-cal-${k}`), diff = h !== c;
+                input.closest('.bill-line').classList.toggle('zero', !h);
+                input.classList.toggle('edited', diff);
+                note.classList.toggle('hidden', !diff);
+                note.textContent = diff ? `달력에는 ${c}시간` : '';
+                edited = edited || diff;
+            });
+            document.getElementById('btn-bill-reset').classList.toggle('hidden', !edited);
 
             // 총 납부 금액은 10원 미만 절사 (절사된 자투리는 작은 마커로만 표시 · 이미지엔 미포함)
             const rawTotal = Math.round(hEng * rEng + hMath * rMath + hSpecEng * rSpecEng + hSpecMath * rSpecMath + hOne * rOne + hSupp * rSupp + add - disc);
@@ -4788,6 +4702,7 @@
             tuitionData[currentStudentId] = t;
 
             saveLocal();
+            _billPreviewSoon();
         }
 
         // 정산 시수를 달력 입력 시수로 초기화
@@ -4817,48 +4732,63 @@
             }
         }
 
-        // 청구서 이미지 캡처 (await 가능) — 단독/일괄 저장에서 공용 사용
-        function _captureBillToPng() {
-            const element = document.getElementById('tuitionBillContent');
-            const s = studentList.find(x => x.id === currentStudentId);
-            // 시수 0인 항목 키 식별 (원본 DOM의 input value 기준)
-            const hourKeys = ['eng', 'math', 'spec-eng', 'spec-math', 'one', 'supp'];
-            const zeroKeys = hourKeys.filter(k => {
-                const v = parseFloat(document.getElementById(`bill-hr-input-${k}`)?.value || '0');
-                return !v;
-            });
-            return html2canvas(element, {
-                scale: 3,
-                backgroundColor: '#ffffff',
-                onclone: (clonedDoc, card) => {
-                    // 복제 문서에서는 querySelector('#tuitionBillContent …') 가 아무것도 못 찾는다 → 넘겨받은 card 안에서 찾을 것
-                    // 선생님용(이전 달 버튼·닫기·단가 이월 안내·10원 절사 표시)은 학부모 전달 이미지에서 뺀다
-                    card.querySelectorAll('.bg-slate-800 button, .trunc-note').forEach(el => el.remove());
-                    ['prev-rate-notice', 'prev-bill-popover', 'bill-special-note'].forEach(id => clonedDoc.getElementById(id)?.remove());
-                    // footer의 '총 납부 금액' 행만 남기고 나머지 버튼 영역 모두 숨김
-                    const footer = clonedDoc.getElementById('bill-footer');
-                    if (footer) {
-                        Array.from(footer.children).forEach((child, i) => {
-                            if (i > 0) child.style.display = 'none';
-                        });
-                    }
-                    // 시수 0인 항목 행 숨김 (상단 요약 + 본문 수업료 행)
-                    zeroKeys.forEach(key => {
-                        const sumLabel = clonedDoc.getElementById(`bill-hr-${key}`);
-                        if (sumLabel && sumLabel.parentElement) sumLabel.parentElement.style.display = 'none';
-                        const detailSum = clonedDoc.getElementById(`bill-sum-${key}`);
-                        if (detailSum) {
-                            const row = detailSum.closest('.tuition-row');
-                            if (row) row.style.display = 'none';
-                        }
-                    });
+        // ─── 학부모용 청구서 이미지 — 시간표·방학특강 청구서와 같은 틀(PS_CSS)에 그린다 ───
+        const _billRange = () => { const f = x => `${_psMd(x)}(${PS_WD[_psD(x).getDay()]})`; return `${f(SESSION_DATES[0])} – ${f(SESSION_DATES[SESSION_DATES.length - 1])}`; };
+        // 0시간인 과목은 빼고, 추가·할인은 금액이 있는 것만
+        function _billRowsHtml(c) {
+            const num = h => parseFloat(Number(h).toFixed(2));
+            const row = (name, cls, h, rate) => h ? `<div class="sbl"><div><h3><span class="${cls}">${name}</span> ${num(h)}시간</h3><p>시간당 ${formatNumber(rate)}원</p></div><b>${formatNumber(Math.round(h * rate))}원</b></div>` : '';
+            const h = c.h;
+            return row('영어', 'e', h.eng, c.rEng) + row('수학', 'm', h.math, c.rMath) + row('영어 특강', 'e', h.spec_eng, c.rSpecEng) + row('수학 특강', 'm', h.spec_math, c.rSpecMath)
+                + row('1:1 수업', 'o', h.oneonone, c.rOne) + row('보강', '', h.supp, c.rSupp)
+                + (c.add ? `<div class="sbl ad"><h3>${_escapeHtml((c.t.add_name || '').trim() || '추가')}</h3><b>+${formatNumber(c.add)}원</b></div>` : '')
+                + _discsOf(c.t).filter(d => d.amount).map(d => `<div class="sbl ds"><h3>${_escapeHtml(d.name || '할인')}</h3><b>-${formatNumber(d.amount)}원</b></div>`).join('');
+        }
+        function _billHtml(s) {
+            const c = _calcStudentBill(s);
+            return `<div class="pg sbill" style="width:540px">
+                <header><div class="nm">${_escapeHtml(s.name)}</div><h1>${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업료 청구서</h1><div class="rg">${_billRange()}</div></header>
+                <section class="card">${_billRowsHtml(c) || '<p style="font-size:19px">청구할 내용이 없습니다.</p>'}</section>
+                <section class="card sbt"><span>총 납부 금액</span><b>${formatNumber(c.grandTotal)}원</b></section>
+                <footer>${PS_ACADEMY}</footer></div>`;
+        }
+        // 형제 통합 — 아이마다 한 장, 맨 아래 가족 합계
+        function _familyBillHtml(members) {
+            const list = members.map(s => ({ s, c: _calcStudentBill(s) }));
+            return `<div class="pg sbill" style="width:540px">
+                <header><div class="nm">${members.map(s => _escapeHtml(s.name)).join(' · ')}</div><h1>${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업료 청구서</h1><div class="rg">${_billRange()}</div></header>
+                ${list.map(({ s, c }) => `<section class="card fam"><div class="pt"><b>${_escapeHtml(s.name)}</b><b>${formatNumber(c.grandTotal)}원</b></div><div class="fb">${_billRowsHtml(c) || '<p style="font-size:18px">청구할 내용이 없습니다.</p>'}</div></section>`).join('')}
+                <section class="card sbt"><span>가족 합계</span><b>${formatNumber(list.reduce((a, x) => a + x.c.grandTotal, 0))}원</b></section>
+                <footer>${PS_ACADEMY}</footer></div>`;
+        }
+
+        // 청구서 창 오른쪽 미리보기 — 고치면 잠깐 뒤에 다시 그린다
+        var _billSeq = 0, _billTimer = null;
+        function _billPreviewSoon() {
+            const seq = ++_billSeq, sid = currentStudentId;
+            clearTimeout(_billTimer);
+            _billTimer = setTimeout(async () => {
+                const box = document.getElementById('bill-preview'), s = studentList.find(x => x.id === sid);
+                if (!s) return;
+                try {
+                    const canvas = await _psCanvas(_billHtml(s));
+                    if (seq !== _billSeq || currentStudentId !== sid) return;   // 그새 고쳤거나 창을 닫음
+                    box.innerHTML = `<img src="${canvas.toDataURL('image/png')}" alt="청구서 이미지 미리보기">`;
+                } catch (e) {
+                    console.error('청구서 미리보기 오류:', e);
+                    if (seq === _billSeq) box.innerHTML = '<p class="ps-msg">미리보기를 만들지 못했어요. 창을 닫고 다시 열어 주세요.</p>';
                 }
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `${_nameText(s)}_${window.APP_CONFIG.monthTitle}_수업료정산서.png`;
-                link.href = canvas.toDataURL();
-                link.click();
-            });
+            }, 300);
+        }
+
+        // 청구서 이미지 저장 (await 가능) — 단독/일괄 저장에서 공용 사용
+        async function _captureBillToPng() {
+            const s = studentList.find(x => x.id === currentStudentId);
+            const canvas = await _psCanvas(_billHtml(s));
+            const link = document.createElement('a');
+            link.download = `${_nameText(s)}_${window.APP_CONFIG.monthTitle}_수업료청구서.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
         }
 
         // 청구서 + 시간표 이미지를 한 번에 저장
@@ -6959,7 +6889,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 .he{background:#2a62b8;color:#fff}.hm{background:#1f7a55;color:#fff}.ho{background:#5d4a9c;color:#fff}.he.sp{background:#d6e5fb;color:#1b478c}.hm.sp{background:#cfeedd;color:#135c3e}.ho.sp{background:#e2dcf5;color:#46367d}
 .he.su,.hm.su,.ho.su{background:#fff;border:1.5px solid}.he.su{color:#1b478c}.hm.su{color:#135c3e}.ho.su{color:#46367d}
 .sbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0}.sbl+.sbl{border-top:1px solid var(--line)}.sbl:first-child{padding-top:2px}.sbl:last-child{padding-bottom:2px}
-.sbl h3{font-size:23px;font-weight:700}.sbl p{font-size:17px;color:var(--sub);margin-top:3px}.sbl b{font-size:25px;font-weight:700;white-space:nowrap}.sbl.ds h3{font-size:20px}.sbl.ds b{font-size:22px;color:#b3372a}
+.sbl h3{font-size:23px;font-weight:700}.sbl p{font-size:17px;color:var(--sub);margin-top:3px}.sbl b{font-size:25px;font-weight:700;white-space:nowrap}.sbl>div,.sbl>h3{min-width:0;overflow-wrap:anywhere}.sbl.ds h3,.sbl.ad h3{font-size:20px}.sbl.ad b{font-size:22px}.fam{padding:0;overflow:hidden}.fam .pt{background:var(--soft)}.fam .fb{padding:18px 20px}.fam .sbl{padding:12px 0}.fam .sbl:first-child{padding-top:0}.fam .sbl:last-child{padding-bottom:0}.fam .sbl h3{font-size:20px}.fam .sbl p{font-size:16px}.fam .sbl b{font-size:21px}.sbl.ds b{font-size:22px;color:#b3372a}
 .sbt{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:18px 20px}.sbt span{font-size:21px;font-weight:700}.sbt b{font-size:36px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}`;
 
         // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
@@ -8430,7 +8360,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 
             // 총 청구액 (강조)
             html += `<div class="mt-2 pt-2 border-t-2 border-indigo-300 bg-indigo-50 -mx-3 px-3 py-2 flex justify-between items-center">
-                <span class="text-xs font-bold text-indigo-700">💰 총 청구액</span>
+                <span class="text-xs font-bold text-indigo-700">총 청구액</span>
                 <span class="text-base font-black text-indigo-700">${formatNumber(c.grandTotal || 0)}원${truncMarkHtml(c.truncCut)}</span>
             </div>`;
 
@@ -8634,7 +8564,6 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         function _syncBillSpecialUI(special) {
             ['eng', 'math'].forEach(k => {
                 document.getElementById(`bill-sum-spec-${k}`).closest('.tuition-row').style.display = special ? 'none' : '';
-                document.getElementById(`bill-hr-spec-${k}`).parentElement.style.display = special ? 'none' : '';
             });
             const note = document.getElementById('bill-special-note'), p = _specialPeriod(currentMonthKey());
             note.classList.toggle('hidden', !special);
@@ -9108,73 +9037,15 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             const members = studentList.filter(s => s.familyId === familyId);
             if (members.length === 0) { alert('가족 멤버가 없습니다.'); return; }
 
-            // 임시 캡처 컨테이너 생성
-            const wrap = document.createElement('div');
-            wrap.style.cssText = 'position:fixed; left:-99999px; top:0; width:480px; background:white; padding:20px; font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;';
-            document.body.appendChild(wrap);
-
-            const monthTitle = window.APP_CONFIG.monthTitle;
-            let total = 0;
-            let html = `<div style="background:#1c2b4a; color:white; padding:14px 18px; border-radius:10px 10px 0 0;">
-                <div style="font-size:18px; font-weight:900;">형제 통합 수업료 정산서</div>
-                <div style="font-size:12px; opacity:0.7; margin-top:2px;">${monthTitle} · ${members.length}명</div>
-            </div>
-            <div style="border:1px solid #e2e8f0; border-top:none; border-radius:0 0 10px 10px; overflow:hidden;">`;
-
-            members.forEach((s, idx) => {
-                const calc = _calcStudentBill(s);
-                total += calc.grandTotal;
-                html += `
-                <div style="padding:14px 18px; ${idx > 0 ? 'border-top:1px solid #f1f5f9;' : ''} background:white;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <div>
-                            <span style="font-size:15px; font-weight:900; color:#1c2b4a;">${s.name}</span>
-                            <span style="font-size:10px; font-weight:700; color:${groupOf(s) === 'Elementary' ? '#0369a1' : '#047857'}; background:${groupOf(s) === 'Elementary' ? '#e0f2fe' : '#d1fae5'}; padding:2px 6px; border-radius:9999px; margin-left:6px;">${groupOf(s) === 'Elementary' ? '초등' : '중등'}</span>
-                        </div>
-                        <span style="font-size:18px; font-weight:900; color:#1c2b4a;">${formatNumber(calc.grandTotal)}원</span>
-                    </div>
-                    <div style="font-size:11px; color:#64748b; line-height:1.6;">
-                        총 ${parseFloat(calc.totalHours.toFixed(1))}h · 기본 ${formatNumber(calc.baseTuition)}원
-                        ${calc.add > 0 ? ` <span style="color:#4338ca;">+${formatNumber(calc.add)}(${calc.t.add_name||'추가'})</span>` : ''}
-                        ${_discsOf(calc.t).filter(d => d.amount).map(d => ` <span style="color:#dc2626;">-${formatNumber(d.amount)}(${_escapeHtml(d.name || '할인')})</span>`).join('')}
-                    </div>
-                    <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">
-                        영어 ${calc.h.eng}h · 수학 ${calc.h.math}h · 특강(영어) ${calc.h.spec_eng}h · 특강(수학) ${calc.h.spec_math}h · 1:1 ${calc.h.oneonone}h${calc.h.supp ? ` · 보강 ${calc.h.supp}h` : ''}
-                    </div>
-                </div>`;
-            });
-
-            html += `
-                <div style="background:#e8eef9; padding:16px 18px; border-top:2px solid #c8d7f3;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:14px; font-weight:900; color:#1c2b4a;">가족 합계</span>
-                        <span style="font-size:24px; font-weight:900; color:#1c2b4a;">${formatNumber(total)}원</span>
-                    </div>
-                </div>
-            </div>`;
-
-            wrap.innerHTML = html;
-            try { await document.fonts.ready; } catch(e) {}
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
             try {
-                const canvas = await html2canvas(wrap, {
-                    scale: 3,
-                    backgroundColor: '#ffffff',
-                    useCORS: true,
-                    logging: false,
-                    letterRendering: true
-                });
-                const memberNames = members.map(s => s.name).join('_');
+                const canvas = await _psCanvas(_familyBillHtml(members));
                 const link = document.createElement('a');
-                link.download = `형제통합_${memberNames}_${monthTitle}_수업료정산서.png`;
+                link.download = `형제통합_${members.map(s => s.name).join('_')}_${window.APP_CONFIG.monthTitle}_수업료청구서.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             } catch (err) {
                 console.error('통합 청구서 이미지 저장 오류:', err);
                 alert('통합 청구서 이미지 저장 중 오류가 발생했습니다.');
-            } finally {
-                document.body.removeChild(wrap);
             }
         }
 
