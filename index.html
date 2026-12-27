@@ -1556,7 +1556,8 @@
                             <button id="tui-tab-regular" class="active" onclick="setTuitionMode('regular')">정규 청구서</button>
                             <button id="tui-tab-special" onclick="setTuitionMode('special')">방학특강 청구서</button>
                         </div>
-                        <div class="flex items-center gap-2" id="tuition-tools">
+                        <div class="flex flex-wrap justify-center items-center gap-2" id="tuition-tools">
+                            <button onclick="openSendOut()" class="btn btn-main"><i class="fa-solid fa-images"></i>학부모께 보낼 이미지</button>
                             <button onclick="openBulkRateModal()" class="btn"><i class="fa-solid fa-layer-group"></i>단가 일괄적용</button>
                             <button onclick="downloadTuitionExcel()" id="btn-excel-download" class="btn"><i class="fa-solid fa-file-excel"></i>엑셀 다운로드</button>
                         </div>
@@ -8743,7 +8744,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             return (logs.__notice !== undefined && logs.__notice !== null) ? logs.__notice : getGlobalNoticeForStudent(studentId);
         }
 
-        function buildKakaoMessage(studentId, opt) {
+        function buildKakaoMessage(studentId, opt, withSpecial) {
             const month = window.APP_CONFIG.monthTitle;
             const reg = _parseRegistrationFromNotice(_studentNoticeText(studentId, opt));
             const session = SESSION_DATES.length ? `${_fmtMDDow(SESSION_DATES[0])} ~ ${_fmtMDDow(SESSION_DATES[SESSION_DATES.length - 1])}` : '[수업 기간]';
@@ -8755,7 +8756,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                 : `* ${month} 등록기간은 [등록기간]이며, 등록 마감일은 [마감일]까지 입니다.`;
             const text = [
                 '어머니 안녕하세요? 미래엔영어수학연세학원입니다. ',
-                `${month} 학원 스케줄과 수업료 청구서를 보내드립니다. 수업시간표와 청구서를 확인하신 후, 수정이 필요한 경우 말씀해주세요. `,
+                `${month} 학원 스케줄과 ${withSpecial ? '수업료·방학특강' : '수업료'} 청구서를 보내드립니다. 수업시간표와 청구서를 확인하신 후, 수정이 필요한 경우 말씀해주세요. `,
                 '',
                 regLine,
                 '** 휴회, 퇴원의 경우 미리 말씀해주세요. ',
@@ -8772,10 +8773,10 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             return { text, warn };
         }
 
-        function openKakaoMsgModal(studentId, opt) {
+        function openKakaoMsgModal(studentId, opt, withSpecial) {
             if (!studentId) return;
             const s = studentList.find(x => x.id === studentId);
-            const { text, warn } = buildKakaoMessage(studentId, opt || 'A');
+            const { text, warn } = buildKakaoMessage(studentId, opt || 'A', withSpecial);
             document.getElementById('kakaoMsgStudent').textContent = s ? `· ${_nameText(s)}` : '';
             document.getElementById('kakaoMsgText').value = text;
             const warnEl = document.getElementById('kakaoMsgWarn');
@@ -9172,18 +9173,21 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         }
 
         // ─── 학부모용 이미지 ───
-        function _specialBillHtml(b, c) {
-            const s = allStudents.find(x => x.id === b.sid), p = _specialPeriod(b.start);
-            const when = b.months.map(mk => `${Number(mk.slice(5))}월`).join('과 ');
+        function _specialRowsHtml(c) {
             const row = (k, name) => {
                 if (!c[k]) return '';
                 const byMonth = c[k] === c.cal[k] ? c.per.filter(x => x[k]).map(x => `${Number(x.mk.slice(5))}월 ${x[k]}시간`).join(' + ') : '';
-                return `<div class="sbl"><div><h3>${name} 특강 ${c[k]}시간</h3><p>${byMonth ? `${byMonth}, ` : ''}시간당 ${formatNumber(c[`rate_${k}`])}원</p></div><b>${formatNumber(c[k === 'eng' ? 'amtEng' : 'amtMath'])}원</b></div>`;
+                return `<div class="sbl"><div><h3><span class="${k === 'eng' ? 'e' : 'm'}">${name} 특강</span> ${c[k]}시간</h3><p>${byMonth ? `${byMonth}, ` : ''}시간당 ${formatNumber(c[`rate_${k}`])}원</p></div><b>${formatNumber(c[k === 'eng' ? 'amtEng' : 'amtMath'])}원</b></div>`;
             };
             const disc = (name, v) => v ? `<div class="sbl ds"><h3>${_escapeHtml(name)}</h3><b>-${formatNumber(v)}원</b></div>` : '';
+            return `${row('eng', '영어')}${row('math', '수학')}${disc('2과목 특강 할인', c.two)}${disc(c.disc_name || '할인', c.extra)}`;
+        }
+        function _specialBillHtml(b, c) {
+            const s = allStudents.find(x => x.id === b.sid), p = _specialPeriod(b.start);
+            const when = b.months.map(mk => `${Number(mk.slice(5))}월`).join('과 ');
             return `<div class="pg sbill" style="width:540px">
                 <header><div class="nm">${_escapeHtml(s.name)}</div><h1>${p.title} 청구서</h1><div class="rg">${b.start.slice(0, 4)}년 ${when}</div></header>
-                <section class="card">${row('eng', '영어')}${row('math', '수학')}${disc('2과목 특강 할인', c.two)}${disc(c.disc_name || '할인', c.extra)}</section>
+                <section class="card">${_specialRowsHtml(c)}</section>
                 <section class="card sbt"><span>총 납부 금액</span><b>${formatNumber(c.total)}원</b></section>
                 <section class="card note"><p>${when} 특강비를 한 번에 결제하시는 청구서입니다.</p><p>정규 수업료는 따로 안내해 드립니다.</p></section>
                 <footer>${PS_ACADEMY}</footer></div>`;
@@ -9210,6 +9214,208 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             a.download = _specialShot.name; a.href = _specialShot.url; a.click();
         }
         // ==================== /방학특강 청구서 ====================
+
+        // ==================== 학부모께 보낼 이미지 (여러 집 한 번에) ====================
+        // 한 집(형제는 한 집) = 폴더 하나. 시간표는 아이마다, 청구서는 수업료와 방학특강을 합쳐 한 장
+        var _so = null;   // { homes, on:Set(home.key), cur, seq, busy, kind }
+        function _soHomes() {
+            const { families, singles } = _groupStudentsByFamily(studentList), mk = currentMonthKey();
+            const byName = (a, b) => (a.name || '').localeCompare(b.name || '', 'ko');
+            return [...Object.values(families).map(m => [...m].sort(byName)), ...singles.map(s => [s])].map(members => {
+                const parts = [], kids = [];
+                members.forEach(s => {
+                    const c = _calcStudentBill(s), b = _specialBillOf(s.id, mk);
+                    const days = attendanceData[s.id]?.[getBillOption(s.id)] || {};
+                    const has = Object.keys(days).some(d => /^\d{4}-/.test(d) && days[d] && Object.values(days[d]).some(v => v && v.status));
+                    if (!has && !c.hasRates) return;   // 이 달 시간표도 청구서도 없는 학생
+                    kids.push(s);
+                    if (c.hasRates) parts.push({ s, type: 'regular', c, total: c.grandTotal, paid: !!c.t.is_paid, sent: !!c.t.is_sent_kakao, hold: c.t.is_confirmed === false,
+                        noRate: (c.h.spec_eng > 0 && !c.rSpecEng) || (c.h.spec_math > 0 && !c.rSpecMath) });
+                    // 방학 둘째 달에는 아직 안 보낸 특강 청구서만 넣는다 (첫 달에 이미 청구했으므로)
+                    const sc = b && (b.start === mk || (!b.is_sent_kakao && !b.is_paid)) ? _specialCalc(b) : null;
+                    if (sc) parts.push({ s, type: 'special', b, c: sc, total: sc.total, paid: !!b.is_paid, sent: !!b.is_sent_kakao });
+                });
+                return { key: members[0].id, kids, parts, sent: parts.length > 0 && parts.every(x => x.sent), hold: parts.some(x => x.hold) };
+            }).filter(h => h.kids.length).sort((a, b) => byName(a.kids[0], b.kids[0]));
+        }
+        // 이미 낸 것은 빼고 청구한다. 다 냈으면 확인용으로 전부 보여 준다
+        function _soBilled(h) { const due = h.parts.filter(x => !x.paid); return due.length ? due : h.parts; }
+        function _soLabel(x) { return x.type === 'special' ? _specialPeriod(x.b.start).title : `${window.APP_CONFIG.monthTitle} 수업료`; }
+        function _soBillHtml(h) {
+            const list = _soBilled(h), many = h.kids.length > 1;
+            if (list.length === 1 && h.parts.length === 1) return list[0].type === 'special' ? _specialBillHtml(list[0].b, list[0].c) : _billHtml(list[0].s);
+            const reg = list.some(x => x.type === 'regular'), sp = list.find(x => x.type === 'special');
+            const title = reg ? `${window.APP_CONFIG.monthTitle} 수업료${sp ? '·방학특강' : ''} 청구서` : `${_specialPeriod(sp.b.start).title} 청구서`;
+            const name = x => many ? `${_escapeHtml(x.s.name)}${sp ? ` · ${_soLabel(x)}` : ''}` : _soLabel(x);
+            const done = h.parts.filter(x => !list.includes(x)).map(x => `${many ? `${_escapeHtml(x.s.name)} ` : ''}${_soLabel(x)}`);
+            return `<div class="pg sbill" style="width:540px">
+                <header><div class="nm">${h.kids.map(s => _escapeHtml(s.name)).join(' · ')}</div><h1>${title}</h1><div class="rg">${_billRange()}</div></header>
+                ${list.map(x => `<section class="card fam"><div class="pt"><b>${name(x)}</b><b>${formatNumber(x.total)}원</b></div><div class="fb">${(x.type === 'special' ? _specialRowsHtml(x.c) : _billRowsHtml(x.c)) || '<p style="font-size:18px">청구할 내용이 없습니다.</p>'}</div></section>`).join('')}
+                <section class="card sbt"><span>${many ? '가족 합계' : '총 납부 금액'}</span><b>${formatNumber(list.reduce((a, x) => a + x.total, 0))}원</b></section>
+                ${done.length ? `<section class="card note"><p>${done.join(', ')}는 이미 납부하셔서 뺐습니다.</p></section>` : ''}
+                ${_regDeadlineHtml()}
+                <footer>${PS_ACADEMY}</footer></div>`;
+        }
+        // 한 집에 보낼 이미지 — 카톡에 올라가는 순서대로 번호를 붙인다
+        function _soJobs(h, kind) {
+            const jobs = [];
+            h.kids.forEach(s => (kind === 'both' ? ['summary', 'calendar'] : [kind]).forEach(k =>
+                jobs.push({ name: `${_nameText(s)}_시간표_${PS_KIND[k]}`, label: `${h.kids.length > 1 ? `${s.name} ` : ''}시간표 ${PS_KIND[k]}형`, html: () => _psHtml(_psCollect(s.id, getBillOption(s.id)), k) })));
+            if (h.parts.length) jobs.push({ name: `${h.kids.map(_nameText).join('_')}_청구서`, label: '청구서', html: () => _soBillHtml(h) });
+            return jobs.map((j, i) => ({ ...j, name: `${i + 1}_${j.name}.png` }));
+        }
+
+        async function openSendOut() {
+            const m = document.getElementById('sendOutModal'), mk = currentMonthKey(), p = _specialPeriod(mk);
+            _so = { homes: [], on: new Set(), cur: null, seq: 0, busy: false, kind: 'both' };
+            const so = _so;
+            try { const k = localStorage.getItem('sendOutKind'); if (['summary', 'calendar', 'both'].includes(k)) so.kind = k; } catch (e) {}
+            document.getElementById('so-title').textContent = `${window.APP_CONFIG.monthTitle} 학부모께 보낼 이미지`;
+            document.getElementById('so-msg').textContent = '';
+            document.getElementById('so-list').innerHTML = '<p class="py-16 text-center text-sm text-slate-500">시간표와 청구서를 불러오는 중…</p>';
+            document.getElementById('so-preview').innerHTML = '';
+            document.getElementById('so-save').disabled = true;
+            m.classList.remove('hidden'); m.classList.add('flex');
+            if (p) {   // 특강비는 두 달 시간표로 계산한다
+                if (_specialMonthsFor !== mk) { _specialMonths = {}; _specialMonthsFor = mk; }
+                const missing = p.months.filter(x => x !== mk && !_specialMonths[x]);
+                if (missing.length) {
+                    const got = await _auditLoadMonths(missing);
+                    if (_so !== so || currentMonthKey() !== mk) return;
+                    Object.assign(_specialMonths, got);
+                }
+            }
+            so.homes = _soHomes();
+            pickSendOut('unsent');
+            const first = so.homes.find(h => so.on.has(h.key)) || so.homes[0];
+            if (first) showSendOut(first.key);
+        }
+        function closeSendOut() {
+            _so = null;   // 만드는 중이었으면 여기서 멈춘다
+            const m = document.getElementById('sendOutModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function pickSendOut(which) {
+            if (!_so || _so.busy) return;
+            _so.on = new Set(_so.homes.filter(h => which === 'all' || (which === 'unsent' && h.parts.length && !h.sent && !h.hold)).map(h => h.key));
+            _soRender();
+        }
+        function toggleSendOut(key, on) { if (_so.busy) return _soRender(); _so.on[on ? 'add' : 'delete'](key); _soRender(); }
+        function setSendOutKind(k) {
+            if (!_so || _so.busy) return;
+            _so.kind = k;
+            try { localStorage.setItem('sendOutKind', k); } catch (e) {}
+            _soRender();
+            if (_so.cur !== null) showSendOut(_so.cur);
+        }
+        function _soRender() {
+            const so = _so;
+            document.querySelectorAll('#so-kinds [data-k]').forEach(b => { b.classList.toggle('active', b.dataset.k === so.kind); b.setAttribute('aria-pressed', b.dataset.k === so.kind); });
+            document.getElementById('so-list').innerHTML = so.homes.map(h => {
+                const list = _soBilled(h), won = list.reduce((a, x) => a + x.total, 0);
+                const sum = t => list.filter(x => x.type === t).reduce((a, x) => a + x.total, 0);
+                const money = !h.parts.length ? '청구서가 아직 없어 시간표만 만듭니다'
+                    : sum('regular') && sum('special') ? `수업료 ${formatNumber(sum('regular'))} + 특강 ${formatNumber(sum('special'))} = ${formatNumber(won)}원` : `${sum('special') ? '특강' : '수업료'} ${formatNumber(won)}원`;
+                const paid = h.parts.length && h.parts.every(x => x.paid) ? ' · 납부 완료' : '';
+                const warn = [h.hold && '아직 확정 전(X)으로 표시된 학생입니다', h.parts.some(x => x.noRate) && '특강 단가가 0원입니다'].filter(Boolean).join(' · ');
+                const names = h.kids.map(_nameHtml).join(', ');
+                return `<div class="so-row${h.key === so.cur ? ' cur' : ''}">
+                    <input type="checkbox" ${so.on.has(h.key) ? 'checked' : ''} ${so.busy ? 'disabled' : ''} onchange="toggleSendOut(${h.key}, this.checked)" aria-label="${h.kids.map(s => _escapeHtml(s.name)).join(', ')} 선택">
+                    <button class="so-nm" onclick="showSendOut(${h.key})" title="이미지 미리보기"><b>${names}</b><span>${money}${paid}</span>${warn ? `<span class="warn">${warn}</span>` : ''}</button>
+                    <button class="btn" onclick="copySendOutMsg(${h.key}, this)">문구 복사</button>
+                    ${h.parts.length ? `<button class="btn${h.sent ? ' sent' : ''}" onclick="markSendOut(${h.key})" aria-pressed="${h.sent}" title="목록의 카톡 칸도 같이 바뀝니다">${h.sent ? '✓ 보냄' : '안 보냄'}</button>` : ''}
+                </div>`;
+            }).join('') || '<p class="py-16 text-center text-sm text-slate-500">이 달 시간표가 있는 학생이 없습니다.</p>';
+            const n = so.homes.filter(h => so.on.has(h.key)), pics = n.reduce((a, h) => a + _soJobs(h, so.kind).length, 0);
+            const btn = document.getElementById('so-save');
+            if (!so.busy) { btn.disabled = !n.length; btn.textContent = n.length ? `${n.length}집 이미지 ${pics}장 저장` : '보낼 집을 고르세요'; }
+        }
+        async function showSendOut(key) {
+            const so = _so, h = so.homes.find(x => x.key === key), box = document.getElementById('so-preview');
+            so.cur = key; _soRender();
+            if (!box.offsetParent) return;   // 휴대폰에서는 미리보기 칸이 없다
+            const seq = ++so.seq;
+            box.innerHTML = '<p class="ps-msg">미리보기를 만드는 중…</p>';
+            try {
+                const out = [];
+                for (const j of _soJobs(h, so.kind).reverse()) {   // 확인할 금액이 먼저 보이게 청구서부터
+                    const c = await _psCanvas(j.html());
+                    if (_so !== so || seq !== so.seq) return;
+                    out.push(`<figure><figcaption>${_escapeHtml(j.label)}</figcaption><img src="${c.toDataURL('image/png')}" alt="${_escapeHtml(j.label)} 미리보기"></figure>`);
+                }
+                box.innerHTML = out.join(''); box.scrollTop = 0;
+            } catch (e) {
+                console.error('보낼 이미지 미리보기 오류:', e);
+                if (_so === so && seq === so.seq) box.innerHTML = '<p class="ps-msg">이미지를 만들지 못했어요. 이름을 다시 눌러 주세요.</p>';
+            }
+        }
+        async function copySendOutMsg(key, btn) {
+            const h = _so.homes.find(x => x.key === key), s = h.kids[0], sp = _soBilled(h).some(x => x.type === 'special');
+            const { text, warn } = buildKakaoMessage(s.id, getBillOption(s.id), sp);
+            let ok = false;
+            if (!warn) try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+            if (!ok) return openKakaoMsgModal(s.id, getBillOption(s.id), sp);   // 고칠 곳이 있거나 복사가 막히면 문구 창으로
+            btn.textContent = '복사됨';
+            setTimeout(() => { if (btn.isConnected) btn.textContent = '문구 복사'; }, 1800);
+        }
+        // 그 집의 정규·특강 청구서를 한꺼번에 '보냄'(또는 취소)으로
+        function markSendOut(key) {
+            const h = _so.homes.find(x => x.key === key), on = !h.sent;
+            h.parts.forEach(x => {
+                x.sent = on;
+                if (x.type === 'regular') _ensureTuitionRecord(x.s.id).is_sent_kakao = on;
+            });
+            h.sent = on;
+            saveLocal();
+            h.parts.filter(x => x.type === 'special').forEach(x => { const b = specialBills[x.b.id]; if (b) { b.is_sent_kakao = on; _saveSpecialBill(b); } });
+            renderTuitionList();
+            _soRender();
+        }
+        async function saveSendOut() {
+            const so = _so, homes = so.homes.filter(h => so.on.has(h.key));
+            if (so.busy || !homes.length) return;
+            const btn = document.getElementById('so-save'), msg = document.getElementById('so-msg'), root = `${window.APP_CONFIG.monthTitle}_학부모께_보낼_이미지`;
+            const total = homes.reduce((a, h) => a + _soJobs(h, so.kind).length, 0), files = [];
+            so.busy = true; btn.disabled = true; _soRender();
+            try {
+                for (const h of homes) for (const j of _soJobs(h, so.kind)) {
+                    btn.textContent = `${files.length + 1} / ${total}장 만드는 중`;
+                    msg.textContent = h.kids.map(_nameText).join(', ');
+                    const canvas = await _psCanvas(j.html());
+                    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    if (_so !== so) return;
+                    if (!blob) throw new Error(`${j.name} 이미지를 만들지 못함`);
+                    files.push({ name: `${root}/${h.kids.map(_nameText).join('_')}/${j.name}`, data: new Uint8Array(await blob.arrayBuffer()) });
+                }
+                const url = URL.createObjectURL(_zipBlob(files)), a = document.createElement('a');
+                a.download = `${root}.zip`; a.href = url; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                msg.innerHTML = '다운로드 폴더의 <b>zip 파일을 두 번 누르면</b> 집마다 폴더가 나옵니다. 폴더 안 이미지를 모두 골라 카톡 대화창에 끌어다 놓으세요.';
+            } catch (e) {
+                console.error('보낼 이미지 저장 오류:', e);
+                if (_so === so) msg.textContent = '이미지를 만들다가 멈췄어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+            } finally {
+                so.busy = false;
+                if (_so === so) _soRender();
+            }
+        }
+        // 압축 없이 묶기만 하는 zip (PNG 는 이미 압축돼 있다)
+        function _zipBlob(files) {
+            const T = _zipBlob.T || (_zipBlob.T = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }));
+            const crc = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+            const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, date = (now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate();
+            const rec = f => { const v = new DataView(new ArrayBuffer(f.reduce((a, [n]) => a + n, 0))); let o = 0; f.forEach(([n, x]) => { n === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true); o += n; }); return v.buffer; };
+            const out = [], dir = []; let at = 0, size = 0;
+            files.forEach(({ name, data }) => {
+                const nm = new TextEncoder().encode(name.normalize('NFC')), c = crc(data);
+                const same = [[2, 20], [2, 0x0800], [2, 0], [2, time], [2, date], [4, c], [4, data.length], [4, data.length], [2, nm.length], [2, 0]];
+                out.push(rec([[4, 0x04034b50], ...same]), nm, data);
+                dir.push(rec([[4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), nm);
+                at += 30 + nm.length + data.length; size += 46 + nm.length;
+            });
+            return new Blob([...out, ...dir, rec([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0]])], { type: 'application/zip' });
+        }
+        // ==================== /학부모께 보낼 이미지 ====================
 
 
         // ==================== 형제 묶음 ====================
@@ -9481,6 +9687,54 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
             <div class="px-4 py-3 border-t border-slate-200 flex justify-end gap-2 shrink-0">
                 <button onclick="closeScheduleImageModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-bold">닫기</button>
                 <button id="ps-save" onclick="saveSchedImages()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-lg text-sm font-bold">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 학부모께 보낼 이미지: 여러 집 한 번에 -->
+    <style>
+        #so-list { min-height:0; overflow-y:auto; }
+        .so-row { display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid var(--line); }
+        .so-row.cur { background:var(--soft); }
+        .so-row > input { width:18px; height:18px; flex:none; accent-color:#1c2b4a; }
+        .so-nm { flex:1; min-width:0; text-align:left; }
+        .so-nm b { display:block; font-size:15px; font-weight:700; color:var(--ink); }
+        .so-nm span { display:block; font-size:12.5px; color:var(--sub); line-height:1.45; margin-top:1px; }
+        .so-nm .warn { color:#a3412a; }
+        .so-row .btn { min-height:34px; padding:0 10px; flex:none; }
+        .so-row .btn.sent { background:#e6f3ec; border-color:#bfe0cd; color:#1d6b43; }
+        #so-preview { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; align-items:flex-start; align-content:flex-start; }
+        #so-preview figure { width:min(100%, 270px); }
+        #so-preview figcaption { font-size:12.5px; font-weight:700; color:var(--sub); margin-bottom:6px; }
+        #so-preview img { display:block; width:100%; height:auto; box-shadow:0 1px 6px rgba(15,23,42,.18); }
+        #so-preview .ps-msg { padding:80px 12px; font-size:14px; color:var(--sub); text-align:center; }
+        @media (max-width:767px) { .so-row { flex-wrap:wrap; } .so-nm { flex-basis:calc(100% - 40px); } .so-row .btn { flex:1; } }
+    </style>
+    <div id="sendOutModal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-[90] p-2 md:p-4" role="dialog" aria-labelledby="so-title">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-[94vh] overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center shrink-0">
+                <h3 id="so-title" class="font-bold text-lg text-slate-800"></h3>
+                <button onclick="closeSendOut()" class="w-9 h-9 text-slate-500 hover:text-slate-700" aria-label="닫기"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0">
+                <div class="tui-tabs" id="so-kinds">
+                    <button data-k="summary" onclick="setSendOutKind('summary')">요약형</button>
+                    <button data-k="calendar" onclick="setSendOutKind('calendar')">달력형</button>
+                    <button data-k="both" onclick="setSendOutKind('both')">둘 다</button>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="pickSendOut('unsent')" class="btn">안 보낸 집만</button>
+                    <button onclick="pickSendOut('all')" class="btn">전체</button>
+                    <button onclick="pickSendOut('none')" class="btn">선택 해제</button>
+                </div>
+            </div>
+            <div class="flex-grow min-h-0 flex">
+                <div id="so-list" class="w-full md:w-[500px] shrink-0 md:border-r border-slate-200 custom-scrollbar"></div>
+                <div id="so-preview" class="hidden md:flex flex-grow min-w-0 overflow-y-auto custom-scrollbar bg-slate-100 p-4"></div>
+            </div>
+            <div class="px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3 shrink-0">
+                <p id="so-msg" class="text-sm text-slate-600 mr-auto" aria-live="polite"></p>
+                <button id="so-save" onclick="saveSendOut()" class="btn btn-main" style="min-height:42px;padding:0 20px;font-size:14px"></button>
             </div>
         </div>
     </div>
