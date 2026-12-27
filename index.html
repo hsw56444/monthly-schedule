@@ -9388,7 +9388,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         function _soRender() {
             const so = _so;
             document.querySelectorAll('#so-kinds [data-k]').forEach(b => { b.classList.toggle('active', b.dataset.k === so.kind); b.setAttribute('aria-pressed', b.dataset.k === so.kind); });
-            document.getElementById('so-list').innerHTML = so.homes.map(h => {
+            document.getElementById('so-list').innerHTML = (so.homes.length ? '<div class="so-hd"><span>카톡</span></div>' : '') + (so.homes.map(h => {
                 const list = _soBilled(h), won = list.reduce((a, x) => a + x.total, 0);
                 const sum = t => list.filter(x => x.type === t).reduce((a, x) => a + x.total, 0);
                 const money = !h.parts.length ? '청구서가 아직 없어 시간표만 만듭니다'
@@ -9400,9 +9400,9 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     <input type="checkbox" ${so.on.has(h.key) ? 'checked' : ''} ${so.busy ? 'disabled' : ''} onchange="toggleSendOut(${h.key}, this.checked)" aria-label="${h.kids.map(s => _escapeHtml(s.name)).join(', ')} 선택">
                     <button class="so-nm" onclick="showSendOut(${h.key})" title="이미지 미리보기"><b>${names}</b><span>${money}${paid}</span>${warn ? `<span class="warn">${warn}</span>` : ''}</button>
                     <button class="btn" onclick="copySendOutMsg(${h.key}, this)">문구 복사</button>
-                    ${h.parts.length ? `<button class="btn${h.sent ? ' sent' : ''}" onclick="markSendOut(${h.key})" aria-pressed="${h.sent}" title="목록의 카톡 칸도 같이 바뀝니다">${h.sent ? '✓ 보냄' : '안 보냄'}</button>` : ''}
+                    ${h.parts.length ? `<button class="status-pill so-pill ${h.sent ? 'on' : 'off'}" onclick="markSendOut(${h.key})" aria-pressed="${h.sent}" aria-label="카톡 전송" title="누르면 바뀝니다. 목록의 카톡 칸도 같이 바뀝니다"><i class="fa-solid fa-${h.sent ? 'check' : 'xmark'}"></i></button>` : '<span class="so-pill"></span>'}
                 </div>`;
-            }).join('') || '<p class="py-16 text-center text-sm text-slate-500">이 달 시간표가 있는 학생이 없습니다.</p>';
+            }).join('') || '<p class="py-16 text-center text-sm text-slate-500">이 달 시간표가 있는 학생이 없습니다.</p>');
             const n = so.homes.filter(h => so.on.has(h.key)), pics = n.reduce((a, h) => a + _soJobs(h, so.kind).length, 0);
             const btn = document.getElementById('so-save');
             if (!so.busy) { btn.disabled = !n.length; btn.textContent = n.length ? `${n.length}집 이미지 ${pics}장 저장` : '보낼 집을 고르세요'; }
@@ -9779,7 +9779,9 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
         .so-nm span { display:block; font-size:12.5px; color:var(--sub); line-height:1.45; margin-top:1px; }
         .so-nm .warn { color:#a3412a; }
         .so-row .btn { min-height:34px; padding:0 10px; flex:none; }
-        .so-row .btn.sent { background:#e6f3ec; border-color:#bfe0cd; color:#1d6b43; }
+        .so-pill { width:44px; min-width:44px; height:34px; flex:none; font-size:17px; }
+        .so-hd { position:sticky; top:0; z-index:1; display:flex; justify-content:flex-end; padding:7px 14px; background:#fff; border-bottom:1px solid var(--line); font-size:12.5px; font-weight:600; color:var(--sub); }
+        .so-hd span { width:44px; text-align:center; }
         #so-preview { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; align-items:flex-start; align-content:flex-start; }
         #so-preview figure { width:min(100%, 270px); }
         #so-preview figcaption { font-size:12.5px; font-weight:700; color:var(--sub); margin-bottom:6px; }
@@ -9800,7 +9802,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
                     <button data-k="both" onclick="setSendOutKind('both')">둘 다</button>
                 </div>
                 <div class="flex gap-2">
-                    <button onclick="pickSendOut('unsent')" class="btn">안 보낸 집만</button>
+                    <button onclick="pickSendOut('unsent')" class="btn" title="카톡을 아직 보내지 않은 집만 고르기"><i class="fa-solid fa-xmark"></i>만 선택</button>
                     <button onclick="pickSendOut('all')" class="btn">전체</button>
                     <button onclick="pickSendOut('none')" class="btn">선택 해제</button>
                 </div>
