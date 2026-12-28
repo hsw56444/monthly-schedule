@@ -7359,7 +7359,7 @@
         function _psExceptions(X, D) {
             const G = [];
             X.forEach(x => {
-                const t = [x.off, ...x.plans, ...x.notes].filter(Boolean).map(_escapeHtml).join(', ');
+                const t = [x.off, ...x.plans, ...x.notes].filter(Boolean).map(n => _psAbsent(n) ? `<b class="xab">${_escapeHtml(n)}</b>` : _escapeHtml(n)).join(', ');
                 const free = !x.L.length && !x.notes.some(n => n.endsWith('결석')) && !(x.plans.length && !x.off && !x.notes.length);
                 const text = free ? (t ? `${t} · 수업 없음` : '수업 없음') : t;
                 // 수업이 없는 날끼리 내용이 같으면 한 줄로 — 바로 이어진 날만 '~'로 잇고, 떨어진 날은 따로 적는다
@@ -7372,6 +7372,8 @@
             return G.map(g => `<div class="ex${g.R.length > 1 ? ' many' : ''}"><div class="exd">${g.R.map(r => `<span>${day(r)}</span>`).join(' ')}</div><div class="exb">${g.text ? `<div>${g.text}</div>` : ''}${g.L.length ? _psBlocks(g.L) : ''}</div></div>`).join('');
         }
 
+        // 결석은 흐린 글자가 아니라 수업 칸과 같은 모양의 붉은 칸으로
+        const _psAbsent = t => t.endsWith(' 결석');
         function _psCalendar(D, P, detail, last) {
             const W = [1, 2, 3, 4, 5];
             if (D.some(x => x.w === 6)) W.push(6);
@@ -7382,7 +7384,7 @@
                 if (!x) return '<div class="cd none"></div>';
                 const dn = `<span class="dn">${x === D[0] || Number(x.d.slice(8)) === 1 ? _psMd(x.d) : Number(x.d.slice(8))}</span>`;
                 const names = [x.off, ...x.plans, ...x.notes].filter(Boolean);
-                const tag = (detail ? names : names.slice(0, 1).map(t => t.endsWith(' 결석') ? '결석' : t)).map(t => `<span class="nt">${_escapeHtml(t)}</span>`);
+                const tag = (detail ? names : names.slice(0, 1)).map(t => !_psAbsent(t) ? `<span class="nt">${_escapeHtml(t)}</span>` : detail ? `<div class="ls ab"><span>${_escapeHtml(t.slice(0, -3))}</span><b>결석</b></div>` : '<b class="cab">결석</b>');
                 const lc = x.d === last ? ' last' : '', lt = lc ? `<span class="lt">${_escapeHtml(window.APP_CONFIG.monthTitle)} 수업 끝</span>` : '';
                 const per = P.length > 1 ? P.findIndex(p => D.indexOf(x) <= p.j) % 2 : 1;
                 if (!detail) return x.L.length ? `<div class="cd p${per}${lc}">${dn}<b class="cb">${_psT(x.L[0].s)}</b>${lt}</div>` : `<div class="cd no${lc}">${dn}${tag[0] || ''}${lt}</div>`;
@@ -7407,7 +7409,7 @@
             const sunday = Object.values(weeks).some(k => k[0] && (Object.keys(k[0].H).length || k[0].notes.length));
             const cell = (x, w) => {
                 if (!x) return '<div class="hd none"></div>';
-                const tags = (x.off ? `<div class="ht">${_escapeHtml(x.off)}</div>` : '') + x.notes.map(t => `<div class="ht nt">${_escapeHtml(t)}</div>`).join('');
+                const tags = (x.off ? `<div class="ht">${_escapeHtml(x.off)}</div>` : '') + x.notes.map(t => _psAbsent(t) ? `<div class="hc ab"><span>${_escapeHtml(t.slice(0, -3))}</span><b>결석</b></div>` : `<div class="ht nt">${_escapeHtml(t)}</div>`).join('');
                 return `<div class="hd${w ? '' : ' sun'}${x.d === data.to ? ' last' : ''}"><div class="hn">${x.inMonth ? Number(x.d.slice(8)) : _psMd(x.d)}</div>${x.d === data.to ? `<div class="lt">${month}월 수업 끝</div>` : ''}${keys.filter(k => x.H[k]).map(k => `<div class="hc ${PS_HOUR[k][1]}${String(num(x.H[k])).length > 3 ? ' lg' : ''}"><span>${PS_HOUR[k][0]}</span><b>${num(x.H[k])}</b></div>`).join('')}${tags}</div>`;
             };
             return `<div class="pg hours" style="width:900px">
@@ -7478,6 +7480,7 @@ footer{text-align:center;font-size:17px;font-weight:600;padding-top:10px;color:v
 .sbt{display:flex;justify-content:space-between;align-items:center;background:var(--soft);padding:18px 20px}.sbt span{font-size:21px;font-weight:700}.sbt b{font-size:36px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .sbd{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}.sbd span{font-size:21px;font-weight:700}.sbd b{font-size:26px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .cd.last,.det .cd.last{border:2px solid var(--key)}.lt{display:block;font-size:14px;font-weight:700;line-height:1.3;letter-spacing:-.03em;color:#fff;background:var(--key);border-radius:5px;padding:4px 7px;margin-bottom:4px}.cs .cd.last{flex-wrap:wrap}.cs .lt{width:100%;margin:4px 0 0;padding:3px 4px;font-size:13px;text-align:center}
+.ls.ab,.hc.ab{background:#fbe7e3;color:#b3372a}.ls.ab b{color:#b3372a}.xab{font-weight:700;color:#b3372a}.cab{font-size:15px;font-weight:700;letter-spacing:-.03em;color:#b3372a;background:#fbe7e3;border-radius:5px;padding:2px 6px}
 .hours .lt{font-size:15px;padding:4px 7px;border-radius:7px}.hd.last{border:2px solid var(--key);padding:5px 4px 4px}`;
 
         // iframe 안에 그려서 캔버스로 — 화면 폭·앱 스타일과 상관없이 늘 같은 모양
